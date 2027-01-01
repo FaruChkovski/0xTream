@@ -1,0 +1,14 @@
+{
+  "review_id": "alchemy_cauldron",
+  "iteration": 3,
+  "title": "Alchemy Cauldron - 32-slice 3D sculpted prop",
+  "game_path": "textures/prop_cauldron.png",
+  "kind": "image",
+  "created_at": "2027-01-01T18:56:53Z",
+  "notes": "Iteration 03 (Improve: 'reduse bubble count / add some gas'): floating bubbles cut from 5 to 2 (one big glowing bubble front-left, one small front-right); added pale alchemical gas - three curling vapor wisps (19 overlapping puffs total) rising out of the brew plus two small detached puffs, using a new 3-tone gas material (#DDF6BD / #F4FFE0 / #A9D683). 49 primitives over y 0.007..1.493, 32 slices, 0 empty slices, 31-colour palette lock = 100.00% of 770,364 opaque px. AFTER is a clean 512x512 ~50deg isometric preview (yaw 26deg, elevation 50deg), 44.2% coverage, 28 colours; raw strip kept only as a work artifact. Live assets/ untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "prop_cauldron.png",
+  "after_original": "prop_stack_alchemy_cauldron_iso.png",
+  "before_desc": "512×499 px · 82.7 KB",
+  "after_desc": "512×512 px · 26.4 KB"
+}

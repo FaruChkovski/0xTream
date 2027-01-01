@@ -1,0 +1,14 @@
+{
+  "review_id": "janitor_rework",
+  "iteration": 1,
+  "title": "Janitor — Maintenance Unit rework",
+  "game_path": "sprites/janitor.png",
+  "kind": "image",
+  "created_at": "2027-01-01T18:53:53Z",
+  "notes": "Reworked the player sprite from the new 'janitor new 3d.jpeg' character sheet. Replaced the old pot-helmet / purple tunic / apron design with the new night-shift maintenance unit: olive ball cap and grey radio headset with boom mic; safety-yellow / slate-navy jumpsuit with folded navy collar, dark tee and zipper; 0xTREAM and JANITOR chest patches plus clipped STAFF ID badge and zippered chest pockets; diagonal hazard bands on both upper arms and calves; silver reflective elbow cuffs; beige shoulder pads and brown backpack harness straps; brown tool belt with pouches, wrench, spanner, screwdriver, hammer, flashlight, green-screen scanner and right-thigh strap; yellow cargo thigh panels and outer pockets; grey-olive knee pads; bunched navy cuffs and brown lace-up work boots; brown work gloves. Carries a flat grey mop (with a subtle violet clean-wash + sparkles so the purple mop identity still reads on the dungeon palette) and the grey mop bucket tote with wire handle, soapy water and rag. Bold dark-ink outline, 3-tone cel shading, transparent background, cropped to 492x640 RGBA with feet at bottom-centre. Reproducible via tools/generate_janitor_rework.py. Companion Blender 3D model (rig + Idle / Walk / MopSwing actions, GLB + .blend, turnaround sheets) is proposed under art_src/work/janitor_3d/ and shown at /work/janitor_3d/index.html. Live assets/ untouched; awaiting Approve.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "janitor.png",
+  "after_original": "janitor.png",
+  "before_desc": "512×477 px · 237.6 KB",
+  "after_desc": "492×640 px · 223.8 KB"
+}

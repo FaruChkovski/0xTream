@@ -1,10 +1,10 @@
 {
   "review_id": "bookshelf",
-  "title": "Bookshelf — 32-slice 3D sculpted prop",
+  "title": "Bookshelf - 32-slice 3D sculpted prop",
   "game_path": "textures/prop_bookshelf.png",
   "kind": "image",
   "created_at": "2027-01-01T14:15:03Z",
-  "updated_at": "2027-01-01T15:10:50Z",
+  "updated_at": "2027-01-01T19:06:33Z",
   "iterations": {
     "01": {
       "iteration": 1,
@@ -23,6 +23,19 @@
       "agent": "OpenCode · DeepSeek V4.1 Flash",
       "after": "iter-02/after/after.png",
       "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-01T18:56:55Z",
+      "notes": "Iteration 03 (Improve: 'imrove the item on the top'): the top crest is rebuilt as an ornate archive crest - gold plinth, extruded gothic arch tablet (true 0.11 depth) with raised purple arch inlay and gold star, flanked by two gold scroll volutes with purple gems and two gold ball finials, topped by a gold star finial. 77 primitives (was 69) over y 0.049..1.997, 32 slices, 0 empty slices, 40-colour palette lock = 100.00% of 513,386 opaque px. AFTER is a clean 512x512 ~50deg isometric preview (yaw 26deg, elevation 50deg), 44.0% coverage, 39 colours. Kept at 512x512 like the other five prop-stack candidates (and the approved/applyied props) because room sprites are scaled by texture height and a 377x640 padded frame would shrink the shelf about a third in game. Raw strip kept only as a work artifact. Live assets/ untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.png",
+      "before": "iter-03/before/before.png"
     }
-  }
+  },
+  "status": "applied",
+  "approved_iteration": 3,
+  "applied_at": "2027-01-01T19:06:33Z",
+  "applied_by_comment": ""
 }

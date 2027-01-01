@@ -38,8 +38,10 @@ a { color: var(--gold2); }
 .crumb { font-family: 'Lilita One', sans-serif; font-size: 20px; color: var(--text); letter-spacing: .3px; white-space: nowrap; }
 .top-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
 .iter-pill { font-family: 'Lilita One', sans-serif; font-size: 15px; letter-spacing: .8px; color: #1a1128; background: linear-gradient(180deg, #ffe08a, #f5b53b); padding: 5px 12px; border-radius: 99px; box-shadow: 0 3px 10px rgba(0,0,0,.3); white-space: nowrap; }
-.back-link { font: 700 13px 'Nunito', sans-serif; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; }
+.back-link { font: 700 13px 'Nunito', sans-serif; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .back-link:hover { color: var(--gold2); border-color: var(--gold); }
+.top-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.top-nav .back-link.primary { border-color: var(--line2); color: var(--text); }
 
 main { max-width: 1460px; margin: 0 auto; padding: 22px 28px 48px; }
 .hero { margin-bottom: 18px; }
@@ -207,8 +209,13 @@ footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line);
     <span class="crumb">Asset Review</span>
   </div>
   <div class="top-right">
+    <nav class="top-nav" aria-label="Site navigation">
+      <button class="back-link primary" id="btnBack" type="button" title="Go back to the previous page">← Back</button>
+      <a class="back-link" href="../../../project_overview.html">Overview</a>
+      <a class="back-link" href="../../../asset_overview.html">Assets</a>
+      <a class="back-link" href="../../../asset_overview.html#approvals">Pending approvals</a>
+    </nav>
     <span class="iter-pill">ITERATION 02</span>
-    <a class="back-link" href="../../../asset_overview.html" target="_blank" rel="noopener">Asset overview ↗</a>
   </div>
 </header>
 <main>
@@ -313,7 +320,7 @@ footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line);
 
       <section class="side-card history-card">
         <h2>Earlier passes</h2>
-        <ol class="history-list"><li><a href="../iter-01/comparison.html" target="_blank" rel="noopener"><span class="hist-iter">Iteration 01</span><span class="hist-badge none">no decision</span></a><p class="hist-note">Tall cursed archive shelf with gold-trimmed tomes converted to 20-slice vertical strip for sprite-stacked 2.5D rendering</p></li></ol>
+        <ol class="history-list"><li><a href="../iter-03/comparison.html" target="_blank" rel="noopener"><span class="hist-iter">Iteration 03</span><span class="hist-badge ok">approved</span></a><p class="hist-note">Iteration 03 (Improve: &#x27;imrove the item on the top&#x27;): the top crest is rebuilt as an ornate archive crest - gold plin…</p></li><li><a href="../iter-01/comparison.html" target="_blank" rel="noopener"><span class="hist-iter">Iteration 01</span><span class="hist-badge none">no decision</span></a><p class="hist-note">Tall cursed archive shelf with gold-trimmed tomes converted to 20-slice vertical strip for sprite-stacked 2.5D rendering</p></li></ol>
       </section>
 
       <section class="side-card how-card">
@@ -321,7 +328,7 @@ footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line);
         <ol>
           <li>You send an asset brief describing the upgrade.</li>
           <li>A candidate is prepared in a review folder — the live game asset stays untouched.</li>
-          <li>You compare <b>Before</b> and <b>After</b> here.</li>
+          <li>You compare <b>Before</b> and <b>After</b> here — or vote straight from the <b>Pending approvals</b> cards in the overview with “Vote from here”.</li>
           <li><b>Approve</b> applies it to the game on your next chat message. <b>Improve</b> starts the next iteration with your notes, and you review again.</li>
         </ol>
       </section>
@@ -340,10 +347,25 @@ footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line);
   const REVIEW = {"review_id": "bookshelf", "iteration": 2, "title": "Bookshelf \u2014 32-slice 3D sculpted prop", "game_path": "textures/prop_bookshelf.png", "kind": "image", "api_fallback": "http://127.0.0.1:8770"};
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const API_BASE = (location.protocol === 'http:' || location.protocol === 'https:') ? '' : (REVIEW.api_fallback || 'http://127.0.0.1:8770');
+  // Same-origin API when served by the local review server; from a published static page
+  // (GitHub Pages) or file://, vote against the local review server instead.
+  const API_BASE = ((location.protocol === 'http:' || location.protocol === 'https:') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || ''))
+    ? '' : (REVIEW.api_fallback || 'http://127.0.0.1:8770');
   const storageKey = '0xtream_review_decision_' + REVIEW.review_id + '_' + String(REVIEW.iteration).padStart(2, '0');
   let currentDecision = null;
   let busy = false;
+
+  // ---------- friendly navigation: Back button ----------
+  const btnBack = $('#btnBack');
+  if (btnBack) {
+    btnBack.addEventListener('click', () => {
+      if (window.history.length > 1 && document.referrer && document.referrer !== location.href) {
+        window.history.back();
+        return;
+      }
+      location.href = '../../../asset_overview.html#approvals';
+    });
+  }
 
   // ---------- compare tabs + wipe slider ----------
   const tabs = $$('.tab');

@@ -1,10 +1,10 @@
 {
   "review_id": "alchemy_cauldron",
-  "title": "Alchemy Cauldron — 32-slice 3D sculpted prop",
+  "title": "Alchemy Cauldron - 32-slice 3D sculpted prop",
   "game_path": "textures/prop_cauldron.png",
   "kind": "image",
   "created_at": "2027-01-01T14:14:55Z",
-  "updated_at": "2027-01-01T15:10:52Z",
+  "updated_at": "2027-01-01T19:06:32Z",
   "iterations": {
     "01": {
       "iteration": 1,
@@ -23,6 +23,19 @@
       "agent": "OpenCode · DeepSeek V4.1 Flash",
       "after": "iter-02/after/after.png",
       "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-01T18:56:53Z",
+      "notes": "Iteration 03 (Improve: 'reduse bubble count / add some gas'): floating bubbles cut from 5 to 2 (one big glowing bubble front-left, one small front-right); added pale alchemical gas - three curling vapor wisps (19 overlapping puffs total) rising out of the brew plus two small detached puffs, using a new 3-tone gas material (#DDF6BD / #F4FFE0 / #A9D683). 49 primitives over y 0.007..1.493, 32 slices, 0 empty slices, 31-colour palette lock = 100.00% of 770,364 opaque px. AFTER is a clean 512x512 ~50deg isometric preview (yaw 26deg, elevation 50deg), 44.2% coverage, 28 colours; raw strip kept only as a work artifact. Live assets/ untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.png",
+      "before": "iter-03/before/before.png"
     }
-  }
+  },
+  "status": "applied",
+  "approved_iteration": 3,
+  "applied_at": "2027-01-01T19:06:32Z",
+  "applied_by_comment": ""
 }
