@@ -120,6 +120,7 @@ add("textures/rug_infinite.png", "Mode 08 Infinite rug", "Violet futuristic runn
 # --- Props ---
 PROPS = [
     ("prop_alembic", "Alchemy alembic prop", "Round glass flask of bubbling green potion, a smaller purple flask, brass stand, connecting tube and glow. Room 4 prop; reusable lab decoration in Mode 8.", "lab alchemy flask potion"),
+    ("prop_anvil", "Anvil prop (placeholder)", "Placeholder 256x256 card: violet outlined square with a solid violet bar on a dark background. Used as the 'before' baseline for the sprite-stacked anvil upgrade review.", "anvil prop stack review placeholder"),
     ("prop_banner", "0xTREAM wall banner", "Purple hanging banner with gold trim, tassels, a gold-circle mop emblem and a star. Default wall decoration: three hung along the back wall in every arena, with boss name text handled separately by the HUD.", "banner wall flag emblem"),
     ("prop_barrel", "Wooden barrel prop", "Banded oak barrel with metal hoops, wood grain, a gold-rimmed bung and a light highlight. Side/back clutter in Courtyard, Great Hall, Armory, Alchemy Lab, Cellar and Mode 8.", "barrel wood prop"),
     ("prop_bones", "Bone pile prop", "Skull with cyan eyes resting over crossed long bones. Cellar prop; also used as library/back-row clutter.", "bones skull cellar prop"),
@@ -132,6 +133,7 @@ PROPS = [
     ("prop_table", "Banquet table prop", "Wooden feast table with red-and-gold runner, roast turkey, candles with flames, goblets, pie and bread. Theme prop for the Great Hall.", "table feast food hall prop"),
     ("prop_throne", "Throne prop", "High-backed crimson and gold royal throne with gold star finials, gold armrests and a circular mop emblem. Hero prop for the Throne Room.", "throne chair gold red prop"),
     ("prop_torch", "Standing torch prop", "Wooden post with iron collar and a cartoon orange/yellow flame plus soft glow. Four are placed along the back wall in every arena, each matched to a glow sprite and an OmniLight3D.", "torch flame light prop"),
+    ("prop_treasure_chest", "Treasure chest prop (placeholder)", "Placeholder 256x256 card: gold outlined square with violet and amber blocks on a dark background. Used as the 'before' baseline for the sprite-stacked treasure chest upgrade review.", "treasure chest prop stack review placeholder"),
     ("prop_weapons_rack", "Weapons rack prop", "Wooden rack holding a spear, sword, axe and round purple/gold shield. Hero prop for the Armory.", "weapons rack armory prop"),
 ]
 for name, title, desc, tags in PROPS:

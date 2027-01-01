@@ -82,8 +82,9 @@ All scripts use only the system Python + Pillow/NumPy already used by the asset 
 python tools/review_server.py --port 8770 --root art_src
 ```
 
-- Listens on `127.0.0.1:8770` only; serves `art_src/` and exposes `/api/health`, `/api/decision`, `/api/reviews`.
+- Listens on `127.0.0.1:8770` only; serves `art_src/` and exposes `/api/health`, `/api/decision`, `/api/reviews`, `/api/demo`.
 - **Presentation link:** `http://127.0.0.1:8770/` (or `/overview`) serves the Asset Overview directly. Its **Pending approvals** page (`/#approvals`) is generated from `art_src/reviews/` and refreshes live from `GET /api/reviews`; offline it falls back to the snapshot embedded at page build.
+- **Demo link:** the overview's **▶ Launch demo test** button opens `http://127.0.0.1:8770/demo/`, which serves the exported playable web build from `builds/web/` (override with `--demo-root`). `GET /api/demo` reports availability and any missing build files.
 - **Review links:** `http://127.0.0.1:8770/reviews/<id>/` redirects to the latest `comparison.html`; `.../iter-NN/comparison.html` opens a specific pass.
 - Writes decisions to `art_src/reviews/<id>/iter-NN/decision.json`.
 - Health check: `curl http://127.0.0.1:8770/api/health`

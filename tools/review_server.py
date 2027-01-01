@@ -6,11 +6,13 @@ Human-friendly entry points:
     GET  /overview               -> same Asset Overview
     GET  /reviews/<id>/          -> redirects to the latest comparison.html for that review
     GET  /reviews/<id>/iter-NN/comparison.html  -> the review page itself
+    GET  /demo/                  -> serves the exported playable web build from builds/web/
 
 Review API:
     POST /api/decision   {review_id, iteration, decision: "approved"|"improve", comment}
     GET  /api/decision?review_id=...&iteration=N
     GET  /api/reviews    -> pending approvals snapshot (reviews + counts for the Asset Overview page)
+    GET  /api/demo       -> web demo availability for the "Launch demo test" button
     GET  /api/health
 
 Decisions are written to art_src/reviews/<review_id>/iter-NN/decision.json.
@@ -30,7 +32,7 @@ import time
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -54,6 +56,12 @@ def valid_iteration(v) -> int | None:
     return n if 1 <= n <= 999 else None
 
 
+class ReviewHTTPServer(ThreadingHTTPServer):
+    # On Windows SO_REUSEADDR lets several processes bind the same port and split requests
+    # between old and new servers; keep the bind exclusive there so a stale server fails loudly.
+    allow_reuse_address = os.name != "nt"
+
+
 class ReviewHandler(SimpleHTTPRequestHandler):
     server_version = "0xtreamReview/1.0"
 
@@ -61,6 +69,44 @@ class ReviewHandler(SimpleHTTPRequestHandler):
     @property
     def review_root(self) -> Path:
         return self.server.review_root  # type: ignore[attr-defined]
+
+    @property
+    def demo_root(self) -> Path:
+        return self.server.demo_root  # type: ignore[attr-defined]
+
+    def translate_path(self, path):
+        """/demo/... is served from the exported web build (builds/web), everything else from art_src."""
+        parsed = urlparse(path)
+        req_path = unquote(parsed.path)
+        if req_path == "/demo" or req_path.startswith("/demo/"):
+            root = self.demo_root.resolve()
+            rel = req_path[len("/demo"):].lstrip("/")
+            candidate = (root / rel).resolve()
+            try:
+                candidate.relative_to(root)
+            except ValueError:
+                return str(root / "__path_outside_demo_root__")
+            return str(candidate)
+        return super().translate_path(path)
+
+    def demo_status(self) -> dict:
+        root = self.demo_root
+        required = ("index.html", "index.js", "index.wasm", "index.pck")
+        missing = [name for name in required if not (root / name).is_file()]
+        available = not missing
+        info = {
+            "ok": True,
+            "available": available,
+            "url": "/demo/" if available else None,
+            "root": str(root),
+            "missing": missing,
+        }
+        index = root / "index.html"
+        if index.is_file():
+            st = index.stat()
+            info["index_size"] = st.st_size
+            info["built_at"] = datetime.fromtimestamp(st.st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return info
 
     def log_message(self, fmt, *args):
         print(f"[review-server] {self.address_string()} {fmt % args}", flush=True)
@@ -105,6 +151,9 @@ class ReviewHandler(SimpleHTTPRequestHandler):
             payload["ok"] = True
             self.send_json(payload)
             return
+        if path == "/api/demo":
+            self.send_json(self.demo_status())
+            return
         if path == "/api/decision":
             q = parse_qs(parsed.query)
             rid = (q.get("review_id") or [""])[0]
@@ -120,6 +169,29 @@ class ReviewHandler(SimpleHTTPRequestHandler):
                     self.send_json({"ok": False, "error": f"could not read decision: {exc}"}, 500)
             else:
                 self.send_json({"ok": True, "decision": None})
+            return
+        # Playable web demo launcher: /demo/ serves the exported builds/web build.
+        if path == "/demo":
+            self.send_response(302)
+            self.send_header("Location", "/demo/")
+            self.end_headers()
+            return
+        if path.startswith("/demo/"):
+            status = self.demo_status()
+            if not status["available"]:
+                self.send_error(404, "web demo build not found in builds/web (missing: " + ", ".join(status["missing"]) + "). Run the Web export first.")
+                return
+            if path == "/demo/":
+                overview = self.demo_root / "index.html"
+                data = overview.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(data)
+                return
+            super().do_GET()
             return
         # Friendly presentation link: the root URL opens the Asset Overview directly.
         if path in ("/", "/overview", "/overview/"):
@@ -224,18 +296,26 @@ def main(argv=None) -> int:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--root", default=str(ROOT / "art_src"), help="Directory to serve (default: art_src)")
+    ap.add_argument("--demo-root", default=str(ROOT / "builds" / "web"), help="Exported web demo folder served at /demo/ (default: builds/web)")
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
     (root / "reviews").mkdir(parents=True, exist_ok=True)
     handler = functools.partial(ReviewHandler, directory=str(root))
     try:
-        httpd = ThreadingHTTPServer((args.host, args.port), handler)
+        httpd = ReviewHTTPServer((args.host, args.port), handler)
     except OSError as exc:
         print(f"[review-server] could not bind {args.host}:{args.port}: {exc}", file=sys.stderr)
         return 1
     httpd.review_root = root  # type: ignore[attr-defined]
+    httpd.demo_root = Path(args.demo_root).resolve()  # type: ignore[attr-defined]
     # Keep the handler's directory pointed at art_src for static requests.
-    ReviewHandler.extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".json": "application/json"}
+    ReviewHandler.extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".js": "text/javascript",
+        ".json": "application/json",
+        ".wasm": "application/wasm",
+        ".pck": "application/octet-stream",
+    }
     state_file = root / "reviews" / ".server.json"
     try:
         state_file.write_text(json.dumps({"host": args.host, "port": args.port, "root": str(root), "pid": os.getpid(), "started_at": now_iso()}, indent=2), encoding="utf-8")

@@ -76,6 +76,8 @@ code { font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; }
 .btn-danger { border-color: rgba(255, 156, 156, .35); color: #ffc9c9; background: transparent; }
 .btn-danger:hover { background: rgba(239, 68, 68, .14); border-color: var(--red); }
 .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-demo { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 181, 59, .12); }
+.btn-demo.btn-unavailable { opacity: .55; border-style: dashed; box-shadow: none; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--gold-soft); font-weight: 800; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Layout ---------- */
@@ -354,6 +356,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       <button class="view-tab" type="button" data-view="approvals">Pending approvals <span class="count-pill" id="navApprovalsCount"__PENDING_HIDDEN__>__PENDING_COUNT__</span></button>
     </nav>
     <div class="top-actions">
+      <button class="btn btn-demo" id="btnLaunchDemo" type="button" title="Open the playable web demo in a new tab">▶ Launch demo test</button>
       <button class="btn btn-ghost" id="btnHelp" type="button">How it works</button>
       <button class="btn btn-ghost" id="btnExport" type="button">Notes &amp; export <span class="count-pill" id="exportCount" hidden>0</span></button>
     </div>
@@ -534,6 +537,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         <li><strong>One card per asset.</strong> This page is generated from <code>art_src/game_assets/</code>, so every asset appears exactly once.</li>
         <li><strong>Click a card</strong> to open its detail view: big preview, plain-English description, signed work log, and your notes.</li>
         <li><strong>Pending approvals</strong> (top bar) lists every review candidate from <code>art_src/reviews/</code> waiting for your <em>Approve</em> or <em>Improve</em> click, with links to each Before/After comparison. It refreshes live while the review server is running and falls back to the snapshot from the last page build when offline.</li>
+        <li><strong>Launch demo test</strong> (top bar) opens the exported playable web build from <code>builds/web/</code> in a new tab via the review server (<code>/demo/</code>). Requires the review server to be running.</li>
         <li><strong>Your notes</strong> (status + next edit instructions) save in this browser. Use <em>Notes &amp; export</em> to download a Markdown brief or back up your notes as JSON.</li>
       </ul>
       <div class="rule-box"><strong>Rule for agents:</strong> never edit this page or paste reports into it. Record work in the asset's own log, signed with your name:
@@ -868,6 +872,66 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       if (manual) showToast('Review server unavailable — showing build snapshot');
     }).then(function () { reviewsFetching = false; });
   }
+  // ---------- Web demo launcher ----------
+  var demoInfo = null;
+  function checkDemo() {
+    if (!/^https?:$/.test(location.protocol)) return Promise.resolve(null);
+    return fetch('/api/demo', { cache: 'no-store' }).then(function (res) {
+      return res.ok ? res.json() : null;
+    }).then(function (data) {
+      if (data && typeof data === 'object') {
+        demoInfo = data;
+        var btn = $('#btnLaunchDemo');
+        if (btn) {
+          btn.classList.toggle('btn-unavailable', !data.available);
+          btn.title = data.available
+            ? 'Open the playable web demo in a new tab' + (data.built_at ? ' · exported ' + fmtTime(data.built_at) : '')
+            : 'Web export not found in builds/web' + (data.missing && data.missing.length ? ' (missing: ' + data.missing.join(', ') + ')' : '') + ' — run the Web export first';
+        }
+      }
+      return demoInfo;
+    }).catch(function () { return null; });
+  }
+  function launchDemo(info) {
+    if (info && info.available) {
+      window.open(info.url || '/demo/', '_blank', 'noopener');
+      showToast('Launching web demo test…');
+      return;
+    }
+    if (info && info.missing && info.missing.length) {
+      showToast('Web demo unavailable — builds/web is missing: ' + info.missing.join(', '));
+    } else {
+      showToast('Web demo unavailable — review server did not respond');
+    }
+  }
+  $('#btnLaunchDemo').addEventListener('click', function () {
+    if (!/^https?:$/.test(location.protocol)) {
+      showToast('Run the review server to launch the demo: python tools/review_server.py --port 8770 --root art_src');
+      return;
+    }
+    if (demoInfo) { launchDemo(demoInfo); return; }
+    // Open the tab synchronously on the click, then point it at the demo once the server confirms availability.
+    var win = window.open('about:blank', '_blank');
+    if (win) { try { win.opener = null; } catch (err) { /* ignore */ } }
+    fetch('/api/demo', { cache: 'no-store' }).then(function (res) {
+      return res.ok ? res.json() : null;
+    }).then(function (data) {
+      demoInfo = data;
+      if (data && data.available) {
+        var url = data.url || '/demo/';
+        if (win) win.location.href = url; else window.open(url, '_blank', 'noopener');
+        showToast('Launching web demo test…');
+      } else {
+        if (win) { try { win.close(); } catch (err) { /* ignore */ } }
+        launchDemo(data);
+      }
+      var btn = $('#btnLaunchDemo');
+      if (btn && data) btn.classList.toggle('btn-unavailable', !data.available);
+    }).catch(function () {
+      if (win) { try { win.close(); } catch (err) { /* ignore */ } }
+      launchDemo(null);
+    });
+  });
   function showView(view, opts) {
     opts = opts || {};
     activeView = view === 'approvals' ? 'approvals' : 'assets';
@@ -1288,6 +1352,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
   applyFilters();
   renderReviews();
   setReviewConn('snapshot', REVIEW_DATA.generated);
+  checkDemo();
   var deep = hashAsset();
   if (String(location.hash || '') === '#approvals') {
     showView('approvals', { updateHash: false });
