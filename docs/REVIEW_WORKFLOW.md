@@ -9,7 +9,7 @@ Nothing in the live game changes until **Approve** is clicked.
 ## 1. The loop from the user's side
 
 1. **Send the brief** — in chat or via the exported `.md` edit brief from the Asset Overview (`http://127.0.0.1:8770/` while the server is running, or open `art_src/asset_overview.html`). Open any asset card for its detail view: preview, description, signed **Work log**, and your notes. A brief can target one asset or a batch.
-   The overview's top bar also switches to **Pending approvals** (`http://127.0.0.1:8770/#approvals`): a review queue of every candidate waiting for your Approve / Improve click (plus improve-requested, ready-to-apply and applied passes), with previews and links to each comparison page. It refreshes live while the review server is running.
+   The overview's top bar also switches to **Pending approvals** (`http://127.0.0.1:8770/#approvals`): a review queue of every candidate waiting for your Approve / Improve click (plus improve-requested, ready-to-apply and applied passes), with previews and links to each comparison page. It refreshes live while the review server is running. Click **🪄 Magic wand · suggest improvements** there to analyze every pending result and generate a recommended improvement (findings + a ready-to-use Improve note) for each candidate.
 2. **I prepare a candidate** in a review folder. The original game asset stays untouched. The original is copied as `before/`, the upgraded version as `after/`. A signed `proposal` entry is appended automatically to that asset's work log (`art_src/logs/<asset path>.md`).
 3. **A comparison page opens in the browser**, for example:
    `http://127.0.0.1:8770/reviews/<review_id>/iter-01/comparison.html`
@@ -82,8 +82,8 @@ All scripts use only the system Python + Pillow/NumPy already used by the asset 
 python tools/review_server.py --port 8770 --root art_src
 ```
 
-- Listens on `127.0.0.1:8770` only; serves `art_src/` and exposes `/api/health`, `/api/decision`, `/api/reviews`, `/api/demo`.
-- **Presentation link:** `http://127.0.0.1:8770/` (or `/overview`) serves the Asset Overview directly. Its **Pending approvals** page (`/#approvals`) is generated from `art_src/reviews/` and refreshes live from `GET /api/reviews`; offline it falls back to the snapshot embedded at page build.
+- Listens on `127.0.0.1:8770` only; serves `art_src/` and exposes `/api/health`, `/api/decision`, `/api/reviews`, `/api/recommendations`, `/api/demo`.
+- **Presentation link:** `http://127.0.0.1:8770/` (or `/overview`) serves the Asset Overview directly. Its **Pending approvals** page (`/#approvals`) is generated from `art_src/reviews/` and refreshes live from `GET /api/reviews`; offline it falls back to the snapshot embedded at page build (including the Magic wand recommendations).
 - **Demo link:** the overview's **▶ Launch demo test** button opens `http://127.0.0.1:8770/demo/`, which serves the exported playable web build from `builds/web/` (override with `--demo-root`). `GET /api/demo` reports availability and any missing build files.
 - **Review links:** `http://127.0.0.1:8770/reviews/<id>/` redirects to the latest `comparison.html`; `.../iter-NN/comparison.html` opens a specific pass.
 - Writes decisions to `art_src/reviews/<id>/iter-NN/decision.json`.
@@ -108,6 +108,20 @@ python tools/build_review.py `
 - `--kind` is `auto | image | audio | other`; images get side-by-side + wipe compare, audio gets before/after players.
 - `--agent` is the signature written into the asset's signed work log; use your real agent name/model.
 - The script prints `REVIEW_READY`, the file path and the browser URL, appends a `proposal` entry to `art_src/logs/<game-path>.md`, and rebuilds the Asset Overview. It never edits `assets/`.
+
+### Magic wand — recommended improvements
+
+`tools/review_analysis.py` inspects each pending candidate (status `awaiting-approval` or `improve`) and turns the measurements into findings plus a ready-to-use Improve note:
+
+- **Images:** shared candidate file with another review, shared 4-view source sheet in `art_src/props_views/`, slice-strip sanity (unique frames and repeat runs, baked full-width opaque bars, content clipped at tile edges, tile fill %, off-centre drift, baseline jumps, flat palette), single-image checks (tile coverage, edge clipping, palette, size drift versus `before/`, candidate identical to `before/`), missing change notes.
+- **Audio (WAV):** peak / clipping, quiet mix, silent tail, duration drift versus `before/`.
+- Output per review: `verdict` (`ready` / `close` / `rework`), `score` 0–100, `summary`, `findings` (each with `detail` and `fix`), and `recommendation` (the Improve note).
+
+Where it runs:
+
+- **Pending approvals → 🪄 Magic wand** calls `GET /api/recommendations?refresh=1` and shows a *Recommended improvement* panel on every pending card: verdict, score, findings and the suggested Improve note, with **Send Improve request** (posts `decision=improve` with the note as the comment; offline it copies the text instead) and **Copy recommendation**. Clicking the wand again hides the panels.
+- `GET /api/reviews` also includes each pending review's `analysis`, and `tools/build_asset_overview.py` embeds the same analysis at build time, so the wand works offline and on the static GitHub Pages overview (using the last built snapshot).
+- CLI: `python tools/review_analysis.py [art_src]` prints the JSON payload for every pending review.
 
 ### Apply an approved pass
 

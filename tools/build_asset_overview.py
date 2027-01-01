@@ -7,7 +7,8 @@ Guarantees exactly one card per asset in art_src/game_assets (no duplicates), em
 detail view per asset, merges each asset's signed work log from art_src/logs/<asset>.md
 (written only through tools/asset_log.py), and embeds a snapshot of the review queue from
 art_src/reviews/ for the Pending approvals page (refreshed live via the review server's
-GET /api/reviews when available). The page is static/offline: assets load from ./game_assets.
+GET /api/reviews when available), including the Magic wand's per-candidate analysis and
+recommended improvement (tools/review_analysis.py). The page is static/offline: assets load from ./game_assets.
 User notes auto-save in the browser (localStorage) and export as Markdown/JSON.
 NEVER edit art_src/asset_overview.html or art_src/game_assets directly for reports - it is generated.
 """
@@ -30,6 +31,7 @@ OUT = ROOT / "art_src" / "asset_overview.html"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asset_log  # noqa: E402
+import review_analysis  # noqa: E402
 import review_status  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -448,6 +450,7 @@ def main():
     total_logs = sum(e["log_count"] for e in entries)
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     reviews_payload = review_status.collect_reviews(ROOT / "art_src")
+    review_analysis.enrich_payload(ROOT / "art_src", reviews_payload)
     pending_count = int(reviews_payload["counts"].get("pending", 0))
     payload = {
         "generated": generated,

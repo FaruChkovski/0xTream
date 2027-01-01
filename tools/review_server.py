@@ -11,7 +11,8 @@ Human-friendly entry points:
 Review API:
     POST /api/decision   {review_id, iteration, decision: "approved"|"improve", comment}
     GET  /api/decision?review_id=...&iteration=N
-    GET  /api/reviews    -> pending approvals snapshot (reviews + counts for the Asset Overview page)
+    GET  /api/reviews    -> pending approvals snapshot (reviews + counts + magic-wand analysis)
+    GET  /api/recommendations[?refresh=1] -> fresh "recommended improvement" per pending review
     GET  /api/demo       -> web demo availability for the "Launch demo test" button
     GET  /api/health
 
@@ -36,6 +37,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_analysis  # noqa: E402
 import review_status  # noqa: E402
 
 REVIEW_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
@@ -148,6 +150,14 @@ class ReviewHandler(SimpleHTTPRequestHandler):
             return
         if path == "/api/reviews":
             payload = review_status.collect_reviews(self.review_root)
+            review_analysis.enrich_payload(self.review_root, payload)
+            payload["ok"] = True
+            self.send_json(payload)
+            return
+        if path == "/api/recommendations":
+            q = parse_qs(parsed.query)
+            refresh = (q.get("refresh") or ["0"])[0] in ("1", "true", "yes")
+            payload = review_analysis.analyze_pending(self.review_root, use_cache=not refresh)
             payload["ok"] = True
             self.send_json(payload)
             return

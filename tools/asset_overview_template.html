@@ -300,6 +300,36 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
 .hist-chip.done-improve { color: var(--purple-soft); border-color: rgba(167, 139, 250, .4); }
 .hist-chip.done-pending { color: var(--gold-soft); border-color: rgba(245, 181, 59, .45); }
 .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+/* Magic wand — recommended improvements generated from the current-result analysis */
+.review-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-wand { border-color: var(--gold); background: linear-gradient(180deg, #3a2769, #241847); color: var(--gold-soft); box-shadow: 0 0 0 3px rgba(245, 181, 59, .10); }
+.btn-wand:hover { background: linear-gradient(180deg, #4a3285, #2e1f58); border-color: var(--gold-soft); }
+.btn-wand.active { background: linear-gradient(180deg, #7a4fdd, #542ead); color: #fff; border-color: var(--gold-soft); }
+.btn-wand:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-wand .count-pill { background: var(--gold); color: #1b122b; }
+.btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 9px; }
+.review-analysis { padding: 12px 13px; border-radius: 12px; border: 1px solid rgba(245, 181, 59, .45); background: linear-gradient(180deg, rgba(60, 42, 110, .42), rgba(20, 14, 36, .72)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+.review-analysis.missing { border-style: dashed; border-color: var(--line-2); background: rgba(18, 13, 32, .6); }
+.ra-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.ra-title { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 18px; color: var(--gold-soft); letter-spacing: .3px; }
+.ra-verdict { display: inline-flex; align-items: center; border-radius: 99px; padding: 2px 9px; font-size: 11px; font-weight: 800; letter-spacing: .3px; border: 1px solid transparent; white-space: nowrap; }
+.ra-verdict.verdict-rework { color: #ffb4b4; background: rgba(239, 68, 68, .13); border-color: rgba(255, 128, 128, .5); }
+.ra-verdict.verdict-close { color: var(--gold-soft); background: rgba(245, 181, 59, .12); border-color: rgba(245, 181, 59, .45); }
+.ra-verdict.verdict-ready { color: var(--green); background: rgba(134, 229, 174, .1); border-color: rgba(134, 229, 174, .42); }
+.ra-score { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.ra-summary { margin: 0 0 7px; color: #e9e2f8; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.ra-metrics { margin: 0 0 8px; color: var(--dim); font-size: 11.5px; letter-spacing: .2px; overflow-wrap: anywhere; }
+.ra-findings { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.ra-findings li { position: relative; padding-left: 16px; color: var(--muted); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.ra-findings li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--purple); }
+.ra-findings li.sev-high { color: #ffe1e1; }
+.ra-findings li.sev-high::before { background: #ff8080; box-shadow: 0 0 6px rgba(255, 128, 128, .7); }
+.ra-findings li.sev-medium::before { background: var(--gold); }
+.ra-findings li.sev-low::before { background: var(--purple-soft); }
+.ra-rec-label { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 4px; }
+.ra-rec { margin: 0 0 9px; padding: 9px 11px; border-radius: 10px; background: #0e0a1c; border: 1px solid var(--line-2); color: #f1ecfb; font-size: 12.5px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.ra-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ra-empty { margin: 0; color: var(--muted); font-size: 12.5px; }
 .approvals-empty { text-align: center; padding: 46px 20px; border: 1px dashed var(--line-2); border-radius: var(--radius); color: var(--muted); background: rgba(24, 19, 41, .6); margin-bottom: 22px; }
 .approvals-empty strong { display: block; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 26px; color: var(--gold-soft); margin-bottom: 6px; }
 .approvals-empty code { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 7px; background: #0e0a1c; border: 1px solid var(--line); color: var(--purple-soft); font-size: 12px; overflow-wrap: anywhere; max-width: 100%; }
@@ -406,7 +436,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       <div class="intro-text">
         <p class="eyebrow">Review queue</p>
         <h1>Pending <span>approvals</span></h1>
-        <p class="lead">Every review candidate from <code>art_src/reviews/</code> waiting on your decision. Open a comparison page, inspect Before vs After, then click <strong>Approve</strong> or <strong>Improve</strong>. Nothing in the live game changes until an approved pass is applied.</p>
+        <p class="lead">Every review candidate from <code>art_src/reviews/</code> waiting on your decision. Open a comparison page, inspect Before vs After, then click <strong>Approve</strong> or <strong>Improve</strong>. Nothing in the live game changes until an approved pass is applied. Use the <strong>Magic wand</strong> to analyze every pending result and generate a recommended improvement you can send back as the Improve note.</p>
       </div>
       <div class="stats" aria-label="Review queue stats">
         <div class="stat"><strong id="statPending">__PENDING_COUNT__</strong><span>pending approval</span></div>
@@ -417,7 +447,10 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     </section>
     <div class="review-bar">
       <span class="review-conn" id="reviewConn">Snapshot from page build</span>
-      <button class="btn btn-ghost" id="btnRefreshReviews" type="button">Refresh</button>
+      <div class="review-bar-actions">
+        <button class="btn btn-wand" id="btnMagicWand" type="button" aria-pressed="false" title="Analyze every pending candidate and recommend improvements">🪄 Magic wand · suggest improvements</button>
+        <button class="btn btn-ghost" id="btnRefreshReviews" type="button">Refresh</button>
+      </div>
     </div>
     <div id="pendingList"></div>
   </div>
@@ -537,6 +570,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         <li><strong>One card per asset.</strong> This page is generated from <code>art_src/game_assets/</code>, so every asset appears exactly once.</li>
         <li><strong>Click a card</strong> to open its detail view: big preview, plain-English description, signed work log, and your notes.</li>
         <li><strong>Pending approvals</strong> (top bar) lists every review candidate from <code>art_src/reviews/</code> waiting for your <em>Approve</em> or <em>Improve</em> click, with links to each Before/After comparison. It refreshes live while the review server is running and falls back to the snapshot from the last page build when offline.</li>
+        <li><strong>🪄 Magic wand</strong> (Pending approvals) analyzes each pending candidate — duplicate frames, baked bars, edge clipping, tile fill, centring, baseline drift, palette, shared source sheets, audio peaks — and writes a ready-to-use <em>recommended improvement</em> with findings you can copy or send back as the Improve note.</li>
         <li><strong>Launch demo test</strong> (top bar) opens the exported playable web build from <code>builds/web/</code> in a new tab via the review server (<code>/demo/</code>). Requires the review server to be running.</li>
         <li><strong>Your notes</strong> (status + next edit instructions) save in this browser. Use <em>Notes &amp; export</em> to download a Markdown brief or back up your notes as JSON.</li>
       </ul>
@@ -590,6 +624,9 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
   var REVIEW_DATA = (DATA.reviews && typeof DATA.reviews === 'object') ? DATA.reviews : { generated: '', counts: {}, reviews: [] };
   var activeView = 'assets';
   var reviewsFetching = false;
+  var wandOn = false;
+  var wandBusy = false;
+  var lastDecisionAt = 0;
 
   // ---------- Storage ----------
   function loadState() {
@@ -752,6 +789,199 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       return '<span class="hist-chip ' + cls + '">' + esc(label) + '</span>';
     }).join('') + '</div>';
   }
+  // ---------- Magic wand: recommended improvements ----------
+  function isPendingWork(r) { return !!r && (r.status === 'awaiting-approval' || r.status === 'improve'); }
+  function findReview(id) {
+    var list = (REVIEW_DATA && REVIEW_DATA.reviews) || [];
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i];
+    return null;
+  }
+  function pendingForWand() {
+    return ((REVIEW_DATA && REVIEW_DATA.reviews) || []).filter(isPendingWork);
+  }
+  function analysisMetricsLine(a) {
+    var m = (a && a.metrics) || {};
+    var bits = [];
+    if (m.is_strip && m.slice_count) bits.push(m.slice_count + ' slices · ' + (m.unique_slices != null ? m.unique_slices : '?') + ' unique');
+    if (typeof m.fill_pct === 'number') bits.push('fill ' + m.fill_pct + '%');
+    if (m.width && m.height) bits.push(m.width + '×' + m.height);
+    if (typeof m.unique_colors === 'number') bits.push(m.unique_colors + ' colours');
+    if (m.format) bits.push(m.format);
+    return bits.length ? '<div class="ra-metrics">' + esc(bits.join(' · ')) + '</div>' : '';
+  }
+  function reviewAnalysisHtml(r) {
+    if (!wandOn || !isPendingWork(r)) return '';
+    var a = r.analysis;
+    if (!a) {
+      return '<div class="review-analysis missing">' +
+        '<div class="ra-head"><span class="ra-title">🪄 Recommended improvement</span></div>' +
+        '<p class="ra-empty">No recommendation yet for this candidate — run the review server and click the Magic wand to analyze it.</p>' +
+      '</div>';
+    }
+    var verdict = a.verdict || 'rework';
+    var findings = (a.findings || []).map(function (f) {
+      return '<li class="sev-' + esc(f.severity || 'low') + '">' + esc(f.detail || f.title || '') + '</li>';
+    }).join('');
+    return '<div class="review-analysis" data-verdict="' + esc(verdict) + '">' +
+      '<div class="ra-head">' +
+        '<span class="ra-title">🪄 Recommended improvement</span>' +
+        '<span class="ra-verdict verdict-' + esc(verdict) + '">' + esc(a.verdict_label || verdict) + '</span>' +
+        '<span class="ra-score" title="Readiness score — 100 means the candidate passes every automated check">' + esc(String(a.score != null ? a.score : '—')) + '/100</span>' +
+      '</div>' +
+      (a.summary ? '<p class="ra-summary">' + esc(a.summary) + '</p>' : '') +
+      analysisMetricsLine(a) +
+      (findings ? '<ul class="ra-findings">' + findings + '</ul>' : '') +
+      (a.recommendation ? '<div class="ra-rec-label">Suggested Improve note</div><p class="ra-rec" data-rec-for="' + esc(r.id) + '">' + esc(a.recommendation) + '</p>' : '') +
+      '<div class="ra-actions">' +
+        '<button class="btn btn-sm btn-primary" type="button" data-use-improve="' + esc(r.id) + '" title="Save this recommendation as the Improve decision for iteration ' + pad2(r.latest_iteration) + ' (offline: copies the text instead)">Send Improve request</button>' +
+        '<button class="btn btn-sm" type="button" data-copy-rec="' + esc(r.id) + '">Copy recommendation</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function copyToClipboard(text) {
+    // Synchronous textarea copy first: it works for click gestures everywhere and never hangs
+    // behind a browser clipboard-permission prompt. Fall back to the async API if it is refused.
+    if (legacyCopy(text)) return Promise.resolve(true);
+    if (navigator.clipboard && window.isSecureContext) {
+      return new Promise(function (resolve) {
+        var settled = false;
+        var timer = 0;
+        var finish = function (ok) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(ok);
+        };
+        timer = setTimeout(function () { finish(false); }, 1200);
+        try {
+          navigator.clipboard.writeText(text).then(function () { finish(true); }).catch(function () { finish(false); });
+        } catch (err) { finish(false); }
+      });
+    }
+    return Promise.resolve(false);
+  }
+  function copyRecommendation(rid, prefix) {
+    var r = findReview(rid);
+    if (!r || !r.analysis || !r.analysis.recommendation) { showToast('No recommendation to copy for this review'); return; }
+    var rec = String(r.analysis.recommendation);
+    var pre = prefix ? prefix + ' — ' : '';
+    var say = function (msg) { return pre + (prefix ? msg : msg.charAt(0).toUpperCase() + msg.slice(1)); };
+    copyToClipboard(rec).then(function (ok) {
+      if (ok) { showToast(say('recommendation copied — paste it into the Improve box on the comparison page')); return; }
+      // Clipboard blocked: select the rendered recommendation so Ctrl+C works right away.
+      var recEl = Array.prototype.slice.call(document.querySelectorAll('[data-rec-for]')).filter(function (el) {
+        return el.getAttribute('data-rec-for') === rid;
+      })[0];
+      if (recEl && window.getSelection) {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(recEl);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          showToast(say('copy blocked by the browser — the recommendation is selected, press Ctrl+C'));
+          return;
+        } catch (err) { /* ignore and fall through */ }
+      }
+      showToast(say('could not access the clipboard — select the recommendation text from the card'));
+    });
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove();
+      return ok;
+    } catch (err) { return false; }
+  }
+  function mergeAnalyses(items) {
+    if (!Array.isArray(items)) return 0;
+    var byId = {};
+    items.forEach(function (it) { if (it && it.review_id) byId[it.review_id] = it; });
+    var merged = 0;
+    ((REVIEW_DATA && REVIEW_DATA.reviews) || []).forEach(function (r) {
+      if (r && byId[r.id]) { r.analysis = byId[r.id]; merged++; }
+    });
+    return merged;
+  }
+  function updateWandUi() {
+    var btn = $('#btnMagicWand');
+    if (!btn) return;
+    var n = pendingForWand().length;
+    btn.disabled = n === 0 || wandBusy;
+    btn.classList.toggle('active', wandOn);
+    btn.setAttribute('aria-pressed', wandOn ? 'true' : 'false');
+    var label = wandOn ? '🪄 Hide suggestions' : '🪄 Magic wand · suggest improvements';
+    btn.innerHTML = label + (n ? ' <span class="count-pill">' + n + '</span>' : '');
+  }
+  function runMagicWand() {
+    if (wandBusy) return;
+    if (wandOn) {
+      wandOn = false;
+      renderReviews();
+      showToast('Recommendations hidden');
+      return;
+    }
+    var pending = pendingForWand();
+    if (!pending.length) { showToast('Nothing pending — no candidates need an Improve note'); return; }
+    wandOn = true;
+    renderReviews();
+    if (!/^https?:$/.test(location.protocol)) {
+      var have = pending.filter(function (r) { return !!r.analysis; }).length;
+      showToast(have
+        ? ('Magic wand: ' + have + ' recommended improvement' + (have === 1 ? '' : 's') + ' from the page-build snapshot')
+        : 'No recommendations in this snapshot — run the review server and click the Magic wand');
+      return;
+    }
+    wandBusy = true;
+    updateWandUi();
+    fetch('/api/recommendations?refresh=1', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !Array.isArray(data.items)) throw new Error('Unexpected response');
+      var merged = mergeAnalyses(data.items);
+      wandBusy = false;
+      renderReviews();
+      showToast('Magic wand: ' + merged + ' recommended improvement' + (merged === 1 ? '' : 's') + ' generated');
+    }).catch(function () {
+      wandBusy = false;
+      renderReviews();
+      var have = pendingForWand().filter(function (r) { return !!r.analysis; }).length;
+      showToast(have
+        ? 'Review server unavailable — showing recommendations from the page-build snapshot'
+        : 'Review server unavailable — cannot analyze candidates right now');
+    });
+  }
+  function useImproveNote(rid) {
+    var r = findReview(rid);
+    if (!r || !r.analysis || !r.analysis.recommendation) { showToast('No recommendation to send for this review'); return; }
+    var rec = String(r.analysis.recommendation);
+    var fallbackCopy = function (prefix) { copyRecommendation(rid, prefix); };
+    if (!/^https?:$/.test(location.protocol)) { fallbackCopy('Review server offline'); return; }
+    var it = r.latest_iteration || (r.analysis && r.analysis.iteration) || 1;
+    fetch('/api/decision', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ review_id: r.id, iteration: it, decision: 'improve', comment: rec })
+    }).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) {
+      if (!data || !data.ok) { fallbackCopy('Could not save to the review server'); return; }
+      var d = data.decision || { decision: 'improve', comment: rec, created_at: new Date().toISOString(), source: 'magic-wand' };
+      lastDecisionAt = Date.now();
+      r.status = 'improve';
+      r.status_label = 'Improve requested';
+      r.decision = { decision: 'improve', comment: d.comment || rec, created_at: d.created_at || '', source: d.source || 'magic-wand' };
+      if (r.iterations && r.iterations.length) {
+        var last = r.iterations[r.iterations.length - 1];
+        if (last && last.n === it) { last.decision = 'improve'; last.decision_comment = d.comment || rec; }
+      }
+      renderReviews();
+      showToast('Improve requested for "' + (r.title || r.id) + '" — the recommendation was saved as the Improve note');
+      setTimeout(function () { refreshReviews(false); }, 250);
+    }).catch(function () { fallbackCopy('Review server unreachable'); });
+  }
   function reviewCardHtml(r) {
     var reviewHref = r.comparison_url ? encodePath(r.comparison_url) : '';
     var tag = '<span class="review-thumb-tag">After · Iter ' + pad2(r.latest_iteration) + '</span>';
@@ -787,6 +1017,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         reviewDecisionHtml(r) +
         reviewHistoryHtml(r) +
         (actions.length ? '<div class="review-actions">' + actions.join('') + '</div>' : '') +
+        reviewAnalysisHtml(r) +
       '</div>' +
     '</article>';
   }
@@ -835,6 +1066,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         'Every review candidate has been approved and applied. New passes from <code>tools/build_review.py</code> will show up here.</div>' + html;
     }
     host.innerHTML = html;
+    updateWandUi();
   }
   function setReviewConn(mode, detail) {
     var el = $('#reviewConn');
@@ -858,11 +1090,17 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       return Promise.resolve();
     }
     reviewsFetching = true;
+    var startedAt = Date.now();
     return fetch('/api/reviews', { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (data) {
       if (!data || !Array.isArray(data.reviews)) throw new Error('Unexpected response');
+      if (lastDecisionAt > startedAt) {
+        // A decision was saved while this poll was in flight — keep the newer local state and re-poll.
+        setTimeout(function () { refreshReviews(false); }, 200);
+        return;
+      }
       REVIEW_DATA = data;
       renderReviews();
       setReviewConn('live');
@@ -1214,11 +1452,19 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     });
   });
   $('#btnRefreshReviews').addEventListener('click', function () { refreshReviews(true); });
+  $('#btnMagicWand').addEventListener('click', runMagicWand);
   $('#pendingList').addEventListener('click', function (ev) {
-    var btn = ev.target.closest ? ev.target.closest('[data-open-asset]') : null;
-    if (!btn) return;
-    var rel = btn.getAttribute('data-open-asset');
-    if (rel && BY_PATH[rel]) openDetail(rel, btn);
+    var closest = function (sel) { return ev.target.closest ? ev.target.closest(sel) : null; };
+    var openBtn = closest('[data-open-asset]');
+    if (openBtn) {
+      var rel = openBtn.getAttribute('data-open-asset');
+      if (rel && BY_PATH[rel]) openDetail(rel, openBtn);
+      return;
+    }
+    var copyBtn = closest('[data-copy-rec]');
+    if (copyBtn) { copyRecommendation(copyBtn.getAttribute('data-copy-rec'), ''); return; }
+    var useBtn = closest('[data-use-improve]');
+    if (useBtn) useImproveNote(useBtn.getAttribute('data-use-improve'));
   });
   setInterval(function () {
     if (!document.hidden) refreshReviews(false);
