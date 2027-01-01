@@ -1,0 +1,479 @@
+class_name Janitor
+extends Node3D
+## The player: auto-attacking mop janitor with three active abilities.
+
+const BASE_STATS := {
+	"max_hp": 100.0, "move_speed": 5.1, "attack_interval": 0.72, "mop_damage": 20.0, "mop_range": 3.2,
+	"spin_dmg": 38.0, "spin_radius": 3.0, "spin_cd": 4.2,
+	"slam_dmg": 32.0, "slam_radius": 2.9, "slam_cd": 7.0, "slam_shield": 22.0,
+	"dash_dmg": 26.0, "dash_cd": 3.6, "dash_charges": 1,
+	"clean_speed": 1.0, "clean_radius": 1.5, "pickup_radius": 2.3,
+	"xp_mult": 1.0, "gold_mult": 1.0, "damage_taken_mult": 1.0, "regen": 0.0, "traction": 1.0,
+	"ability_dmg_mult": 1.0,
+}
+
+var arena = null
+var stats: Dictionary = {}
+var hp: float = 100.0
+var shield: float = 0.0
+var shield_timer: float = 0.0
+var alive: bool = true
+var xp: float = 0.0
+var xp_to_next: float = 16.0
+var level: int = 1
+var gold: int = 0
+var pending_levelups: int = 0
+var upgrade_ui_open: bool = false
+var upgrades: Dictionary = {}
+var input_enabled: bool = true
+
+var spin_cd_left: float = 0.0
+var slam_cd_left: float = 0.0
+var dash_charges: int = 1
+var dash_recharge_left: float = 0.0
+var dash_time: float = 0.0
+var dash_dir: Vector3 = Vector3.RIGHT
+var invuln: float = 0.0
+var hit_flash: float = 0.0
+var _attack_cd: float = 0.0
+var _attack_anim: float = 0.0
+var _attack_sign: float = 1.0
+var _last_dir: Vector3 = Vector3.RIGHT
+var _move_input: Vector2 = Vector2.ZERO
+var _anim_time: float = 0.0
+var _dash_fx_timer: float = 0.0
+var _bot_ability_timer: float = 0.0
+var _regen_tick: float = 0.0
+
+var sprite: Sprite3D
+var visual: Node3D
+var shadow: MeshInstance3D
+var shield_ring: MeshInstance3D
+const DASH_SPEED := 25.0
+const DASH_DURATION := 0.17
+
+
+func setup(arena_node) -> void:
+	arena = arena_node
+	var info := SpriteFactory.add_character(self, "janitor", 2.92, Color.WHITE, 1.0)
+	sprite = info["sprite"]
+	visual = info["visual"]
+	shadow = info["shadow"]
+	shield_ring = SpriteFactory.billboard("fx_ring", Vector2(3.1, 3.1), Color(1.0, 0.85, 0.35, 0.78), true, false)
+	shield_ring.position = Vector3(0, 1.35, 0)
+	shield_ring.visible = false
+	add_child(shield_ring)
+	recompute_stats()
+	hp = stats["max_hp"]
+	xp_to_next = 16.0
+	spin_cd_left = 0.0
+	slam_cd_left = 0.0
+	dash_charges = int(stats["dash_charges"])
+
+
+# ---------------------------------------------------------------------------
+# Stats
+# ---------------------------------------------------------------------------
+
+func recompute_stats() -> void:
+	var s: Dictionary = BASE_STATS.duplicate()
+	var lv := upgrades
+	# --- upgrade cards ---
+	var n: int = int(lv.get("mop_damage", 0))
+	if n > 0: s["mop_damage"] *= 1.0 + 0.20 * n
+	n = int(lv.get("mop_speed", 0))
+	var attack_speed_mult := 1.0 + 0.12 * n
+	n = int(lv.get("mop_reach", 0))
+	if n > 0: s["mop_range"] *= 1.0 + 0.15 * n
+	n = int(lv.get("spin_size", 0))
+	if n > 0:
+		s["spin_radius"] *= 1.0 + 0.16 * n
+		s["spin_dmg"] *= 1.0 + 0.16 * n
+	n = int(lv.get("spin_cd", 0))
+	if n > 0: s["spin_cd"] *= pow(0.88, n)
+	n = int(lv.get("slam_power", 0))
+	if n > 0:
+		s["slam_dmg"] *= 1.0 + 0.22 * n
+		s["slam_shield"] += 8.0 * n
+	n = int(lv.get("slam_cd", 0))
+	if n > 0: s["slam_cd"] *= pow(0.88, n)
+	n = int(lv.get("dash_charge", 0))
+	if n > 0: s["dash_charges"] += n
+	n = int(lv.get("dash_cd", 0))
+	if n > 0: s["dash_cd"] *= pow(0.86, n)
+	n = int(lv.get("move_speed", 0))
+	if n > 0: s["move_speed"] *= 1.0 + 0.08 * n
+	n = int(lv.get("max_hp", 0))
+	if n > 0: s["max_hp"] += 20.0 * n
+	n = int(lv.get("clean_speed", 0))
+	if n > 0:
+		s["clean_speed"] *= 1.0 + 0.20 * n
+		s["clean_radius"] *= 1.0 + 0.10 * n
+	n = int(lv.get("pickup", 0))
+	if n > 0: s["pickup_radius"] *= 1.0 + 0.25 * n
+	n = int(lv.get("armor", 0))
+	if n > 0: s["damage_taken_mult"] *= pow(0.92, n)
+	n = int(lv.get("luck", 0))
+	if n > 0:
+		s["xp_mult"] *= 1.0 + 0.12 * n
+		s["gold_mult"] *= 1.0 + 0.10 * n
+
+	# --- permanent perks ---
+	var perks: Dictionary = GameManager.get_perk_stats()
+	s["move_speed"] *= float(perks.get("move_speed_mult", 1.0))
+	s["gold_mult"] *= float(perks.get("gold_mult", 1.0))
+	s["max_hp"] *= float(perks.get("max_hp_mult", 1.0))
+	s["ability_dmg_mult"] *= float(perks.get("ability_damage_mult", 1.0))
+	s["xp_mult"] *= float(perks.get("xp_mult", 1.0))
+	s["pickup_radius"] *= float(perks.get("pickup_radius_mult", 1.0))
+	s["clean_speed"] *= float(perks.get("clean_speed_mult", 1.0))
+	s["mop_damage"] *= float(perks.get("mop_damage_mult", 1.0))
+
+	# --- live chat modifiers ---
+	if arena != null and arena.modifier_manager != null:
+		var ms: Dictionary = arena.modifier_manager.stats
+		attack_speed_mult *= float(ms.get("attack_speed_mult", 1.0))
+		s["mop_damage"] *= float(ms.get("mop_damage_mult", 1.0))
+		s["spin_radius"] *= float(ms.get("spin_radius_mult", 1.0))
+		s["spin_cd"] *= float(ms.get("spin_cd_mult", 1.0))
+		s["dash_cd"] *= float(ms.get("dash_cd_mult", 1.0))
+		s["clean_speed"] *= float(ms.get("clean_speed_mult", 1.0))
+		s["clean_radius"] *= float(ms.get("clean_radius_mult", 1.0))
+		s["slam_shield"] *= float(ms.get("slam_shield_mult", 1.0))
+		s["damage_taken_mult"] *= float(ms.get("damage_taken_mult", 1.0))
+		s["gold_mult"] *= float(ms.get("gold_mult", 1.0))
+		s["regen"] += float(ms.get("regen", 0.0))
+		s["traction"] = float(ms.get("traction", 1.0))
+		s["xp_mult"] *= float(ms.get("xp_mult", 1.0))
+
+	s["attack_interval"] = maxf(0.16, float(BASE_STATS["attack_interval"]) / maxf(0.1, attack_speed_mult))
+	stats = s
+	if alive and hp > float(s["max_hp"]):
+		hp = float(s["max_hp"])
+
+
+func on_stats_changed() -> void:
+	var old_max_charges: int = int(stats.get("dash_charges", 1)) if not stats.is_empty() else 1
+	recompute_stats()
+	var new_max: int = int(stats.get("dash_charges", 1))
+	if new_max > old_max_charges and alive:
+		dash_charges = mini(new_max, dash_charges + (new_max - old_max_charges))
+
+
+# ---------------------------------------------------------------------------
+# Per-frame update
+# ---------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if not alive:
+		return
+	_anim_time += delta
+	hit_flash = maxf(0.0, hit_flash - delta)
+	invuln = maxf(0.0, invuln - delta)
+	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_attack_anim = maxf(0.0, _attack_anim - delta)
+	spin_cd_left = maxf(0.0, spin_cd_left - delta)
+	slam_cd_left = maxf(0.0, slam_cd_left - delta)
+	if shield > 0.0:
+		shield_timer -= delta
+		if shield_timer <= 0.0:
+			shield = 0.0
+			shield_timer = 0.0
+	# dash recharge
+	var max_charges := int(stats.get("dash_charges", 1))
+	if dash_charges < max_charges:
+		if dash_recharge_left <= 0.0:
+			dash_recharge_left = float(stats.get("dash_cd", 3.6))
+		dash_recharge_left -= delta
+		if dash_recharge_left <= 0.0:
+			dash_charges = mini(max_charges, dash_charges + 1)
+			dash_recharge_left = float(stats.get("dash_cd", 3.6)) if dash_charges < max_charges else 0.0
+	else:
+		dash_recharge_left = 0.0
+
+	# regen
+	if float(stats.get("regen", 0.0)) > 0.0 and hp < float(stats.get("max_hp", 100.0)):
+		hp = minf(float(stats.get("max_hp", 100.0)), hp + float(stats.get("regen", 0.0)) * delta)
+
+	if not input_enabled or not arena.is_player_control_active():
+		_move_input = Vector2.ZERO
+		_update_visuals(delta)
+		return
+
+	_move_input = Vector2.ZERO
+	if arena.bot_enabled:
+		_move_input = arena.get_bot_move()
+		_bot_ability_timer -= delta
+		if _bot_ability_timer <= 0.0:
+			_bot_ability_timer = 0.12
+			_bot_think()
+	else:
+		_move_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		if Input.is_action_just_pressed("ability_spin"):
+			try_spin()
+		if Input.is_action_just_pressed("ability_slam"):
+			try_slam()
+		if Input.is_action_just_pressed("ability_dash"):
+			try_dash()
+
+	# movement
+	var dir := Vector3(_move_input.x, 0.0, _move_input.y)
+	if dir.length() > 1.0:
+		dir = dir.normalized()
+	if dir.length() > 0.05:
+		_last_dir = dir.normalized()
+		if absf(dir.x) > 0.12:
+			sprite.flip_h = dir.x < 0.0
+	# dash overrides normal motion
+	if dash_time > 0.0:
+		dash_time -= delta
+		position += dash_dir * DASH_SPEED * delta
+		_dash_fx_timer -= delta
+		if _dash_fx_timer <= 0.0:
+			_dash_fx_timer = 0.035
+			arena.spawn_soap_fx(position, 1.0)
+		arena.player_clean_area(position, 1.35, delta * 3.2)
+		arena.player_dash_hit(position, 1.2, float(stats.get("dash_dmg", 26.0)) * float(stats.get("ability_dmg_mult", 1.0)), _dash_hit_store)
+		position = arena.clamp_to_arena(position)
+	else:
+		var speed := float(stats.get("move_speed", 5.0)) * float(stats.get("traction", 1.0))
+		position += dir * speed * delta
+		position = arena.clamp_to_arena(position)
+	# auto mop attack (always allowed while active, even while dashing)
+	if _attack_cd <= 0.0 and dash_time <= 0.0:
+		_try_auto_attack()
+	_update_visuals(delta)
+
+
+var _dash_hit_store: Dictionary = {}
+
+
+func _update_visuals(delta: float) -> void:
+	var moving := _move_input.length() > 0.1
+	var bob := sin(_anim_time * (11.0 if moving else 3.2)) * (0.055 if moving else 0.022)
+	visual.position.y = bob
+	var tilt := 0.0
+	if _attack_anim > 0.0:
+		tilt = sin((_attack_anim / 0.22) * PI) * -0.22 * _attack_sign
+	elif dash_time > 0.0:
+		tilt = (-0.26 if dash_dir.x >= 0.0 else 0.26)
+	visual.rotation.z = lerp(visual.rotation.z, tilt, clampf(delta * 22.0, 0.0, 1.0))
+	if dash_time > 0.0:
+		visual.scale = Vector3(1.12, 0.9, 1.0)
+	else:
+		visual.scale = visual.scale.lerp(Vector3.ONE, clampf(delta * 16.0, 0.0, 1.0))
+	# hit flash / invulnerability blink
+	if hit_flash > 0.0:
+		sprite.modulate = Color(1.0, 0.52, 0.52, 1.0)
+	elif invuln > 0.05 and dash_time <= 0.0:
+		var a := 0.72 + 0.22 * sin(_anim_time * 38.0)
+		sprite.modulate = Color(1.0, 1.0, 1.0, a)
+	else:
+		sprite.modulate = Color.WHITE
+	# shield ring
+	shield_ring.visible = shield > 0.0
+	if shield > 0.0:
+		var pulse := 1.0 + 0.04 * sin(_anim_time * 6.0)
+		shield_ring.scale = Vector3(1.0, pulse, 1.0)
+		shield_ring.position.y = 1.38 + bob
+
+
+# ---------------------------------------------------------------------------
+# Auto mop + abilities
+# ---------------------------------------------------------------------------
+
+func _try_auto_attack() -> void:
+	var target: Node3D = arena.find_nearest_target(position, float(stats["mop_range"]))
+	if target == null:
+		_attack_cd = 0.05
+		return
+	var dir := target.position - position
+	dir.y = 0.0
+	if dir.length() < 0.05:
+		dir = _last_dir
+	dir = dir.normalized()
+	_attack_sign = -1.0 if dir.x < 0.0 else 1.0
+	_attack_anim = 0.22
+	arena.player_melee_attack(position, dir, float(stats["mop_range"]), 82.0, float(stats["mop_damage"]), 0.55, "mop")
+	_attack_cd = float(stats["attack_interval"])
+	AudioManager.play_sfx_var("swing", 1.0, 0.1, -6.0, 0.04)
+
+
+func try_spin() -> bool:
+	if not alive or spin_cd_left > 0.0:
+		return false
+	spin_cd_left = float(stats["spin_cd"])
+	var dmg := float(stats["spin_dmg"]) * float(stats["ability_dmg_mult"])
+	arena.player_aoe_attack(position, float(stats["spin_radius"]), dmg, 1.7, "spin")
+	arena.player_clean_area(position, float(stats["spin_radius"]) + 0.55, 1.1)
+	arena.spawn_spin_fx(position, float(stats["spin_radius"]))
+	arena.add_shake(0.18)
+	AudioManager.play_sfx_var("spin", 1.0, 0.06, -2.0, 0.08)
+	return true
+
+
+func try_slam() -> bool:
+	if not alive or slam_cd_left > 0.0:
+		return false
+	slam_cd_left = float(stats["slam_cd"])
+	var dmg := float(stats["slam_dmg"]) * float(stats["ability_dmg_mult"])
+	arena.player_aoe_attack(position, float(stats["slam_radius"]), dmg, 3.1, "slam")
+	arena.player_clean_area(position, float(stats["slam_radius"]), 0.7)
+	shield = minf(120.0, shield + float(stats["slam_shield"]))
+	shield_timer = 8.0
+	arena.spawn_slam_fx(position, float(stats["slam_radius"]))
+	arena.add_shake(0.4)
+	AudioManager.play_sfx_var("slam", 1.0, 0.05, 0.0, 0.08)
+	return true
+
+
+func try_dash() -> bool:
+	if not alive or dash_charges <= 0 or dash_time > 0.0:
+		return false
+	var dir := Vector3.ZERO
+	if arena.bot_enabled:
+		dir = arena.get_bot_dash_dir()
+	else:
+		var mv := Vector2.ZERO
+		if input_enabled and arena.is_player_control_active():
+			mv = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		dir = Vector3(mv.x, 0.0, mv.y)
+	if dir.length() < 0.15:
+		dir = _last_dir
+	dir = dir.normalized()
+	dash_dir = dir
+	dash_time = DASH_DURATION
+	_dash_fx_timer = 0.0
+	invuln = maxf(invuln, 0.34)
+	_dash_hit_store = {}
+	dash_charges -= 1
+	if dash_charges == int(stats.get("dash_charges", 1)) - 1:
+		# just spent the last available charge
+		dash_recharge_left = float(stats.get("dash_cd", 3.6))
+	if absf(dir.x) > 0.1:
+		sprite.flip_h = dir.x < 0.0
+	arena.spawn_soap_fx(position, 1.4)
+	AudioManager.play_sfx_var("dash", 1.0, 0.08, -2.0, 0.06)
+	return true
+
+
+# ---------------------------------------------------------------------------
+# Damage, health, rewards
+# ---------------------------------------------------------------------------
+
+func take_damage(amount: float, opts: Dictionary = {}) -> bool:
+	if not alive or not arena.is_player_vulnerable():
+		return false
+	if not bool(opts.get("ignore_invuln", false)):
+		if invuln > 0.0 or dash_time > 0.0:
+			return false
+	var dmg := maxf(0.0, amount) * float(stats.get("damage_taken_mult", 1.0))
+	if dmg <= 0.0:
+		return false
+	if shield > 0.0:
+		var absorbed := minf(shield, dmg)
+		shield -= absorbed
+		dmg -= absorbed
+		if shield <= 0.0:
+			shield = 0.0
+			shield_timer = 0.0
+	if dmg > 0.0:
+		hp -= dmg
+		hit_flash = maxf(hit_flash, 0.16)
+		if not bool(opts.get("ignore_invuln", false)):
+			invuln = 0.34
+		arena.on_player_hurt(dmg, bool(opts.get("silent", false)))
+		if hp <= 0.0:
+			hp = 0.0
+			_die()
+			return true
+	return dmg > 0.0
+
+
+func _die() -> void:
+	if not alive:
+		return
+	alive = false
+	input_enabled = false
+	visual.rotation.z = 1.25
+	visual.position.y = 0.1
+	sprite.modulate = Color(0.62, 0.55, 0.7, 0.9)
+	shield_ring.visible = false
+	arena.on_player_died()
+
+
+func heal(amount: float) -> void:
+	if not alive:
+		return
+	hp = minf(float(stats.get("max_hp", 100.0)), hp + maxf(0.0, amount))
+
+
+func add_xp(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	xp += amount * float(stats.get("xp_mult", 1.0))
+	var leveled := false
+	while xp >= xp_to_next:
+		xp -= xp_to_next
+		level += 1
+		xp_to_next = float(int(round(16.0 * pow(1.27, float(level - 1)))))
+		pending_levelups += 1
+		leveled = true
+	if leveled:
+		arena.on_player_level_up(level, pending_levelups)
+
+
+func add_gold(amount: float) -> int:
+	var g := int(round(amount * float(stats.get("gold_mult", 1.0))))
+	gold += g
+	return g
+
+
+func apply_upgrade(id: String) -> void:
+	if not GameData.UPGRADES.has(id):
+		return
+	var def: Dictionary = GameData.UPGRADES[id]
+	if int(upgrades.get(id, 0)) >= int(def.get("max_level", 1)):
+		return
+	upgrades[id] = int(upgrades.get(id, 0)) + 1
+	pending_levelups = maxi(0, pending_levelups - 1)
+	recompute_stats()
+	if id == "max_hp":
+		heal(20.0)
+	if id == "dash_charge":
+		dash_charges = mini(int(stats.get("dash_charges", 1)), dash_charges + 1)
+	if xp >= xp_to_next:
+		# banked XP may trigger another level immediately
+		var extra_levels := 0
+		while xp >= xp_to_next:
+			xp -= xp_to_next
+			level += 1
+			xp_to_next = float(int(round(16.0 * pow(1.27, float(level - 1)))))
+			pending_levelups += 1
+			extra_levels += 1
+		if extra_levels > 0:
+			arena.on_player_level_up(level, pending_levelups)
+
+
+func get_upgrade_level(id: String) -> int:
+	return int(upgrades.get(id, 0))
+
+
+# ---------------------------------------------------------------------------
+# Autoplay bot
+# ---------------------------------------------------------------------------
+
+func _bot_think() -> void:
+	if not alive:
+		return
+	var spin_r := float(stats["spin_radius"])
+	if spin_cd_left <= 0.0 and arena.count_enemies_near(position, spin_r * 0.82) >= 1:
+		try_spin()
+	var slam_r := float(stats["slam_radius"])
+	var near_slam: int = arena.count_enemies_near(position, slam_r * 0.86)
+	if slam_cd_left <= 0.0 and (near_slam >= 2 or (near_slam >= 1 and hp < float(stats["max_hp"]) * 0.62)):
+		try_slam()
+	if dash_charges > 0 and dash_time <= 0.0:
+		var close: int = arena.count_enemies_near(position, 2.0)
+		if close >= 2 or (close >= 1 and hp < float(stats["max_hp"]) * 0.5):
+			try_dash()

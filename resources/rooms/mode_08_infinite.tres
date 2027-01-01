@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="RoomConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_config.gd" id="1_tyju2"]
+
+[resource]
+script = ExtResource("1_tyju2")
+id = "mode_08_infinite"
+index = 8
+display_name = "0xtream Infinite"
+subtitle = "No closing time. No mercy. Chat votes every 45 seconds."
+boss_name = ""
+boss_title = ""
+boss_id = ""
+is_infinite = true
+shift_duration = 999999.0
+boss_duration = 1.0
+poll_interval = 45.0
+poll_duration = 7.0
+hazard_interval = 7.5
+mess_interval = 1.3
+mess_quota = 30
+arena_theme = "infinite"
+floor_texture = "floor_infinite"
+wall_texture = "wall_infinite"
+rug_texture = "rug_infinite"
+background_color = Color(0.035, 0.02, 0.07, 1)
+floor_tint = Color(0.95, 0.9, 1, 1)
+wall_tint = Color(0.9, 0.86, 1, 1)
+light_color = Color(0.72, 0.62, 1, 1)
+accent_color = Color(0.28, 0.9, 0.96, 1)
+theme_color = Color(0.46, 0.3, 0.85, 1)
+particle_color = Color(0.62, 0.9, 1, 1)
+props = PackedStringArray("prop_pillar", "prop_cauldron", "prop_banner", "prop_gargoyle", "prop_alembic", "prop_gold_pile")
+hazard_texture = "mess_acid"
+mess_texture = "mess_acid"
+enemy_pool = [{
+"id": "mudling",
+"weight": 1.3
+}, {
+"id": "moss_slime",
+"weight": 1.1
+}, {
+"id": "rat",
+"weight": 1.2
+}, {
+"id": "food_scrap",
+"weight": 1.1
+}, {
+"id": "armor_scrap",
+"weight": 1.2
+}, {
+"id": "oil_blob",
+"weight": 1.0
+}, {
+"id": "acid_slime",
+"weight": 1.1
+}, {
+"id": "skeleton",
+"weight": 1.2
+}, {
+"id": "imp_guard",
+"weight": 1.1
+}, {
+"id": "cursed_book",
+"weight": 1.0
+}, {
+"id": "boil_goblin",
+"weight": 1.0
+}, {
+"id": "spike_imp",
+"weight": 0.9
+}, {
+"id": "gold_slime",
+"weight": 0.8
+}]
+boss_adds = PackedStringArray("rat")
+boss_hp = 1.0
+viewer_base = 2500
+music_shift = "infinite"
+music_boss = "infinite"
+ambient_particle = "motes"

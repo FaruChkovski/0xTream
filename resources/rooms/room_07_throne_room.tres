@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RoomConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_config.gd" id="1_xaas3"]
+
+[resource]
+script = ExtResource("1_xaas3")
+id = "room_07_throne_room"
+index = 7
+display_name = "The Throne Room"
+subtitle = "The final performance review. Bring your mop."
+boss_name = "The Demon CEO"
+boss_title = "Chief Executive Overlord"
+boss_id = "boss_ceo"
+hazard_interval = 9.0
+mess_interval = 1.1
+mess_quota = 32
+arena_theme = "throne_room"
+floor_texture = "floor_throne_room"
+wall_texture = "wall_throne_room"
+rug_texture = "rug_throne_room"
+background_color = Color(0.055, 0.02, 0.035, 1)
+floor_tint = Color(0.95, 0.86, 0.86, 1)
+wall_tint = Color(0.94, 0.84, 0.86, 1)
+light_color = Color(1, 0.68, 0.55, 1)
+accent_color = Color(0.98, 0.74, 0.32, 1)
+theme_color = Color(0.62, 0.16, 0.26, 1)
+particle_color = Color(1, 0.72, 0.3, 1)
+props = PackedStringArray("prop_throne", "prop_banner", "prop_gargoyle", "prop_gold_pile", "prop_pillar", "prop_banner")
+hazard_texture = "hazard_lava"
+mess_texture = "mess_gold"
+enemy_pool = [{
+"id": "imp_guard",
+"weight": 3.0
+}, {
+"id": "demon_caster",
+"weight": 2.0
+}, {
+"id": "gold_slime",
+"weight": 2.5
+}, {
+"id": "skeleton",
+"weight": 1.5
+}]
+boss_adds = PackedStringArray("imp_guard", "demon_caster", "gold_slime")
+hazard_type = "lasers"
+boss_hp = 3600.0
+enemy_hp_scale = 1.5
+enemy_damage_scale = 1.22
+enemy_speed_scale = 1.1
+spawn_rate_scale = 1.28
+viewer_base = 8200

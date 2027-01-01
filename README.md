@@ -1,0 +1,235 @@
+# Chat vs. Streamer: Dungeon Corp
+
+**0xTREAM presents** a 2.5D action-roguelike arena survivor for **Asmongold's AI Game Jam 2027**.
+
+You are a tired night-shift castle janitor with a glowing purple mop and a bucket shield. Seven cursed rooms need cleaning, and a simulated **Live Chat** has opinions. Every minute, chat votes on buffs, monster swarms, or increasingly unhelpful pranks. Clean 100% of the dirt before minute 8, survive the boss in the two-minute **Boss Overtime**, unlock the next room and a permanent perk, then defeat **The Demon CEO** to win. When you are done (or when chat is not done with you), dive into **Mode 08: 0xTREAM Infinite** — 45-second votes, stacking chaos, and rotating arenas with no closing time.
+
+| | |
+|---|---|
+| **Engine** | Godot 4.8 stable, GDScript, GL Compatibility renderer |
+| **Platforms** | Windows PC and Web (HTML5) — both built from the same project |
+| **Mode length** | Campaign: 7 rooms × 10 minutes = 70 minutes · Short Shift previews: 3:00 · Mode 8: endless |
+| **Team** | Farouk "0xChikovski" Shehab — gameplay, architecture, engineering · Walid "Diesel" Shehab — art direction, content, theming |
+| **Price** | Free to play |
+
+![Main menu](docs/screenshots/menu.png)
+
+| Live Chat vote in the Great Hall | Boss Overtime in the Throne Room |
+|---|---|
+| ![Gameplay](docs/screenshots/gameplay.png) | ![Boss](docs/screenshots/boss.png) |
+| **Level-up upgrade picker** | **Mode 08 — poll result + active modifier chip** |
+| ![Upgrade picker](docs/screenshots/upgrade.png) | ![Infinite mode](docs/screenshots/infinite.png) |
+| **Room cleared — permanent perk unlocked** | **Pause menu & quick controls** |
+| ![Room cleared](docs/screenshots/clear.png) | ![Pause menu](docs/screenshots/pause.png) |
+
+## Play Now
+
+From source (requires Godot 4.8):
+
+```powershell
+godot --path .
+```
+
+Builds (generated from this project):
+
+- **Web:** serve `builds/web/` over HTTP and open `index.html` (for example `python -m http.server 8080 --directory builds/web`).
+- **Windows:** run `builds/windows/DungeonCorp.exe`.
+
+## Controls
+
+| Action | Keyboard / Mouse | Gamepad |
+|---|---|---|
+| Move | `W A S D` or arrow keys | Left stick |
+| Auto-mop attack | Automatic — targets nearest enemy in range | Automatic |
+| Mop Spin | `Q` | `X` |
+| Bucket Slam | `E` | `Y` |
+| Soap Dash | `Space` | `A` |
+| Choose upgrade | `1`, `2`, `3` or click | Click |
+| Pause | `Esc` / `P` | `Start` |
+
+## How It Plays
+
+### Campaign — The 7 Castle Rooms
+Each room is a ten-minute shift.
+
+1. **Shift & Chaos · 0:00 – 8:00** — Stand near cursed messes to scrub them. Reaching 100% before 8:00 unlocks **Spotless Advantage**: the room boss starts at 85% HP. Waves escalate over time. Every 60 seconds Live Chat opens a poll with three modifiers for 8 seconds while gameplay continues; the winning modifier applies immediately. Active modifiers appear as chips under the timer.
+2. **Boss Overtime · 8:00 – 10:00** — Regular spawns halt, temporary chat hazards and prank modifiers are swept away, and chat is muted. The room boss enters. Defeat it before the clock reaches zero. At 50% HP the boss becomes **Enraged** (faster cooldowns, extra attack patterns).
+3. **Clear rewards** — Clear the room to unlock the next one and earn a permanent perk that applies to later rooms and Mode 8.
+
+### Rooms & Bosses
+
+| # | Room | Theme hazard | Boss |
+|---|---|---|---|
+| 1 | The Courtyard | Mud puddles | **Sir Mud-a-Lot** — slam, charge, summon |
+| 2 | The Great Hall | Grease slicks | **The Feast Beast** — charge, greasy rain, slam, summon |
+| 3 | The Armory | Oil slicks | **Rustlord Clank** — charge, magnetic pull, shrapnel burst, slam |
+| 4 | The Alchemy Lab | Acid pools | **Professor Boils** — flask rain, radial burst, summon, slam |
+| 5 | The Royal Library | Dust clouds | **The Arch-Lich of Late Fees** — radial bolts, summon, falling books, arcane lasers |
+| 6 | The Dungeon Cellar | Rat swarms | **Warden Bones** — chain pull, slam, summon, charge |
+| 7 | The Throne Room | Gold lasers | **The Demon CEO** — lasers, falling anvils, summons, charge, bullets, slam |
+
+### Mode 08 — 0xTREAM Infinite
+- Unlimited survival, open from the start.
+- Chat votes every **45 seconds**.
+- Chaos modifiers stack persistently (capped by `max_stacked_modifiers = 12` chaos stacks; buffs stack up to their own limits).
+- Arena theme, props, music mood and ambient particles **shuffle every 60 seconds**.
+- Local bests tracked for survival time, messes cleaned, peak viewers, and chaos stacks.
+
+### Short Shift Preview
+Every room can be previewed from the main menu for **3:00** (2:00 shift + 1:00 boss, polls every 30 seconds). For a fair no-perk showcase, preview monsters have 8% less HP, deal 14% less damage and bosses enter at 65% HP with 12% reduced damage. Preview wins do not unlock rooms, grant perks, or alter save data.
+
+### Moment-to-moment Systems
+- **Auto-mop + three abilities:** Mop Spin (radial damage, knockback, strong cleaning), Bucket Slam (bigger knockback, shield, cleaning), Soap Dash (two-chargeable dash with invulnerability frames, damage and cleaning along the path).
+- **XP & upgrade cards:** XP gems level up the janitor and pause for a 1-of-3 card pick from 15 upgrades (6 mop, 5 bucket/dash, 4 utility), each with rarity colours and level caps.
+- **Gold:** score currency with permanent-perk and chat modifiers that multiply it.
+- **Live Chat simulation:** 35 fake chatters, dozens of reactive lines, live vote bars, winner callouts, ambient chatter, and event reactions (getting hit, low HP, clean streaks, boss phases, victory, defeat). No Twitch account or network connection is needed.
+- **Room hazards:** slow puddles, acid damage zones, dust clouds, rat swarm spawns, telegraphed gold lasers — all shared through one hazard system.
+- **Polish:** hit flashes, screen shake (toggleable), screen-edge damage vignette, floating critical damage numbers, banners/toasts, confetti, smooth HUD bars, animated portraits, full-screen victory epilogue.
+
+### Chat Modifiers (17)
+
+**Buffs:** 2x Mop Speed · Big Bonk · Wide Spin · Turbo Soap · Clean Freak · Thick Bucket · Overtime Pay · Healing Suds
+
+**Chaos:** Sub-Train Swarm · Elite Reinforcements · Overdue Books · Floor is Lava! · Falling Anvils · Greased Floor · Dust Storm · Tax Audit · Double Trouble
+
+### Permanent Perks (7)
+
+Rubber Boots (+10% move speed) · Golden Spatula (+15% gold) · Rustproof Bucket (+15% max HP) · Stable Formula (+15% ability damage) · Speed Reader (+20% XP) · Night Vision (+20% pickup radius, +10% cleaning speed) · CEO Severance Package (+20% mop damage).
+
+### Enemies (20 across 5 AI archetypes)
+
+Five archetypes drive every enemy: **chaser**, **swarm**, **brute**, **charger** (telegraphed line dash), and **shooter** (keeps range, strafes, fires projectiles). Each room draws a themed weighted pool from 20 enemy definitions, including Mudlings, Moss/Acid/Oil/Gold Slimes, Castle Rats, Angry Drumsticks, Feast Guards, Saucy Servers, Haunted Armor, Spike Imps, Rust Knights, Boil Goblins, Cursed Books, Dust Wraiths, Skeletons, Bone Brutes, Imp Guards and Demon Casters. Elites glow gold, hit harder, and drop bonus loot.
+
+## Project Layout
+
+```text
+res://
+├── assets/
+│   ├── audio/                 # 28 synthesized SFX + 4 music loops (WAV)
+│   ├── fonts/                 # Lilita One, Nunito (+ OFL licenses)
+│   ├── sprites/               # 20 enemy sprites + janitor + 7 boss illustrations
+│   ├── textures/              # floors, walls, rugs, 14 props, messes, FX
+│   └── ui/                    # icons, portrait, app icon, menu backdrop
+├── docs/                      # content matrix, AI usage, prompt pack, QA & submission notes
+├── resources/rooms/           # 7 campaign RoomConfig .tres + mode_08_infinite.tres
+├── scenes/
+│   ├── arena/dungeon_arena.tscn
+│   ├── enemies/{enemy_base,boss_base}.tscn
+│   ├── player/janitor.tscn
+│   └── ui/{main_menu,live_chat_hud,victory_screen}.tscn
+├── scripts/
+│   ├── autoload/              # GameManager, AudioManager
+│   ├── controllers/           # ArenaController, ChatDirector, ModifierManager
+│   ├── data/game_data.gd      # enemies, bosses, modifiers, upgrades, perks catalogs
+│   ├── entities/              # Janitor, ArenaEnemy, ArenaBoss
+│   ├── fx/sprite_factory.gd   # billboards, shadows, ground quads
+│   ├── resources/room_config.gd
+│   └── ui/                    # main_menu, hud, victory_screen, widgets
+├── tools/                     # generators, chroma-key pipeline, validators, smoke tests
+├── export_presets.cfg
+└── project.godot
+```
+
+### Architecture Notes
+
+- **One scene, eight rooms.** `scenes/arena/dungeon_arena.tscn` is the only gameplay scene. `ArenaController` reads a `RoomConfig` and builds the 3D diorama, enemy pools, hazards, boss, chat configuration, HUD theme and music from data. `resources/rooms/*.tres` are generated by `tools/build_rooms.gd`.
+- **`ArenaController`** owns the shift/boss state machine, scaling, wave budget, cleaning, telegraphs, hazards, beams, pickups, boss/mooks, upgrade rolls, camera shake, FX pooling, and debug hooks. It exposes a clean API to entities and the HUD.
+- **`ChatDirector`** schedules 60s/45s polls, filters eligible modifiers, simulates votes and viewer growth, and feeds the chat. **`ModifierManager`** applies timers/stacks, recomputes stat modifiers, pulses persistent chaos in Mode 8, and sweeps prank effects when Boss Overtime starts.
+- **2.5D rendering:** orthographic camera tilted ~50°, upright fixed-Y billboard sprites over 3D floors/walls with real-time torch lighting, blob shadows, tiled procedural textures, and ambient particles. Renderer is GL Compatibility so the same project targets Windows and Web.
+- **Data-first content:** 20 enemies, 7 bosses, 17 modifiers, 15 upgrades, 7 perks and 8 room configs are driven by `scripts/data/game_data.gd` and `RoomConfig` resources. `tools/verify_data.gd` validates every reference and asset before tests.
+
+## Tooling
+
+All asset generators and tools are reproducible and require no external services.
+
+```powershell
+# Regenerate all shipped art (procedural Python + Pillow + NumPy)
+python tools/generate_sprites.py      # janitor + 19 enemies + contact sheet
+python tools/generate_bosses.py       # 7 boss illustrations + contact sheet
+python tools/generate_world.py        # floors, walls, rugs, props, messes, FX
+python tools/generate_ui.py           # icons, portrait, app icon, fallback backdrop
+
+# Synthesize every sound effect and music loop
+python tools/generate_audio.py
+
+# Rebuild resources/rooms/*.tres from the room catalog
+godot --headless --path . --script res://tools/build_rooms.gd
+
+# Validate data + assets
+godot --headless --path . --script res://tools/verify_data.gd
+
+# Automated headless bot tests (Short Shift rooms + Mode 8; add --campaign for full 10-min rooms)
+python tools/run_smoke_tests.py
+python tools/run_smoke_tests.py --campaign
+```
+
+### Gemini Green-Screen Pipeline
+
+When you want to swap procedurally generated sprites for Gemini illustrations, the promised pipeline is ready in `tools/process_sprites.py`:
+
+```powershell
+# Single character: auto-samples the border key colour, flood-fills only border-connected green,
+# despills edges, trims, resizes, and updates assets/sprites/manifest.json
+python tools/process_sprites.py art_src/new_janitor.png assets/sprites --name janitor --max-side 512 --contact-sheet artifacts/new_janitor_sheet.png
+
+# 2x2 sprite sheet
+python tools/process_sprites.py art_src/rat_sheet.png assets/sprites --mode sheet --rows 2 --cols 2 --name rat --names rat_0,rat_1,rat_2,rat_3
+
+# Separated characters in one image (gridless)
+python tools/process_sprites.py art_src/lineup.png assets/sprites --mode components --name enemy --min-area 900
+```
+
+Why flood fill instead of a global green wipe: green slime, acid, leaves and potion glass are supposed to be green. Only pixels connected to the image border are removed; interior green stays. See `docs/GEMINI_PROMPTS.md` for ready-to-use prompts and art specs. Raw inputs belong in `art_src/` (ignored by Godot via `.gdignore`); processed outputs go in `assets/sprites/`.
+
+### Exporting
+
+```powershell
+godot --headless --path . --import
+godot --headless --path . --export-release "Web" builds/web/index.html
+godot --headless --path . --export-release "Windows Desktop" builds/windows/DungeonCorp.exe
+```
+
+The Web preset uses the no-threads template, so no special COOP/COEP headers are required. Web and Windows presets exclude `tools/`, `docs/`, `artifacts/`, `tests/` and raw reference art.
+
+### Debug & Automation Flags
+
+Pass user flags after `--`, for example `godot --path . -- --room=room_03_armory --mode=short --bot`:
+
+| Flag | Purpose |
+|---|---|
+| `--room=ID`, `--mode=campaign\|short\|infinite` | Start directly in a run |
+| `--bot` | Autoplay bot (kiting, cleaning, dodging, ability usage, upgrade picks) |
+| `--unlock-all`, `--no-save` | Unlock all rooms/perks; do not write profile.json |
+| `--first-poll=SECONDS` | Override the first Live Chat poll delay |
+| `--trace` | Print 5-second state traces (`[TRACE]`) |
+| `--exit-on-end` | Print `[RESULT] ...` then quit when the run ends |
+| `--time-scale=N` | Engine time scale |
+| `--start-phase=boss` | Skip to Boss Overtime (debug/screenshots) |
+| `--debug-levelup-at=S`, `--debug-autopick-upgrade` | Test upgrade overlay flow |
+| `--debug-win-at=S`, `--debug-kill-player-at=S`, `--debug-end-at=S` | Force endings for screenshot/testing |
+| `--screenshot=NAME`, `--shot-delay=S`, `--hide-hud` | Save viewport PNG to `artifacts/screens/` and exit |
+| `--menu-modal=help\|settings\|credits`, `--selected-room=ID` | Open menu state directly |
+| `--debug-pause-at=S` | Open the pause overlay at a game time |
+
+Screenshot runs use `--resolution 1920x1080 --audio-driver Dummy` for deterministic captures.
+
+## Save Data & Settings
+
+- Profile stored at `user://profile.json` (JSON, versioned, merged over defaults).
+- Tracks unlocked rooms, owned perks, room clear counts, best full-shift times, best Mode 8 stats, and settings.
+- Settings: Master / Music / SFX volume, Fullscreen, Screen Shake, Damage Numbers, plus a two-click "Erase all progress" control.
+- Progress saves after room clears, Mode 8 runs, and settings changes.
+
+## Credits & Licenses
+
+- **Game design, code, procedural illustration, audio synthesis, UI & writing:** 0xTREAM (Farouk "0xChikovski" Shehab & Walid "Diesel" Shehab), created for Asmongold's AI Game Jam 2027.
+- **Fonts:** [Lilita One](assets/fonts/OFL-LilitaOne.txt) and [Nunito](assets/fonts/OFL-Nunito.txt), both under the SIL Open Font License 1.1.
+- **All sprites, textures, icons, sound effects and music are original and generated by the included Python scripts.** No third-party art, music, sound effects or code libraries are bundled.
+- Full disclosure of AI-assisted tools and reusable assets is in [docs/AI_USAGE.md](docs/AI_USAGE.md).
+
+## QA & Submission Docs
+
+- [Content matrix](docs/CONTENT_MATRIX.md)
+- [AI usage & disclosure](docs/AI_USAGE.md)
+- [Gemini prompt pack](docs/GEMINI_PROMPTS.md)
+- [Jam submission checklist](docs/SUBMISSION_CHECKLIST.md)

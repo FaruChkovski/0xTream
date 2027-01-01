@@ -1,0 +1,15 @@
+﻿# Godot
+.godot/
+*.translation
+# Builds
+/builds/
+# Local artifacts
+/artifacts/
+# OS
+Thumbs.db
+.DS_Store
+# Raw AI / reference art
+/art_src/*
+!/art_src/.gdignore
+/Images src/*
+!/Images src/.gdignore

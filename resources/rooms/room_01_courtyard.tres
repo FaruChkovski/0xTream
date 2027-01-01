@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="RoomConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_config.gd" id="1_lhspy"]
+
+[resource]
+script = ExtResource("1_lhspy")
+id = "room_01_courtyard"
+subtitle = "Rain, mud and a knight with something to prove."
+mess_interval = 1.4
+mess_quota = 24
+background_color = Color(0.035, 0.05, 0.085, 1)
+floor_tint = Color(0.82, 0.9, 0.88, 1)
+wall_tint = Color(0.8, 0.86, 0.9, 1)
+light_color = Color(0.82, 0.9, 1, 1)
+accent_color = Color(0.77, 0.71, 0.99, 1)
+theme_color = Color(0.35, 0.6, 0.55, 1)
+particle_color = Color(0.74, 0.86, 0.95, 1)
+props = PackedStringArray("prop_barrel", "prop_crate", "prop_gargoyle", "prop_pillar", "prop_banner", "prop_barrel")
+enemy_pool = [{
+"id": "mudling",
+"weight": 3.0
+}, {
+"id": "moss_slime",
+"weight": 3.0
+}, {
+"id": "rat",
+"weight": 1.4
+}]
+boss_adds = PackedStringArray("moss_slime", "mudling")
+boss_hp = 1300.0
+ambient_particle = "rain"

@@ -1,0 +1,327 @@
+class_name ArenaEnemy
+extends Node3D
+## One data-driven enemy. Five archetypes cover every room's roster.
+
+var arena = null
+var enemy_id: String = "mudling"
+var def: Dictionary = {}
+var archetype: String = "chaser"
+var alive: bool = true
+var elite: bool = false
+var is_boss: bool = false
+var radius: float = 0.6
+var max_hp: float = 30.0
+var hp: float = 30.0
+var damage: float = 5.0
+var speed: float = 2.0
+var xp_value: float = 2.0
+var gold_value: float = 1.0
+var knock_resist: float = 0.0
+var display_height: float = 1.4
+var summoned_by_boss: bool = false
+
+var sprite: Sprite3D
+var visual: Node3D
+var shadow: MeshInstance3D
+var elite_glow: MeshInstance3D
+
+var _time: float = 0.0
+var _spawn_anim: float = 0.28
+var _hit_flash: float = 0.0
+var _knock_vel: Vector3 = Vector3.ZERO
+var _hit_cd: float = 0.0
+var _orbit_angle: float = 0.0
+var _move_dir: Vector3 = Vector3.ZERO
+var _slow_factor: float = 1.0
+# shooter
+var _shoot_timer: float = 1.2
+var _strafe_sign: float = 1.0
+var _proj_color: Color = Color(0.78, 0.55, 1.0)
+var _proj_speed: float = 5.2
+# charger
+var _charge_state: String = "chase"
+var _charge_timer: float = 0.0
+var _charge_dir: Vector3 = Vector3.RIGHT
+var _charge_cd: float = 0.8
+var _charge_hit: bool = false
+var _warn_mark: MeshInstance3D = null
+
+
+func setup(arena_node, type_id: String, is_elite: bool, pos: Vector3, mods: Dictionary = {}) -> void:
+	arena = arena_node
+	enemy_id = type_id
+	def = GameData.ENEMIES.get(type_id, GameData.ENEMIES["mudling"])
+	elite = is_elite
+	archetype = str(def.get("archetype", "chaser"))
+	radius = float(def.get("radius", 0.6))
+	display_height = float(def.get("height", 1.4))
+	var hp_mult := float(mods.get("hp", 1.0))
+	var dmg_mult := float(mods.get("dmg", 1.0))
+	speed = float(def.get("speed", 2.0)) * float(mods.get("speed", 1.0))
+	damage = float(def.get("damage", 5.0)) * dmg_mult
+	xp_value = float(def.get("xp", 2.0)) * float(mods.get("xp", 1.0))
+	gold_value = float(def.get("gold", 1.0)) * float(mods.get("gold", 1.0))
+	knock_resist = clampf(float(def.get("knock_resist", 0.0)), 0.0, 0.9)
+	if elite:
+		max_hp = float(def.get("hp", 30.0)) * hp_mult * 2.25
+		damage *= 1.35
+		xp_value *= 3.0
+		gold_value *= 3.0
+		radius *= 1.18
+		display_height *= 1.18
+		speed *= 0.95
+	else:
+		max_hp = float(def.get("hp", 30.0)) * hp_mult
+	hp = max_hp
+
+	position = pos
+	_orbit_angle = arena.rng.randf_range(0.0, TAU)
+	_strafe_sign = 1.0 if arena.rng.randf() < 0.5 else -1.0
+	_charge_cd = arena.rng.randf_range(0.9, 1.8)
+	_shoot_timer = arena.rng.randf_range(0.8, 1.7)
+	_proj_color = def.get("proj_color", Color(0.8, 0.6, 1.0))
+	_proj_speed = float(def.get("proj_speed", 5.2))
+
+	var tint: Color = def.get("tint", Color.WHITE)
+	if elite:
+		tint = tint * Color(1.0, 0.86, 0.55)
+	# Stylized diorama scale: characters are larger than their ground footprint.
+	display_height *= 1.48
+	var info := SpriteFactory.add_character(self, str(def.get("sprite", "mudling")), display_height, tint, 1.0)
+	sprite = info["sprite"]
+	visual = info["visual"]
+	shadow = info["shadow"]
+	if elite:
+		elite_glow = SpriteFactory.billboard("fx_glow", Vector2(display_height * 1.8, display_height * 1.8), Color(1.0, 0.72, 0.25, 0.55), true)
+		elite_glow.position.y = display_height * 0.5
+		add_child(elite_glow)
+		move_child(elite_glow, 0)
+		# sparkle crown-ish halo
+		var ring := SpriteFactory.billboard("fx_ring", Vector2(display_height * 0.9, display_height * 0.24), Color(1.0, 0.82, 0.35, 0.65), true)
+		ring.position.y = 0.06
+		add_child(ring)
+	visual.scale = Vector3(0.55, 0.55, 0.55)
+	if archetype == "shooter" or elite:
+		# Slight scale variance for a more organic crowd.
+		pass
+	else:
+		var s: float = arena.rng.randf_range(0.94, 1.06)
+		visual.scale = Vector3(0.55 * s, 0.55 * s, 0.55 * s)
+	# remember spawn scale factor
+	_apply_spawn_scale(0.55)
+
+
+func _apply_spawn_scale(scale_f: float) -> void:
+	if visual == null:
+		return
+	visual.scale = Vector3.ONE * scale_f
+
+
+func _process(delta: float) -> void:
+	if not alive:
+		return
+	_time += delta
+	# spawn pop-in
+	if _spawn_anim > 0.0:
+		_spawn_anim -= delta
+		var t := clampf(1.0 - _spawn_anim / 0.28, 0.0, 1.0)
+		var ease_t := 1.0 - pow(1.0 - t, 3.0)
+		_apply_spawn_scale(lerpf(0.55, 1.0, ease_t) + sin(t * PI) * 0.08)
+		if _spawn_anim <= 0.0:
+			_apply_spawn_scale(1.0)
+	if _hit_flash > 0.0:
+		_hit_flash -= delta
+	# knockback
+	if _knock_vel.length_squared() > 0.01:
+		position += _knock_vel * delta
+		_knock_vel = _knock_vel.move_toward(Vector3.ZERO, 22.0 * delta)
+		if _knock_vel.length_squared() <= 0.01:
+			_knock_vel = Vector3.ZERO
+	position = arena.clamp_enemy(position)
+
+	# visuals
+	if sprite:
+		if _hit_flash > 0.0:
+			sprite.modulate = Color(1.7, 1.35, 1.35, 1.0)
+		else:
+			var base_tint: Color = def.get("tint", Color.WHITE)
+			sprite.modulate = base_tint * (Color(1.0, 0.86, 0.55) if elite else Color.WHITE)
+		var moving := _move_dir.length_squared() > 0.04
+		var bob_speed := 12.0 if archetype == "swarm" else (8.5 if moving else 3.5)
+		var bob_amp := 0.06 if archetype == "swarm" else 0.04
+		visual.position.y = sin(_time * bob_speed + _orbit_angle * 3.0) * bob_amp
+		if _charge_state == "windup" and archetype == "charger":
+			var shake := sin(_time * 55.0) * 0.05
+			visual.rotation.z = shake
+		else:
+			visual.rotation.z = lerp(visual.rotation.z, 0.0, clampf(delta * 16.0, 0.0, 1.0))
+
+	if not arena.is_combat_active():
+		return
+	var player: Janitor = arena.player
+	if player == null or not player.alive:
+		return
+
+	_hit_cd = maxf(0.0, _hit_cd - delta)
+	_slow_factor = arena.hazard_slow_at(position)
+	var to_player := player.position - position
+	to_player.y = 0.0
+	var dist := to_player.length()
+	if dist < 0.001:
+		to_player = Vector3(1, 0, 0)
+		dist = 1.0
+	var dir_to_player := to_player / dist
+
+	match archetype:
+		"charger":
+			_process_charger(delta, player, dir_to_player, dist)
+		"shooter":
+			_process_shooter(delta, player, dir_to_player, dist)
+		_:
+			_process_melee(delta, player, dir_to_player, dist)
+
+
+func _layout_warn_mark() -> void:
+	if _warn_mark == null:
+		return
+	_warn_mark.position = Vector3(_charge_dir.x * 2.25, 0.07, _charge_dir.z * 2.25)
+	_warn_mark.rotation = Vector3(-PI * 0.5, atan2(-_charge_dir.z, _charge_dir.x), 0.0)
+
+
+func _process_melee(delta: float, player: Janitor, dir_to_player: Vector3, dist: float) -> void:
+	# Spread into a loose ring around the player instead of stacking on one pixel.
+	var slot := player.position + Vector3(cos(_orbit_angle), 0.0, sin(_orbit_angle)) * (radius + 0.55)
+	var to_slot := slot - position
+	to_slot.y = 0.0
+	var move := dir_to_player
+	if dist < 3.4 and dist > 0.4:
+		var d_slot := to_slot.length()
+		if d_slot > 0.25:
+			move = (to_slot / d_slot).lerp(dir_to_player, 0.35).normalized()
+	var spd := speed * _slow_factor
+	if dist > radius + 0.35:
+		_move_dir = move
+		position += move * spd * delta
+	else:
+		_move_dir = Vector3.ZERO
+	# contact
+	if dist <= radius + 0.78 and _hit_cd <= 0.0:
+		_hit_cd = 0.86
+		player.take_damage(damage)
+		# tiny lunge feedback
+		_knock_vel -= dir_to_player * 0.6
+	if sprite and absf(move.x) > 0.08:
+		sprite.flip_h = move.x < 0.0
+
+
+func _process_shooter(delta: float, player: Janitor, dir_to_player: Vector3, dist: float) -> void:
+	var desired := 4.9
+	var tangent := Vector3(-dir_to_player.z, 0.0, dir_to_player.x) * _strafe_sign
+	var radial := Vector3.ZERO
+	if dist > desired + 1.1:
+		radial = dir_to_player
+	elif dist < desired - 1.3:
+		radial = -dir_to_player
+	var move := (radial * 1.0 + tangent * 0.45)
+	if move.length() > 1.0:
+		move = move.normalized()
+	_move_dir = move
+	position += move * speed * _slow_factor * 0.82 * delta
+	if sprite:
+		sprite.flip_h = dir_to_player.x < 0.0
+	_shoot_timer -= delta
+	if _shoot_timer <= 0.0 and dist < 9.5:
+		_shoot_timer = arena.rng.randf_range(2.1, 2.9)
+		var origin := position + dir_to_player * 0.55 + Vector3(0, 0.55, 0)
+		arena.spawn_enemy_projectile(origin, dir_to_player, _proj_speed, damage, _proj_color)
+		_hit_flash = 0.12
+
+
+func _process_charger(delta: float, player: Janitor, dir_to_player: Vector3, dist: float) -> void:
+	match _charge_state:
+		"chase":
+			_charge_cd -= delta
+			_move_dir = dir_to_player
+			position += dir_to_player * speed * _slow_factor * 0.8 * delta
+			if sprite:
+				sprite.flip_h = dir_to_player.x < 0.0
+			if _charge_cd <= 0.0 and dist < 5.2 and dist > 1.2:
+				_charge_state = "windup"
+				_charge_timer = 0.72
+				_charge_dir = dir_to_player
+				_charge_hit = false
+				_move_dir = Vector3.ZERO
+				if sprite:
+					sprite.flip_h = _charge_dir.x < 0.0
+				if _warn_mark == null:
+					_warn_mark = SpriteFactory.ground_strip(Vector2(4.6, 0.62), Color(1.0, 0.25, 0.25, 0.85), true, 0.07)
+					add_child(_warn_mark)
+				_layout_warn_mark()
+				_warn_mark.visible = true
+		"windup":
+			_charge_timer -= delta
+			# keep aiming during the first half of the windup, then commit
+			if _charge_timer > 0.36:
+				_charge_dir = dir_to_player
+				if _warn_mark:
+					_layout_warn_mark()
+			if _warn_mark:
+				_warn_mark.transparency = 0.2 + 0.3 * absf(sin(_time * 18.0))
+			if _charge_timer <= 0.0:
+				_charge_state = "charge"
+				_charge_timer = 0.44
+				if _warn_mark:
+					_warn_mark.visible = false
+		"charge":
+			_charge_timer -= delta
+			_move_dir = _charge_dir
+			position += _charge_dir * 12.5 * maxf(0.55, _slow_factor) * delta
+			position = arena.clamp_enemy(position)
+			if not _charge_hit and dist <= radius + 1.0:
+				_charge_hit = true
+				player.take_damage(damage * 1.25)
+			if _charge_timer <= 0.0:
+				_charge_state = "rest"
+				_charge_timer = 0.5
+		"rest":
+			_charge_timer -= delta
+			_move_dir = Vector3.ZERO
+			if _charge_timer <= 0.0:
+				_charge_state = "chase"
+				_charge_cd = arena.rng.randf_range(1.7, 2.6)
+
+
+func take_damage(amount: float, source_pos: Vector3 = Vector3.ZERO, opts: Dictionary = {}) -> float:
+	if not alive or amount <= 0.0:
+		return 0.0
+	if bool(opts.get("invulnerable", false)):
+		return 0.0
+	var dmg := amount
+	if elite and bool(opts.get("aoe", false)):
+		dmg *= 0.92
+	hp -= dmg
+	_hit_flash = 0.13
+	var color: Color = opts.get("number_color", Color(1, 1, 1))
+	var crit := bool(opts.get("crit", false))
+	arena.spawn_damage_number(position + Vector3(0, display_height + 0.15, 0), dmg, color, crit)
+	var kb := float(opts.get("knockback", 0.0))
+	if kb > 0.0 and source_pos != Vector3.ZERO:
+		var d := position - source_pos
+		d.y = 0.0
+		if d.length() > 0.01:
+			_knock_vel += d.normalized() * kb * (1.0 - knock_resist) * (0.75 if elite else 1.0)
+	if hp <= 0.0:
+		_die()
+	return dmg
+
+
+func _die() -> void:
+	if not alive:
+		return
+	alive = false
+	arena.on_enemy_killed(self)
+	queue_free()
+
+
+func heal_full() -> void:
+	hp = max_hp

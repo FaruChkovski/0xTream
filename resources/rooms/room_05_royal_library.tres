@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="RoomConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_config.gd" id="1_wdl13"]
+
+[resource]
+script = ExtResource("1_wdl13")
+id = "room_05_royal_library"
+index = 5
+display_name = "The Royal Library"
+subtitle = "Silence is golden. The late fees are cursed."
+boss_name = "The Arch-Lich of Late Fees"
+boss_title = "Your Borrowed Book Is Overdue"
+boss_id = "boss_lich"
+hazard_interval = 5.8
+mess_interval = 1.2
+mess_quota = 29
+arena_theme = "royal_library"
+floor_texture = "floor_royal_library"
+wall_texture = "wall_royal_library"
+background_color = Color(0.025, 0.03, 0.075, 1)
+floor_tint = Color(0.9, 0.88, 1, 1)
+wall_tint = Color(0.92, 0.88, 0.95, 1)
+light_color = Color(0.72, 0.76, 1, 1)
+accent_color = Color(0.42, 0.84, 0.97, 1)
+theme_color = Color(0.42, 0.38, 0.78, 1)
+particle_color = Color(0.7, 0.72, 1, 1)
+props = PackedStringArray("prop_bookshelf", "prop_pillar", "prop_banner", "prop_bookshelf", "prop_bones", "prop_bookshelf")
+hazard_texture = "mess_ink"
+mess_texture = "mess_ink"
+enemy_pool = [{
+"id": "cursed_book",
+"weight": 3.0
+}, {
+"id": "dust_wraith",
+"weight": 3.0
+}, {
+"id": "skeleton",
+"weight": 1.5
+}]
+boss_adds = PackedStringArray("cursed_book", "dust_wraith")
+hazard_type = "dust"
+boss_hp = 2700.0
+enemy_hp_scale = 1.4
+enemy_damage_scale = 1.16
+enemy_speed_scale = 1.08
+spawn_rate_scale = 1.24
+viewer_base = 5400
+ambient_particle = "motes"
