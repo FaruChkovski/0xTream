@@ -11,6 +11,8 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+# Local agent planning files
+/.kilo/
 # Raw AI / reference art
 /art_src/*
 !/art_src/.gdignore
