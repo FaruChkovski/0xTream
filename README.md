@@ -30,10 +30,10 @@ From source (requires Godot 4.8):
 godot --path .
 ```
 
-Builds (generated from this project):
+Builds (generated from this project; `builds/` is git-ignored, so run the export commands below after cloning):
 
-- **Web:** serve `builds/web/` over HTTP and open `index.html` (for example `python -m http.server 8080 --directory builds/web`).
-- **Windows:** run `builds/windows/DungeonCorp.exe`.
+- **Web:** serve `builds/web/` over HTTP and open `index.html` (for example `python -m http.server 8080 --directory builds/web`). Or use `builds/0xtream_DungeonCorp_web.zip`.
+- **Windows:** run `builds/windows/DungeonCorp.exe` (keep `DungeonCorp.pck` beside it). Or use `builds/0xtream_DungeonCorp_windows.zip`.
 
 ## Controls
 
