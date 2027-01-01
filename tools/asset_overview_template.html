@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0xTREAM — Asset Overview — Chat vs. Streamer: Dungeon Corp</title>
+<link rel="icon" type="image/png" href="game_assets/ui/icon.png">
+<style>
+@font-face { font-family: 'Lilita One'; src: url('game_assets/fonts/LilitaOne-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('game_assets/fonts/Nunito-Variable.ttf') format('truetype'); font-weight: 100 1000; font-display: swap; }
+:root {
+  --bg: #090612; --panel: #110c21; --panel2: #191230; --panel3: #201738;
+  --line: #35275a; --line2: #4a3877;
+  --text: #f4efe4; --muted: #b9afd0; --dim: #8a7da9;
+  --gold: #f5b53b; --gold2: #ffe08a; --purple: #a78bfa; --purple2: #c4b5fd;
+  --cyan: #67e8f9; --green: #86efac; --red: #ff8080; --orange: #fb923c;
+  --checker: repeating-conic-gradient(#171126 0% 25%, #0e0a1a 0% 50%) 50% / 26px 26px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--text); font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px; line-height: 1.5; background:
+    radial-gradient(1100px 700px at 88% -8%, rgba(139,92,246,.19), transparent 62%),
+    radial-gradient(900px 600px at -5% 100%, rgba(245,158,11,.08), transparent 60%),
+    var(--bg);
+  min-height: 100vh;
+}
+body.no-scroll { overflow: hidden; }
+::selection { background: rgba(245,181,59,.35); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #0b0816; }
+::-webkit-scrollbar-thumb { background: #3a2b61; border-radius: 10px; border: 2px solid #0b0816; }
+::-webkit-scrollbar-thumb:hover { background: #55408b; }
+
+.app { display: grid; grid-template-columns: 348px minmax(0, 1fr); min-height: 100vh; }
+
+/* ---------------- Sidebar ---------------- */
+.sidebar {
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  padding: 22px 20px 26px; background: linear-gradient(180deg, rgba(15,10,30,.985), rgba(11,7,22,.985));
+  border-right: 1px solid var(--line); box-shadow: 10px 0 40px rgba(0,0,0,.25);
+  display: flex; flex-direction: column; gap: 15px;
+}
+.brand-pill {
+  display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+  padding: 6px 13px; border-radius: 12px; border: 2px solid var(--gold);
+  background: rgba(245,181,59,.08); color: var(--gold2); font-family: 'Lilita One', sans-serif; font-size: 18px; letter-spacing: .5px;
+}
+.brand-pill em { font-style: normal; color: var(--muted); font-size: 12px; letter-spacing: 1px; margin-left: 2px; }
+.side-title { font-family: 'Lilita One', sans-serif; font-size: 40px; line-height: .95; color: var(--gold2); margin: 0; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.side-sub { margin: -4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.copy-note {
+  border-left: 3px solid var(--cyan); background: rgba(103,232,249,.07); color: #c9e9f3;
+  border-radius: 0 12px 12px 0; padding: 10px 12px; font-size: 13px; line-height: 1.45;
+}
+.copy-note b { color: #fff; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat {
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 13px; padding: 9px 11px;
+}
+.stat strong { display: block; font-family: 'Lilita One', sans-serif; font-size: 25px; line-height: 1.05; color: var(--gold2); }
+.stat span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .7px; color: var(--dim); font-weight: 700; }
+.stat.green strong { color: var(--green); } .stat.purple strong { color: var(--purple2); } .stat.cyan strong { color: var(--cyan); }
+.progress { height: 8px; border-radius: 99px; background: #0c0818; border: 1px solid var(--line); overflow: hidden; margin-top: 2px; }
+.progress > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #8b5cf6, #f5b53b); border-radius: 99px; transition: width .25s ease; }
+.search-wrap { position: relative; }
+.search-wrap::before { content: '⌕'; position: absolute; left: 12px; top: 50%; transform: translateY(-52%); color: var(--dim); font-size: 20px; pointer-events: none; }
+#searchInput {
+  width: 100%; padding: 10px 12px 10px 34px; border-radius: 12px; border: 1px solid var(--line2);
+  background: #0c0818; color: var(--text); font: 14px 'Nunito', sans-serif; outline: none;
+}
+#searchInput:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(167,139,250,.18); }
+.filter-label { font: 12px 'Lilita One', sans-serif; letter-spacing: .9px; text-transform: uppercase; color: var(--dim); margin: 2px 0 -6px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  border: 1px solid var(--line2); background: var(--panel); color: var(--muted); border-radius: 99px;
+  padding: 5px 10px 5px 11px; font: 700 12.5px 'Nunito', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  transition: all .14s ease;
+}
+.pill span { font-family: 'Lilita One', sans-serif; font-size: 12px; font-weight: 400; color: var(--dim); background: rgba(0,0,0,.25); border-radius: 99px; padding: 1px 6px; line-height: 1.35; }
+.pill:hover { border-color: var(--purple); color: var(--text); }
+.pill.active { background: linear-gradient(180deg, #4c2f9a, #2e1d61); border-color: var(--gold); color: var(--gold2); box-shadow: 0 3px 12px rgba(0,0,0,.3); }
+.pill.active span { color: var(--gold2); background: rgba(0,0,0,.3); }
+.check-row {
+  display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--muted); cursor: pointer; user-select: none;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 8px 11px;
+}
+.check-row input { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; }
+details.jump { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 11px; }
+details.jump summary { cursor: pointer; font: 700 13px 'Nunito', sans-serif; color: var(--purple2); list-style: none; display: flex; justify-content: space-between; }
+details.jump summary::-webkit-details-marker { display: none; }
+details.jump summary::after { content: '+'; font-family: 'Lilita One', sans-serif; font-size: 17px; color: var(--gold); line-height: 1; }
+details.jump[open] summary::after { content: '–'; }
+.jump-list { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; max-height: 190px; overflow-y: auto; padding-right: 3px; }
+.jump-link { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; text-decoration: none; color: var(--muted); font-size: 13px; padding: 4px 7px; border-radius: 7px; }
+.jump-link em { font-style: normal; font-size: 11px; color: var(--dim); }
+.jump-link:hover { background: rgba(167,139,250,.12); color: var(--text); }
+.global-box { display: flex; flex-direction: column; gap: 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 11px; }
+.global-box label { font: 12px 'Lilita One', sans-serif; letter-spacing: .8px; text-transform: uppercase; color: var(--gold); }
+#globalNotes { min-height: 92px; resize: vertical; }
+textarea, select {
+  width: 100%; background: #0c0818; color: var(--text); border: 1px solid var(--line2); border-radius: 10px;
+  font: 14px/1.45 'Nunito', sans-serif; padding: 8px 10px; outline: none;
+}
+textarea:focus, select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(167,139,250,.16); }
+textarea::placeholder { color: #786b98; }
+select { cursor: pointer; padding: 6px 8px; }
+select option { background: #120d24; color: var(--text); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 11px;
+  border: 1px solid var(--line2); background: var(--panel3); color: var(--text); padding: 9px 11px;
+  font: 700 13.5px 'Nunito', sans-serif; cursor: pointer; text-align: center; text-decoration: none; transition: all .14s ease; user-select: none;
+}
+.btn:hover { border-color: var(--purple); background: #291e49; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { grid-column: 1 / -1; border-color: var(--gold); background: linear-gradient(180deg, #7c4dde, #5128a8); color: #fff; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 17px; letter-spacing: .5px; padding: 11px 12px; box-shadow: 0 5px 18px rgba(81,40,168,.4); }
+.btn.primary:hover { background: linear-gradient(180deg, #8d60ec, #5f32ba); }
+.btn.danger { border-color: rgba(255,128,128,.45); color: #ffc4c4; }
+.btn.danger:hover { background: rgba(239,68,68,.18); border-color: var(--red); }
+#importFile { display: none; }
+.save-state { font-size: 12px; color: var(--dim); line-height: 1.4; display: flex; gap: 7px; align-items: flex-start; }
+.save-state::before { content: '●'; color: var(--green); font-size: 10px; line-height: 1.7; }
+.handoff {
+  font-size: 12px; color: var(--dim); line-height: 1.5; border-top: 1px solid var(--line); padding-top: 11px;
+}
+.handoff b { color: var(--muted); }
+
+/* ---------------- Main ---------------- */
+.content { padding: 30px 34px 70px; min-width: 0; }
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; flex-wrap: wrap; margin-bottom: 22px; }
+.hero h1 { font-family: 'Lilita One', sans-serif; font-size: clamp(34px, 3.6vw, 52px); line-height: .98; margin: 0 0 7px; color: var(--gold2); text-shadow: 0 4px 0 rgba(0,0,0,.35); letter-spacing: .3px; }
+.hero h1 span { color: var(--purple2); }
+.hero p { margin: 0; color: var(--muted); font-size: 15px; max-width: 760px; line-height: 1.55; }
+.hero-meta { text-align: right; color: var(--dim); font-size: 12.5px; line-height: 1.6; white-space: nowrap; }
+.hero-meta b { display: block; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 21px; color: var(--text); letter-spacing: .3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 7px 14px; margin: 0 0 24px; padding: 10px 14px; border: 1px dashed var(--line2); border-radius: 13px; color: var(--dim); font-size: 12.5px; background: rgba(17,12,33,.55); }
+.legend b { color: var(--muted); }
+.legend code { font: 11.5px ui-monospace, Consolas, monospace; color: var(--cyan); }
+
+.asset-group { margin-bottom: 38px; scroll-margin-top: 18px; }
+.group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.group-head h2 { font-family: 'Lilita One', sans-serif; font-size: 30px; font-weight: 400; line-height: 1.05; margin: 0; color: var(--text); }
+.group-head h2::before { content: '◆'; color: var(--gold); font-size: 15px; margin-right: 9px; vertical-align: 3px; }
+.group-count { color: var(--dim); font-size: 12.5px; }
+.group-count .visible-count { color: var(--gold2); font-weight: 800; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 17px; }
+
+.asset-card {
+  display: flex; flex-direction: column; min-width: 0; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, #17102b, #110c21); border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0,0,0,.28); transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.asset-card:hover { border-color: #5b4692; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.asset-card.has-note { border-color: rgba(245,181,59,.55); }
+.preview { position: relative; height: 200px; flex: 0 0 auto; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--checker); }
+.preview.fit { cursor: zoom-in; display: flex; align-items: center; justify-content: center; }
+.preview.fit img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; padding: 12px; filter: drop-shadow(0 7px 10px rgba(0,0,0,.45)); transition: transform .22s ease; }
+.asset-card:hover .preview.fit img { transform: scale(1.045); }
+.preview.tile { cursor: zoom-in; background-size: 92px 92px; background-repeat: repeat; background-position: center; box-shadow: inset 0 0 26px rgba(0,0,0,.55); }
+.preview-hint { position: absolute; right: 9px; bottom: 8px; font-size: 11px; letter-spacing: .2px; color: #e6ddf8; background: rgba(8,5,16,.82); border: 1px solid rgba(255,255,255,.12); padding: 3px 8px; border-radius: 99px; opacity: 0; transition: opacity .15s ease; pointer-events: none; }
+.preview:hover .preview-hint, .preview:focus-visible .preview-hint { opacity: 1; }
+.preview.audio-preview { height: auto; min-height: 108px; display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px; background: radial-gradient(240px 120px at 14% 50%, rgba(139,92,246,.28), transparent 72%), #100b1e; }
+.audio-glyph { width: 52px; height: 52px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--gold); color: var(--gold2); font-size: 25px; background: rgba(245,181,59,.08); }
+.audio-preview audio { flex: 1; min-width: 0; height: 38px; color-scheme: dark; }
+.preview.font-preview { height: auto; min-height: 162px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 19px; background: radial-gradient(280px 140px at 18% 20%, rgba(245,181,59,.14), transparent 75%), #100b1e; }
+.font-display span { font-family: 'Lilita One', 'Arial Black', sans-serif; font-size: 35px; line-height: 1.04; color: var(--gold2); text-shadow: 0 2px 0 rgba(0,0,0,.35); word-break: break-word; }
+.font-display small { font-family: 'Nunito', sans-serif; font-size: 14px; color: var(--muted); font-weight: 600; }
+.font-body span { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 24px; line-height: 1.2; color: #fff; }
+.font-body small { font-family: 'Nunito', sans-serif; font-weight: 500; font-size: 15px; color: var(--muted); }
+.preview.text-preview { height: auto; max-height: 180px; padding: 12px 14px; background: #0c0818; overflow: hidden; }
+.text-preview pre { margin: 0; white-space: pre-wrap; font: 11px/1.5 ui-monospace, Consolas, 'Cascadia Mono', monospace; color: #c8bddc; }
+.card-body { padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; }
+.card-head h3 { margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 21px; line-height: 1.12; color: #fff; letter-spacing: .2px; }
+.size-pill { flex: 0 0 auto; font: 700 11px 'Nunito', sans-serif; color: var(--muted); background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px; margin-top: 2px; white-space: nowrap; }
+.file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; }
+.file-row code { font: 12px ui-monospace, Consolas, monospace; color: var(--cyan); background: #0c0818; border: 1px solid #2b2049; border-radius: 6px; padding: 2px 7px; word-break: break-all; }
+.dims { font-size: 12px; color: var(--dim); }
+.desc { margin: 2px 0 0; color: #d8d0e8; font-size: 14px; line-height: 1.52; }
+.tip { margin: 1px 0 0; font-size: 12.5px; line-height: 1.48; color: #b3a5d1; background: rgba(167,139,250,.075); border-left: 2px solid var(--purple); border-radius: 0 7px 7px 0; padding: 7px 9px; }
+.tip span { font-family: 'Lilita One', sans-serif; font-size: 11px; letter-spacing: .55px; text-transform: uppercase; color: var(--purple2); margin-right: 5px; }
+.edit-box { margin-top: auto; padding-top: 11px; border-top: 1px dashed rgba(124,92,190,.34); display: flex; flex-direction: column; gap: 7px; }
+.edit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.field-label { font-family: 'Lilita One', sans-serif; font-size: 12px; letter-spacing: .7px; text-transform: uppercase; color: var(--gold); flex: 0 0 auto; }
+.status-select { width: auto; max-width: 72%; padding: 5px 8px; font-size: 13px; border-radius: 9px; }
+.status-select[data-status="Edit"] { border-color: var(--gold); color: var(--gold2); }
+.status-select[data-status="Replace"] { border-color: var(--purple); color: var(--purple2); }
+.status-select[data-status="Remove"] { border-color: var(--red); color: #ffc4c4; }
+.status-select[data-status="Keep"] { border-color: rgba(134,239,172,.55); color: var(--green); }
+.status-select[data-status="Unsure"] { border-color: var(--cyan); color: var(--cyan); }
+.note-input { width: 100%; min-height: 68px; resize: vertical; padding: 9px 10px; font-size: 14px; line-height: 1.45; }
+.asset-card.has-note .preview::after { content: 'NOTE'; position: absolute; left: 10px; top: 10px; font: 11px 'Lilita One', sans-serif; letter-spacing: .7px; background: var(--gold); color: #1d132e; border-radius: 7px; padding: 3px 7px; box-shadow: 0 3px 10px rgba(0,0,0,.35); pointer-events: none; }
+.empty { text-align: center; padding: 70px 20px; border: 1px dashed var(--line2); border-radius: 20px; color: var(--muted); background: rgba(17,12,33,.55); }
+.empty strong { display: block; font-family: 'Lilita One', sans-serif; font-size: 30px; font-weight: 400; color: var(--gold2); margin-bottom: 6px; }
+.footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: var(--dim); font-size: 12.5px; }
+
+/* ---------------- Lightbox ---------------- */
+.lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(4,2,10,.88); backdrop-filter: blur(7px); display: flex; align-items: center; justify-content: center; padding: 26px; }
+.lightbox[hidden] { display: none; }
+.lb-card { position: relative; width: min(1060px, 100%); max-height: 93vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 2px solid var(--line2); background: var(--panel2); box-shadow: 0 30px 80px rgba(0,0,0,.65); }
+.lb-stage { flex: 1 1 auto; min-height: 240px; max-height: 58vh; display: flex; align-items: center; justify-content: center; padding: 22px; overflow: hidden; background: var(--checker); border-bottom: 1px solid var(--line); }
+.lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); border-radius: 8px; }
+.lb-info { padding: 16px 22px 20px; overflow-y: auto; max-height: 34vh; }
+.lb-info h3 { margin: 0 0 5px; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 30px; color: var(--gold2); line-height: 1.08; }
+.lb-info .file-row { margin-bottom: 8px; }
+.lb-info .desc { font-size: 15px; margin: 0 0 8px; }
+.lb-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--line2); background: rgba(10,6,20,.9); color: var(--gold2); font-size: 21px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.lb-close:hover { border-color: var(--gold); background: #2a1c4e; }
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 1120px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); overflow: visible; padding: 20px 18px 22px; }
+  .sidebar .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  .sidebar .actions { grid-template-columns: 1fr 1fr 1fr; }
+  .sidebar .btn.primary { grid-column: 1 / -1; }
+  .content { padding: 24px 18px 60px; }
+  .hero-meta { text-align: left; white-space: normal; }
+}
+@media (max-width: 680px) {
+  .sidebar .stat-grid { grid-template-columns: 1fr 1fr; }
+  .grid { grid-template-columns: 1fr; }
+  .preview { height: 185px; }
+  .lb-stage { max-height: 46vh; padding: 12px; }
+  .lb-info { max-height: 42vh; padding: 14px 16px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand-pill">0xTREAM <em>PRESENTS</em></div>
+    <div>
+      <h1 class="side-title">Asset<br>Overview</h1>
+      <p class="side-sub">Chat vs. Streamer: Dungeon Corp · Jam build 0.1.0</p>
+    </div>
+    <div class="copy-note">
+      <b>Inspection copy.</b> Every file here is a copy of the shipped <code>assets/</code> folder (import sidecars excluded). The game loads from <code>assets/</code>, not from this folder. Write your instructions below and export them when done.
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><strong>__TOTAL__</strong><span>Assets listed</span></div>
+      <div class="stat cyan"><strong>__TOTAL_SIZE__</strong><span>Total size</span></div>
+      <div class="stat green"><strong id="statNoted">0</strong><span>With notes / status</span></div>
+      <div class="stat purple"><strong id="statChanges">0</strong><span>Change requests</span></div>
+    </div>
+    <div class="progress" title="Assets with notes or status"><i id="progressFill"></i></div>
+
+    <div class="search-wrap"><input id="searchInput" type="search" placeholder="Search names, descriptions, tags…" autocomplete="off" spellcheck="false"></div>
+    <div class="filter-label">Category</div>
+    <div class="pills" id="pills">__CATEGORY_PILLS__</div>
+    <label class="check-row"><input type="checkbox" id="onlyNotes"><span>Only show assets with notes / status</span></label>
+
+    <details class="jump" open>
+      <summary>Jump to a group</summary>
+      <div class="jump-list">__JUMP_LINKS__</div>
+    </details>
+
+    <div class="global-box">
+      <label for="globalNotes">Overall next edit instructions</label>
+      <textarea id="globalNotes" placeholder="General notes for the next pass: art style changes, global palette tweaks, what to prioritize, things that apply across many assets…"></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="btnDownloadMd" type="button">⬇ Download edit brief (.md)</button>
+      <button class="btn" id="btnCopy" type="button">Copy brief</button>
+      <button class="btn" id="btnDownloadJson" type="button">Save notes (.json)</button>
+      <label class="btn" for="importFile">Load notes (.json)</label>
+      <input id="importFile" type="file" accept=".json,application/json">
+      <button class="btn danger" id="btnClear" type="button" style="grid-column:1/-1">Clear all notes</button>
+    </div>
+    <div class="save-state" id="saveState">Notes auto-save in this browser only. Export to keep them.</div>
+    <div class="handoff"><b>Hand-off:</b> fill in per-asset boxes, click <b>Download edit brief (.md)</b>, then send that file to your developer or paste it into chat. Use <b>Save notes (.json)</b> to back up or move your notes to another computer.</div>
+  </aside>
+
+  <main class="content">
+    <header class="hero">
+      <div>
+        <h1>Everything in the build, <span>in one place.</span></h1>
+        <p>Every sprite, boss, texture, prop, UI icon, sound effect, music loop and font that ships with the game — with a plain-English description, preview, and a box for your next edit instructions.</p>
+      </div>
+      <div class="hero-meta">
+        <b>Showing <span id="shownCount">__TOTAL__</span> / <span id="totalCount">__TOTAL__</span> assets</b>
+        Generated __GENERATED__<br>Folder: <code>art_src/game_assets/</code>
+      </div>
+    </header>
+    <div class="legend">
+      <span><b>How to use:</b></span>
+      <span>Click any image or tiled texture to zoom.</span>
+      <span>Use the <b>Status</b> menu (<b>Keep / Edit / Replace / Remove / Unsure</b>) and type details in the box below it.</span>
+      <span>“<b>Download edit brief (.md)</b>” bundles only your requested changes + overall notes.</span>
+      <span>Green <code>preview</code> = transparent sprite; tiles repeat to show seams.</span>
+    </div>
+
+    <div id="sections">__SECTIONS__</div>
+
+    <div class="empty" id="emptyState" hidden>
+      <strong>No assets match those filters.</strong>
+      Clear the search, switch category to All, or untick “Only show assets with notes / status”.
+    </div>
+
+    <footer class="footer">
+      <span>0xTREAM · Chat vs. Streamer: Dungeon Corp · Asset overview generated __GENERATED__</span>
+      <span>All shipped assets are original procedural art/audio or SIL OFL fonts. No edits here change the game files.</span>
+    </footer>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-card" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <button class="lb-close" id="lbClose" type="button" aria-label="Close preview">✕</button>
+    <div class="lb-stage"><img id="lbImg" src="" alt=""></div>
+    <div class="lb-info">
+      <h3 id="lbTitle"></h3>
+      <div class="file-row"><code id="lbPath"></code></div>
+      <p class="desc" id="lbDesc"></p>
+      <p class="tip" id="lbTip" hidden><span>Edit tip</span> <span id="lbTipText"></span></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const STORAGE_KEY = '0xtream_asset_edit_notes_v1';
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const cards = () => $$('.asset-card');
+  const pathOf = (card) => card.dataset.path;
+  const titleOf = (card) => ($('h3', card) || {}).textContent || card.dataset.path;
+
+  let state = { global: '', assets: {}, updated: '' };
+  let activeCat = 'All';
+  let saveFlashTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state.global = typeof parsed.global === 'string' ? parsed.global : '';
+        state.assets = (parsed.assets && typeof parsed.assets === 'object' && !Array.isArray(parsed.assets)) ? parsed.assets : {};
+        state.updated = typeof parsed.updated === 'string' ? parsed.updated : '';
+      }
+    } catch (err) {
+      console.warn('Could not read local notes:', err);
+    }
+  }
+
+  function entryFor(path) {
+    if (!state.assets[path] || typeof state.assets[path] !== 'object') state.assets[path] = { status: '', note: '' };
+    if (typeof state.assets[path].status !== 'string') state.assets[path].status = '';
+    if (typeof state.assets[path].note !== 'string') state.assets[path].note = '';
+    return state.assets[path];
+  }
+  function hasAny(path) {
+    const e = state.assets[path];
+    return !!(e && (String(e.status || '').trim() || String(e.note || '').trim()));
+  }
+  function hasChange(path) {
+    const e = state.assets[path];
+    if (!e) return false;
+    const s = String(e.status || '');
+    const n = String(e.note || '').trim();
+    return !!n || ['Edit', 'Replace', 'Remove', 'Unsure'].includes(s);
+  }
+
+  function persist(flash) {
+    state.updated = new Date().toISOString();
+    let ok = true;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ global: state.global, assets: state.assets, updated: state.updated }));
+    } catch (err) {
+      ok = false;
+      console.warn('Local storage unavailable:', err);
+    }
+    const saveEl = $('#saveState');
+    const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    saveEl.textContent = ok
+      ? 'Saved in this browser · ' + t + ' — export to keep or share.'
+      : 'Browser storage is unavailable — use “Download edit brief (.md)” or “Save notes (.json)” before closing.';
+    if (flash) {
+      saveEl.style.color = '#ffe08a';
+      clearTimeout(saveFlashTimer);
+      saveFlashTimer = setTimeout(() => { saveEl.style.color = ''; }, 650);
+    }
+    updateStats();
+    applyFilters();
+  }
+
+  function flashSaved(message) {
+    const saveEl = $('#saveState');
+    saveEl.textContent = message;
+    saveEl.style.color = '#ffe08a';
+    clearTimeout(saveFlashTimer);
+    saveFlashTimer = setTimeout(() => { saveEl.style.color = ''; }, 1600);
+  }
+
+  function updateStats() {
+    const total = cards().length;
+    let noted = 0, changes = 0;
+    for (const c of cards()) {
+      const p = pathOf(c);
+      if (hasAny(p)) noted++;
+      if (hasChange(p)) changes++;
+      c.classList.toggle('has-note', hasAny(p));
+    }
+    $('#statNoted').textContent = String(noted);
+    $('#statChanges').textContent = String(changes);
+    $('#progressFill').style.width = (total ? Math.round(noted / total * 100) : 0) + '%';
+    $('#totalCount').textContent = String(total);
+  }
+
+  function applyStateToFields() {
+    $('#globalNotes').value = state.global || '';
+    for (const c of cards()) {
+      const p = pathOf(c);
+      const e = state.assets[p] || { status: '', note: '' };
+      const sel = $('.status-select', c);
+      const ta = $('.note-input', c);
+      if (sel) { sel.value = ['', 'Keep', 'Edit', 'Replace', 'Remove', 'Unsure'].includes(e.status) ? e.status : ''; sel.dataset.status = sel.value; }
+      if (ta) ta.value = e.note || '';
+    }
+  }
+
+  function applyFilters() {
+    const q = ($('#searchInput').value || '').trim().toLowerCase();
+    const onlyNotes = $('#onlyNotes').checked;
+    let shown = 0;
+    for (const card of cards()) {
+      let ok = activeCat === 'All' || card.dataset.cat === activeCat;
+      if (ok && q) ok = (card.dataset.search || '').includes(q);
+      if (ok && onlyNotes) ok = hasAny(pathOf(card));
+      card.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    }
+    for (const sec of $$('.asset-group')) {
+      const vis = $$('.asset-card', sec).filter((c) => c.style.display !== 'none').length;
+      sec.hidden = vis === 0;
+      const vc = $('.visible-count', sec);
+      if (vc) vc.textContent = String(vis);
+    }
+    $('#shownCount').textContent = String(shown);
+    $('#emptyState').hidden = shown !== 0;
+  }
+
+  // --- Field handlers -----------------------------------------------------
+  for (const c of cards()) {
+    const p = pathOf(c);
+    const sel = $('.status-select', c);
+    const ta = $('.note-input', c);
+    if (sel) {
+      sel.addEventListener('change', () => {
+        const e = entryFor(p);
+        e.status = sel.value;
+        sel.dataset.status = sel.value;
+        if (!e.status && !e.note.trim()) delete state.assets[p];
+        persist(false);
+      });
+    }
+    if (ta) {
+      ta.addEventListener('input', () => {
+        const e = entryFor(p);
+        e.note = ta.value;
+        if (!e.status && !e.note.trim()) delete state.assets[p];
+        persist(false);
+      });
+    }
+  }
+  $('#globalNotes').addEventListener('input', (ev) => {
+    state.global = ev.target.value;
+    persist(false);
+  });
+
+  // --- Filters ------------------------------------------------------------
+  $('#searchInput').addEventListener('input', applyFilters);
+  $('#onlyNotes').addEventListener('change', applyFilters);
+  for (const pill of $$('#pills .pill')) {
+    pill.addEventListener('click', () => {
+      activeCat = pill.dataset.cat || 'All';
+      for (const p of $$('#pills .pill')) p.classList.toggle('active', p === pill);
+      applyFilters();
+    });
+  }
+  for (const link of $$('.jump-link')) {
+    link.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      activeCat = 'All';
+      for (const p of $$('#pills .pill')) p.classList.toggle('active', p.dataset.cat === 'All');
+      $('#searchInput').value = '';
+      $('#onlyNotes').checked = false;
+      applyFilters();
+      const target = document.getElementById(link.dataset.target || '');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // --- Lightbox -----------------------------------------------------------
+  const lb = $('#lightbox');
+  let lbLastFocus = null;
+  function openLightbox(el) {
+    lbLastFocus = el;
+    $('#lbImg').src = el.dataset.full || '';
+    $('#lbImg').alt = el.dataset.title || '';
+    $('#lbTitle').textContent = el.dataset.title || '';
+    $('#lbPath').textContent = 'game_assets/' + (el.dataset.path || '');
+    $('#lbDesc').textContent = el.dataset.desc || '';
+    const tip = el.dataset.tip || '';
+    $('#lbTip').hidden = !tip;
+    $('#lbTipText').textContent = tip;
+    lb.hidden = false;
+    document.body.classList.add('no-scroll');
+    $('#lbClose').focus();
+  }
+  function closeLightbox() {
+    if (lb.hidden) return;
+    lb.hidden = true;
+    document.body.classList.remove('no-scroll');
+    $('#lbImg').src = '';
+    if (lbLastFocus && typeof lbLastFocus.focus === 'function') lbLastFocus.focus();
+  }
+  document.addEventListener('click', (ev) => {
+    const prev = ev.target.closest ? ev.target.closest('.preview[data-lightbox]') : null;
+    if (prev) { openLightbox(prev); }
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !lb.hidden) { closeLightbox(); return; }
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.matches && ev.target.matches('.preview[data-lightbox]')) {
+      ev.preventDefault(); openLightbox(ev.target);
+    }
+  });
+  $('#lbClose').addEventListener('click', closeLightbox);
+  lb.addEventListener('click', (ev) => { if (ev.target === lb) closeLightbox(); });
+
+  // --- Export / import ----------------------------------------------------
+  function buildMarkdown() {
+    const now = new Date();
+    const stamp = now.toLocaleString();
+    const all = cards().map((c) => ({
+      path: pathOf(c), title: titleOf(c), cat: c.dataset.cat, group: c.dataset.group,
+      status: (state.assets[pathOf(c)] || {}).status || '', note: ((state.assets[pathOf(c)] || {}).note || '').trim()
+    }));
+    const requested = all.filter((a) => a.note || ['Edit', 'Replace', 'Remove', 'Unsure'].includes(a.status));
+    const keeps = all.filter((a) => a.status === 'Keep' && !a.note);
+    const untouched = all.length - requested.length - keeps.length;
+    const L = [];
+    L.push('# 0xTREAM — Chat vs. Streamer: Dungeon Corp — Asset Edit Brief');
+    L.push('');
+    L.push('Generated: ' + stamp);
+    L.push('Asset overview: `art_src/asset_overview.html` · Source copy: `art_src/game_assets/`');
+    L.push('Assets listed: ' + all.length + ' · With requests: ' + requested.length + ' · Marked keep: ' + keeps.length + ' · No change noted: ' + untouched);
+    L.push('');
+    L.push('## Overall next edit instructions');
+    L.push('');
+    L.push((state.global || '').trim() ? state.global.trim() : '_None provided._');
+    L.push('');
+    L.push('## Per-asset requests (' + requested.length + ')');
+    L.push('');
+    if (!requested.length) {
+      L.push('_No per-asset changes requested yet._');
+      L.push('');
+    }
+    for (const a of requested) {
+      L.push('### ' + (a.status || 'Note') + ' — ' + a.title);
+      L.push('');
+      L.push('- **File:** `game_assets/' + a.path + '`');
+      L.push('- **Category / group:** ' + a.cat + ' / ' + a.group);
+      L.push('- **Status:** ' + (a.status || 'Not set'));
+      L.push('- **Next edit instructions:** ' + (a.note || '_No written instruction — see status._'));
+      L.push('');
+    }
+    if (keeps.length) {
+      L.push('## Keep as is (' + keeps.length + ')');
+      L.push('');
+      for (const a of keeps) L.push('- `' + a.path + '` — ' + a.title);
+      L.push('');
+    }
+    if (untouched > 0) {
+      L.push('## Everything else');
+      L.push('');
+      L.push(untouched + ' assets have no notes or change status — treat them as unchanged unless the overall notes say otherwise.');
+      L.push('');
+    }
+    L.push('---');
+    L.push('_Exported from the 0xtream asset overview._');
+    return L.join('\n');
+  }
+
+  function stampForFile() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  function download(filename, text, mime) {
+    const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  $('#btnDownloadMd').addEventListener('click', () => {
+    download('0xtream_edit_brief_' + stampForFile() + '.md', buildMarkdown(), 'text/markdown;charset=utf-8');
+    flashSaved('Edit brief downloaded — send the .md file to your developer.');
+  });
+  $('#btnDownloadJson').addEventListener('click', () => {
+    const payload = { tool: '0xtream-asset-overview', version: 1, exported_at: new Date().toISOString(), global: state.global, assets: state.assets };
+    download('0xtream_asset_notes_' + stampForFile() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    flashSaved('Notes JSON downloaded — use “Load notes” to restore it later.');
+  });
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch (err) { /* fall through */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (err) { return false; }
+  }
+  $('#btnCopy').addEventListener('click', async () => {
+    const ok = await copyText(buildMarkdown());
+    flashSaved(ok ? 'Edit brief copied to clipboard.' : 'Clipboard blocked here — use “Download edit brief (.md)” instead.');
+  });
+  $('#importFile').addEventListener('change', (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || ''));
+        if (!data || typeof data !== 'object' || !data.assets || typeof data.assets !== 'object' || Array.isArray(data.assets)) throw new Error('Not a valid 0xtream notes file.');
+        const next = { global: typeof data.global === 'string' ? data.global : '', assets: {}, updated: new Date().toISOString() };
+        for (const k of Object.keys(data.assets)) {
+          const v = data.assets[k];
+          if (v && typeof v === 'object') next.assets[k] = { status: typeof v.status === 'string' ? v.status : '', note: typeof v.note === 'string' ? v.note : '' };
+        }
+        state = next;
+        applyStateToFields();
+        persist(false);
+        flashSaved('Loaded notes from ' + file.name + ' (' + Object.keys(state.assets).length + ' entries).');
+      } catch (err) {
+        alert('Could not load notes: ' + err.message);
+      }
+      ev.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+  $('#btnClear').addEventListener('click', () => {
+    if (!confirm('Clear all per-asset notes, statuses and the overall brief? This cannot be undone (export first if unsure).')) return;
+    state = { global: '', assets: {}, updated: '' };
+    applyStateToFields();
+    persist(false);
+    flashSaved('All notes cleared.');
+  });
+
+  // --- Init ---------------------------------------------------------------
+  loadState();
+  applyStateToFields();
+  updateStats();
+  applyFilters();
+  if (state.updated) {
+    $('#saveState').textContent = 'Loaded your saved notes from this browser · last edited ' + new Date(state.updated).toLocaleString();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+#!/usr/bin/env python3
+"""Builds art_src/asset_overview.html from the inspection copy in art_src/game_assets.
+
+    python tools/build_asset_overview.py
+
+The page is fully static/offline: assets load from ./game_assets, explanations are embedded,
+and every asset has a status selector + "next edit instructions" box. Notes auto-save in the
+browser (localStorage) and can be exported as a Markdown brief or JSON to hand back to the team.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import wave
+from collections import OrderedDict
+from datetime import datetime, timezone
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "art_src" / "game_assets"
+OUT = ROOT / "art_src" / "asset_overview.html"
+
+# ---------------------------------------------------------------------------
+# Content metadata
+# ---------------------------------------------------------------------------
+
+INFO: dict[str, dict] = {}
+
+def add(path: str, title: str, desc: str, tip: str = "", tags: str = ""):
+    INFO[path] = {"title": title, "desc": desc, "tip": tip, "tags": tags}
+
+# --- Sprites: player ---
+add("sprites/janitor.png", "Janitor (Player)",
+    "The night-shift castle janitor: dented cooking-pot helmet with a gold rivet badge, purple tunic, leather apron, tired eyes, band-aid, bucket shield and a glowing lavender mop. This is the player sprite rendered on the 3D diorama at 2.92 m visual height.",
+    "Keep the full body in frame with feet at bottom-center; transparent background. 512 px is the current source size.", "player hero character mop purple")
+
+# --- Sprites: enemies ---
+ENEMY_INFO = [
+    ("mudling", "Mudling — Chaser", "Grumpy brown mud blob with stubby arms, mossy shoulder rocks, amber eyes and a grass tuft. Room 1 Courtyard chaser (weight 3) and one of Sir Mud-a-Lot's possible summons.", "Enemy", "chaser courtyard mud"),
+    ("moss_slime", "Moss Slime — Swarm", "Cheerful green slime with a two-leaf sprout, glossy jelly highlights and bubbles. Room 1 swarm unit; fast and fragile.", "Enemy", "swarm courtyard slime green"),
+    ("acid_slime", "Acid Slime — Swarm", "Bright lime-green angry slime with bubbles, fangs and toxic glow. Room 4 swarm enemy and possible summon for Professor Boils.", "Enemy", "swarm alchemy acid slime green"),
+    ("oil_blob", "Oil Blob — Swarm", "Glossy dark-indigo tar blob with a cyan/purple sheen and yellow glowing eyes. Rooms 3 and 4 swarm enemy.", "Enemy", "swarm armory alchemy oil"),
+    ("gold_slime", "Gold Slime — Swarm", "Smug molten-gold slime wearing a tiny jeweled crown with sparkles and coins. Room 7 swarm enemy; drops bonus gold.", "Enemy", "swarm throne gold slime"),
+    ("rat", "Castle Rat — Swarm", "Scrappy grey rat with big pink ears, red eyes, buck teeth and a long pink tail. Rooms 1, 2 and 6 plus the Cellar's ambient rat swarms.", "Enemy", "swarm rat courtyard hall cellar"),
+    ("food_scrap", "Angry Drumstick — Swarm", "Winged roast-drumstick monster with crispy golden meat, bone handle, tiny fangs and motion sparkles. Room 2 swarm unit.", "Enemy", "swarm hall food food_scrap"),
+    ("feast_guard", "Feast Guard — Brute", "Fat gluttonous knight in stained steel armor and a red tabard with a gold crossed-utensil crest, carrying a giant fork and a roast turkey leg. Room 2 slow tanky brute.", "Enemy", "brute hall knight food"),
+    ("armor_scrap", "Haunted Armor — Chaser", "Floating empty suit of armor: steel helmet with lavender plume, glowing cyan eyes, floating pauldrons and chest plate, sword-wielding gauntlet and a tattered purple spectral tail. Room 3 chaser and Rustlord Clank summon.", "Enemy", "chaser armory armor ghost"),
+    ("spike_imp", "Spike Imp — Charger", "Small orange imp mechanic with cream horns, bat wings, toothy grin and a huge steel wrench. Room 3 charger; telegraphs a straight-line dash.", "Enemy", "charger armory imp"),
+    ("rust_knight", "Rust Knight — Brute", "Hulking knight in rusted blue-grey plate armor with a horned bucket helm, glowing orange eyes, battle axe, tattered purple cape and rust patches. Room 3 heavy brute.", "Enemy", "brute armory knight"),
+    ("boil_goblin", "Boil Goblin — Shooter", "Manic green goblin chemist with oversized brass goggles, spiky white hair, lab coat, purple shirt, green tie and a bubbling flask. Room 4 shooter; the same sprite is tinted orange-red and reused as the 'Saucy Server' shooter in Room 2.", "Enemy", "shooter alchemy goblin sauce_slinger"),
+    ("cursed_book", "Cursed Book — Shooter", "Floating open spellbook monster with purple cover, cream page wings, magenta eyes, fanged spine mouth, red bookmark tongue, glowing runes and a quill. Room 5 shooter, Arch-Lich summon and Overdue Books spawn.", "Enemy", "shooter library book boss_add"),
+    ("dust_wraith", "Dust Wraith — Chaser", "Floating indigo-hooded ghost with glowing cyan eyes, tattered wavy shroud, small ghost arms and an overdue library slip. Room 4 (minor weight) and Room 5 chaser; Arch-Lich summon.", "Enemy", "chaser library alchemy ghost"),
+    ("skeleton", "Skeleton — Chaser", "Goofy ivory skeleton warrior with a round skull, fiery eyes, ragged purple shorts, rusty short sword and raised fist. Rooms 5, 6 and 7 chaser.", "Enemy", "chaser skeleton library cellar throne"),
+    ("crypt_skeleton", "Crypt Skeleton — Chaser", "Cyan-eyed palette variant of the sword skeleton. Room 6 pool unit and Warden Bones summon.", "Enemy", "chaser cellar skeleton crypt"),
+    ("bone_brute", "Bone Brute — Brute", "Huge hulking skeleton brute with oversized skull, glowing eyes, thick ribcage, rusty shoulder plates and a giant bone club. Room 6 slow heavy.", "Enemy", "brute cellar skeleton"),
+    ("imp_guard", "Imp Guard — Chaser", "Red devil guard imp with cream horns, bat wings, pointed tail, gold-buckled belt and a tall pitchfork. Room 7 chaser and Demon CEO summon.", "Enemy", "chaser throne imp demon"),
+    ("demon_caster", "Demon Caster — Shooter", "Magenta-skinned demon in a charcoal pinstripe suit with a gold tie, briefcase and spark-snap, with horns, fangs, red eyes and wing membranes. Room 7 ranged shooter and Demon CEO summon.", "Enemy", "shooter throne demon"),
+]
+for name, title, desc, group, tags in ENEMY_INFO:
+    add(f"sprites/{name}.png", title, desc, "Feet are anchored bottom-center; enemy height, tint, projectile colour and archetype live in GameData.ENEMIES.", tags)
+
+# --- Sprites: bosses ---
+BOSS_INFO = [
+    ("boss_mud", "Sir Mud-a-Lot — Room 1 Boss", "Huge swamp knight caked in mud: bucket-shaped helm with a grass crown, glowing violet visor eyes, chest armor with moss and a gold mop crest, round shield, muddy greaves and a staff topped with a glowing purple mop head. HP 1300; cycle: slam, charge, summon, slam; phase 2 at 50%.", "big knight mud courtyard purple"),
+    ("boss_feast", "The Feast Beast — Room 2 Boss", "Haunted banquet table monster: red and gold scalloped cloth, carved fanged mouth with tongue, mismatched bulging eyes, four chicken-drumstick legs, roast turkey, candles and goblets on top, fork and knife arms, ghostly flames. HP 1700; cycle: charge, greasy rain, slam, summon.", "boss feast table hall food"),
+    ("boss_clank", "Rustlord Clank — Room 3 Boss", "Massive rusty animated suit of armor with horned bucket helm, orange eyes, a glowing furnace chest, mismatched spiked/chain pauldrons, huge spiked mace and giant double-bladed axe. HP 2100; cycle: charge, pull, radial shrapnel, slam.", "boss armor clank armory rust"),
+    ("boss_boils", "Professor Boils — Room 4 Boss", "Giant green goblin chemistry professor: huge brass goggles with swirling green lenses, wild white hair, pointed ears with gold earrings, white lab coat, purple shirt, green tie, test tube and giant bubbling flask, toxic fog. HP 2400; cycle: acid rain, radial, summon, slam.", "boss goblin alchemy boil green"),
+    ("boss_lich", "The Arch-Lich of Late Fees — Room 5 Boss", "Giant floating open spellbook lich: ivory pages with a skull emerging, glowing cyan sockets, tall gold crown with gems and a purple flame, tattered robe tail, skeletal hands with a red library stamp and giant feather quill, floating candles. HP 2700; cycle: radial bolts, summon, falling anvils, lasers.", "boss lich library book magic"),
+    ("boss_bones", "Warden Bones — Room 6 Boss", "Colossal skeleton prison warden: giant skull with cyan eyes, iron morion helmet with a cyan candle flame, chain and steel hook on one arm, glowing cyan lantern in the other, spiked pauldrons, key belt and tattered dark guard cloak. HP 3000; cycle: pull, slam, summon, charge.", "boss skeleton warden cellar bones"),
+    ("boss_ceo", "The Demon CEO — Room 7 Final Boss", "Tall red demon executive: slicked black hair with a gold streak, tall curved horns, pinstripe charcoal suit, white shirt, gold tie, pocket square and cufflinks, golden briefcase, golden laser pen with red beam, bat wings, pointed tail and fanged smirk. HP 3600; cycle: lasers, falling anvils, summon, charge, radial, lasers, slam. Phase 2 is faster and adds perpendicular lasers.", "boss demon ceo throne final"),
+]
+for name, title, desc, tags in BOSS_INFO:
+    add(f"sprites/{name}.png", title, desc,
+        "Shown in the arena at 1.45× visual scale and in the menu spotlight. Keep the filename tied to boss_id in RoomConfig / GameData.BOSSES.", tags)
+
+# --- Textures: floors & walls ---
+THEME_DESC = {
+    "courtyard": ("Courtyard floor", "Mossy grey-green flagstones with thick dark mortar, cracks, small green moss speckles and staggered rows. Tinted cool green in Room 1.", "Floor 1 / Courtyard; 512 px seamless tile, UV-scaled ~10.5 × 6.4 in arena."),
+    "great_hall": ("Great Hall floor", "Warm ochre/terracotta stone tiles with thick dark joints, cracks and amber accent chips. Tinted warm in Room 2.", "Floor 2 / Great Hall."),
+    "armory": ("Armory floor", "Cool blue-grey riveted steel plates with brushed lines, bevel highlights, corner rivets and rust-orange patches. Room 3 floor.", "Floor 3 / Armory."),
+    "alchemy_lab": ("Alchemy Lab floor", "Deep teal slate flagstones with dark mortar, glowing lime-green stain chips and cracks. Room 4 floor; paired with acid pools and bubbling green light.", "Floor 4 / Alchemy Lab."),
+    "royal_library": ("Royal Library floor", "Deep indigo woven carpet floor with a repeating gold diamond-and-star lattice. Room 5 floor; paired with a bookshelf back wall.", "Floor 5 / Royal Library."),
+    "dungeon_cellar": ("Dungeon Cellar floor", "Rough dark slate cobbles with heavy mortar lines, teal damp accents and worn cracks. Room 6 floor; dark, cool palette.", "Floor 6 / Dungeon Cellar."),
+    "throne_room": ("Throne Room floor", "Dark burgundy-maroon stone tiles with gold accent flecks and warm cracks. Room 7 floor; rich red and gold palette.", "Floor 7 / Throne Room."),
+    "infinite": ("Mode 08 Infinite floor", "Dark violet cyber grid with glowing cyan and purple line work, star glints and small data marks. Mode 08's base theme before it rotates into the campaign themes.", "Floor 8 / 0xTREAM Infinite (also used as the starting Mode 8 theme)."),
+}
+for key, (title, desc, tip) in THEME_DESC.items():
+    add(f"textures/floor_{key}.png", title, desc, tip + " Keep it a seamless 512 px tile; colour comes from RoomConfig.floor_tint.", f"floor tile {key} theme")
+
+WALL_DESC = {
+    "courtyard": "Cool grey-green stone block wall with heavy mortar, cracks, scattered moss-green patches and staggered large blocks. Wraps the back and side walls in Room 1.",
+    "great_hall": "Warm vertical oak planks with dark gaps, wood-grain lines and gold nail heads. Back/side wall in Room 2.",
+    "armory": "Blue-grey riveted steel wall panels with brushed marks, rivets and rust-orange blotches. Room 3 wall.",
+    "alchemy_lab": "Dark indigo-violet stone wall with large blocks and green/purple chemical stains. Room 4 wall.",
+    "royal_library": "Full wall of dark wooden bookshelves packed with multicolored book spines, gold spine bands and small skull/star ornaments. Room 5's signature back wall.",
+    "dungeon_cellar": "Rough dark slate stone block wall with teal damp stains and thousands of cracks. Room 6 wall.",
+    "throne_room": "Deep crimson-burgundy stone block wall with gold accent patches. Room 7 wall.",
+    "infinite": "Dark purple metal/tech panels with rivets, violet seams and rust-orange accents. Base wall for Mode 08.",
+}
+for key, desc in WALL_DESC.items():
+    add(f"textures/wall_{key}.png", f"{key.replace('_', ' ').title()} wall", desc, "512 px seamless tile applied to the 3D back/side walls; tinted by RoomConfig.wall_tint. No green screen.", f"wall {key} theme")
+
+# --- Rugs ---
+add("textures/rug_great_hall.png", "Great Hall rug", "Wide brown runner with warm gold border, repeating gold diamond-and-star motifs and tasseled ends. Transparent PNG overlay on the Great Hall floor (Room 2).", "1024×256 transparent overlay; used via RoomConfig.rug_texture.", "rug great_hall overlay")
+add("textures/rug_throne_room.png", "Throne Room rug", "Crimson royal carpet runner with ornate gold borders, repeating diamond motifs and tasseled ends. Laid in front of the throne in Room 7.", "1024×256 transparent overlay; used via RoomConfig.rug_texture.", "rug throne overlay")
+add("textures/rug_infinite.png", "Mode 08 Infinite rug", "Violet futuristic runner with glowing cyan borders, diamond motifs and tassels. Base Mode 08 arena overlay.", "1024×256 transparent overlay; used via RoomConfig.rug_texture for Mode 8's starting theme.", "rug infinite overlay")
+
+# --- Props ---
+PROPS = [
+    ("prop_alembic", "Alchemy alembic prop", "Round glass flask of bubbling green potion, a smaller purple flask, brass stand, connecting tube and glow. Room 4 prop; reusable lab decoration in Mode 8.", "lab alchemy flask potion"),
+    ("prop_banner", "0xTREAM wall banner", "Purple hanging banner with gold trim, tassels, a gold-circle mop emblem and a star. Default wall decoration: three hung along the back wall in every arena, with boss name text handled separately by the HUD.", "banner wall flag emblem"),
+    ("prop_barrel", "Wooden barrel prop", "Banded oak barrel with metal hoops, wood grain, a gold-rimmed bung and a light highlight. Side/back clutter in Courtyard, Great Hall, Armory, Alchemy Lab, Cellar and Mode 8.", "barrel wood prop"),
+    ("prop_bones", "Bone pile prop", "Skull with cyan eyes resting over crossed long bones. Cellar prop; also used as library/back-row clutter.", "bones skull cellar prop"),
+    ("prop_bookshelf", "Bookshelf prop", "Stand-alone wooden bookcase filled with multicolored books, gold bands and a small skull topper. Prop for Royal Library, Alchemy Lab (weight 3) and Mode 8's default prop line-up.", "bookshelf books library prop"),
+    ("prop_cauldron", "Skull cauldron prop", "Iron cauldron on three legs filled with bubbling neon-green brew, skull emblem on the pot and glowing bubbles above. Prop for Alchemy Lab, Cellar and Mode 8.", "cauldron alchemy skull green prop"),
+    ("prop_crate", "Wooden crate prop", "Strapped brown shipping crate with diagonal braces, nails and a gold label plate. Common side prop across rooms.", "crate box wood prop"),
+    ("prop_gargoyle", "Gargoyle statue prop", "Grey stone gargoyle with folded wings, horns, glowing amber eyes and a pedestal. Decorative prop in Courtyard, Cellar, Throne Room and Mode 8.", "gargoyle statue stone prop"),
+    ("prop_gold_pile", "Treasure pile prop", "Open wooden chest with gems and a spilling pile of gold coins and sparkles. Throne Room prop and a bonus prop in Mode 8.", "gold treasure chest coins prop"),
+    ("prop_pillar", "Stone pillar prop", "Classical grey stone column with capital, fluting, base, cracks, moss and gold studs. Two tall pillars frame the left and right corners of every arena (in addition to the 3D pilasters along the back wall).", "pillar column stone prop"),
+    ("prop_table", "Banquet table prop", "Wooden feast table with red-and-gold runner, roast turkey, candles with flames, goblets, pie and bread. Theme prop for the Great Hall.", "table feast food hall prop"),
+    ("prop_throne", "Throne prop", "High-backed crimson and gold royal throne with gold star finials, gold armrests and a circular mop emblem. Hero prop for the Throne Room.", "throne chair gold red prop"),
+    ("prop_torch", "Standing torch prop", "Wooden post with iron collar and a cartoon orange/yellow flame plus soft glow. Four are placed along the back wall in every arena, each matched to a glow sprite and an OmniLight3D.", "torch flame light prop"),
+    ("prop_weapons_rack", "Weapons rack prop", "Wooden rack holding a spear, sword, axe and round purple/gold shield. Hero prop for the Armory.", "weapons rack armory prop"),
+]
+for name, title, desc, tags in PROPS:
+    add(f"textures/{name}.png", title, desc, "Billboard prop (trimmed transparent PNG). Keep roughly the same proportions so placement in _build_decor still reads well.", tags)
+
+# --- Messes & hazard zones ---
+MESSES = [
+    ("mess_mud", "Mud puddle", "Glossy mud-brown splat with a darker inner pool, tan highlight, droplets and two embedded bones. Courtyard mess to clean and Room 1 hazard pool.", "Room 1 / Courtyard; also the courtyard hazard texture."),
+    ("mess_grease", "Grease puddle", "Golden-brown grease splat with tan highlights, droplets and glints. Great Hall mess, slow-slick hazard, and the landing effect of The Feast Beast's grease rain.", "Room 2 / Great Hall; Falling Anvils / greased floor chat modifiers."),
+    ("mess_oil", "Oil puddle", "Dark indigo-black oil splat with cyan and violet rainbow sheen, droplets and a small moon-shaped glint. Armory mess and oil-slick hazard; also reused for Armory/Infinite visuals.", "Room 3 / Armory."),
+    ("mess_acid", "Acid puddle", "Bright lime-green bubbling splat with lighter highlights, purple accent bubbles and droplets. Alchemy Lab mess; base texture for acid pools and Professor Boils' flask rain hazards; Mode 8 base mess texture.", "Room 4 / Alchemy Lab; acid hazards."),
+    ("mess_ink", "Cursed ink puddle", "Blue-violet magical ink splat with bright lavender highlights, droplets and cyan glints. Royal Library mess and base texture for its dust-styled hazards.", "Room 5 / Royal Library."),
+    ("mess_slime", "Slime puddle", "Green bubbling slime splat with lighter highlights and droplets. Dungeon Cellar mess to clean (the Cellar's ambient enemy hazard is rat swarms).", "Room 6 / Dungeon Cellar."),
+    ("mess_gold", "Molten gold pile", "Molten-gold splat with bright yellow highlights and embedded gemstone coins. Throne Room mess and gold-themed hazard accent.", "Room 7 / Throne Room."),
+]
+for name, title, desc, tip in MESSES:
+    add(f"textures/{name}.png", title, desc, tip + " Ground-plane transparent PNG (512×384).", "mess puddle clean hazard")
+
+add("textures/hazard_lava.png", "Lava pool hazard", "Orange-red molten lava puddle with a bright glowing core, golden highlights and sparkle glints. Visual for Floor is Lava vents (chat prank), the Throne Room's `hazard_texture`, and lava zones.", "Used as an additive ground quad inside hazard zones. Keep a hot center and readable edge.", "hazard lava fire prank")
+add("textures/hazard_dust.png", "Dust cloud hazard", "Pale violet-grey translucent dust puddle/cloud with soft highlights and sparkles. Visual for Royal Library dust hazards and the Dust Storm chat prank's slow zones.", "Used as tinted ground quads. Can be replaced with a softer Wispy cloud as long as the oval footprint stays readable.", "hazard dust slow cloud prank")
+
+# --- FX ---
+FX_INFO = [
+    ("fx_shadow", "Blob shadow", "Soft radial dark ellipse (transparent PNG, 128 px) used under every character and prop to ground them on the floor plane.", "Tint/scale are applied per entity; keep it soft-edged and neutral black."),
+    ("fx_glow", "Glow sprite", "White radial glow sprite used additively and colour-tinted for torch halos, projectile halos, boss phase auras, impacts, ambient motes and menu background glows.", "Keep white and soft so modulate/colour tinting works everywhere."),
+    ("fx_ring", "Shockwave / shield ring", "White soft-edged ring used additively for the Bucket Slam shockwave, Mop Spin pulse, boss spawn/phase burst, shield bubble and impact rings.", "Keep it circular and centred; transparency is animated per instance."),
+    ("fx_telegraph", "Telegraph disc", "White warning disc with a bright rim and translucent body (256 px), tinted red/gold/purple for all ground attack warnings: boss slams, falling anvils, flask rain, lava vents and summons.", "Any colour works because it is tinted in code; keep the rim stronger than the interior."),
+    ("fx_slash", "Mop slash arc", "Layered crescent slash (dark violet, lavender, white core, sparkle) used for the janitor's auto-mop swing and Mop Spin effects.", "Billboard additive sprite. Keep an arc shape with a bright leading tip."),
+    ("fx_bubble", "Soap bubble", "Soap bubble with translucent fill, highlight arc and violet glint. Used by Soap Dash trails, cleaning feedback bubbles and Alchemy Lab ambient particles.", "Keep it translucent with a crisp white highlight."),
+    ("fx_spark", "Spark / projectile core", "Four-point white sparkle with a warm outline. Used as the bright core of hostile projectiles and for impact sparks in bursts.", "Tinted per projectile/effect colour in code."),
+    ("fx_flame", "Cartoon flame", "Orange/yellow/white cartoon flame sprite (128×160) with dark outline. Embedded into the prop_torch illustration during generation; also available as a standalone flame FX.", "Keep the cartoon outline style. Not loaded directly at runtime except as part of the torch source art."),
+    ("fx_dust", "Soft dust cloud sprite", "Blurred cluster of pale cloud puffs (256×160). Standalone atmospheric FX asset generated for dust clouds; the live dust hazards currently use hazard_dust.png, so this file is spare / available for future FX.", "Transparent PNG; suitable for smoke, dust bursts or footstep puffs."),
+]
+for name, title, desc, tip in FX_INFO:
+    add(f"textures/{name}.png", title, desc, tip, "fx effect particle overlay")
+
+# --- UI ---
+UI_ICONS = [
+    ("icon_spin", "Mop Spin icon", "Purple swirling ring with a wooden mop and lavender/white strands. Ability button for Mop Spin (`Q`), and icon for Quick Wrists, Wide Spin, Mop Frenzy and Wide Spin chat offers.", "ability cooldown mop spin purple"),
+    ("icon_bucket", "Bucket Slam icon", "Tilted silver bucket with a gold star crest, impact motion lines and glow. Ability button for Bucket Slam (`E`); icon for Heavy Bucket, Thick Bucket and Rustproof Bucket.", "ability cooldown bucket slam gold"),
+    ("icon_soap", "Soap Dash icon", "Tilted cyan soap bar with embossed bubbles, speed streaks and floating bubbles. Ability button for Soap Dash (`Space`); icon for Extra Suds, Slippery When Clean and Turbo Soap.", "ability cooldown soap dash cyan"),
+    ("icon_mop", "Mop icon", "Diagonal wooden mop with lavender strands. Icon for Heavy Mop, Long Handle, Big Bonk and CEO Severance Package.", "upgrade mop weapon icon"),
+    ("icon_coin", "Coin icon", "Gold coin with a star emboss and sparkle. Gold counter, coin pickups, Overtime Pay modifier and Golden Spatula perk.", "currency gold coin icon"),
+    ("icon_heart", "Heart icon", "Red heart with a pink highlight. Health bar icon, heal pickups, Healing Suds modifier and Union Health Plan upgrade.", "health heart icon"),
+    ("icon_xp", "XP gem icon", "Faceted purple crystal gem with a white sparkle. XP bar icon, XP pickups and Speed Reader perk.", "xp gem level icon"),
+    ("icon_dirt", "Dirt icon", "Brown mud splat with bubbles, droplets and a gold cleaning sparkle. Dirt Cleaned meter, Clean Freak modifier and Elbow Grease upgrade.", "dirt clean icon"),
+    ("icon_viewers", "Viewers / eye icon", "Cream eye with a violet iris, dark pupil and cyan glint. Live viewer count in the top bar and chat header; Night Vision perk icon.", "viewers eye chat icon"),
+    ("icon_skull", "Skull icon", "Cream skull with orange glowing eyes and cracked forehead. Icon on every summon/chaos chat card (Sub-Train Swarm, Elite Reinforcements, Overdue Books), ready for boss/defeat UI.", "skull danger chaos icon"),
+    ("icon_chat", "Live Chat bubble icon", "Violet speech bubble with three dark dots, a gold sparkle and triple-layer outline. Live Chat header and Credits modal icon.", "chat bubble icon"),
+    ("icon_clock", "Clock icon", "Cream-faced analog clock with gold bell/stand, ink hands and violet centre. Main timer plaque in the HUD, and icon for cooldown upgrades (Swirl Practice, Bucket Reflex).", "time clock icon"),
+    ("icon_boot", "Winged boot icon", "Brown leather boot with white wings and gold buckle. Rubber Boots perk and Fresh Socks upgrade.", "boot speed perk icon"),
+    ("icon_shield", "Shield icon", "Violet heraldic shield with a gold star crest and dark inner shield. Thick Apron upgrade icon.", "shield armor upgrade icon"),
+    ("icon_magnet", "Magnet icon", "Red horseshoe magnet with pale steel pole tips and a soft pink highlight. Magnet Mop upgrade and Night Vision perk icon.", "magnet pickup upgrade icon"),
+    ("icon_star", "Star icon", "Golden four-point star with bright centre and dark outline. Mode 08 menu banner icon, Stable Formula perk / default perk icon, and general accent sparkle.", "star gold perk icon"),
+    ("icon_xp_gain", "XP boost icon", "Three stacked upward chevrons in lavender, violet and cyan. Lucky Bucket upgrade icon.", "xp gain upgrade icon"),
+    ("icon_lock", "Lock icon", "Slate-violet padlock with a pale shackle and keyhole. Locked room rows on the main menu room board.", "lock locked room icon"),
+    ("icon_check", "Checkmark icon", "Bold green check mark with dark outline. Finished status icon in the asset style; currently unused in the live UI (spare for confirmations/status screens).", "check confirm icon spare"),
+    ("icon_arrow", "Arrow icon", "Chunky orange right-pointing arrow with dark outline. Shown on unlocked room rows in the room board; spare for navigation.", "arrow next room icon"),
+    ("icon_fire", "Fire hazard icon", "Orange/yellow cartoon flame with dark outline. Icon on every prank chat card (Floor is Lava!, Falling Anvils, Greased Floor, Dust Storm, Tax Audit, Double Trouble).", "fire prank hazard icon"),
+]
+for name, title, desc, tags in UI_ICONS:
+    add(f"ui/{name}.png", title, desc, "Trimmed transparent PNG, 128 px source (96 px for lock/check/arrow, 160 px for ability icons). Icons are loaded by path in UI scripts/data catalogs.", tags)
+
+add("ui/icon.png", "Application icon (PNG)", "256 px app icon: the janitor portrait on a rounded purple tile with dark outline. Used as the project icon, window icon and web export favicon.", "Square 256 px RGBA PNG; referenced by project.godot and export_presets.cfg.", "app icon favicon logo")
+add("ui/icon.ico", "Windows application icon (ICO)", "Multi-resolution Windows icon (16, 24, 32, 48, 64, 128, 256 px) generated from icon.png. Embedded into DungeonCorp.exe by the Windows export preset.", "If icon.png changes, regenerate icon.ico from it before exporting Windows.", "windows ico icon exe")
+add("ui/portrait_janitor.png", "Janitor HUD portrait", "256 px rounded portrait: tired janitor face with pot helmet and gold badge, band-aid and purple rays on a violet background. Top-left HUD portrait and reused in the victory credits panel.", "Keep the rounded-corner transparent mask; it overlays the HUD panel edge.", "portrait hud character")
+add("ui/menu_bg.png", "Main menu backdrop", "A clean 1886×1061 capture of the Royal Library arena with the HUD hidden and bot gameplay running. The menu lays dark gradient panels and glows over it, so it reads as a dim diorama behind the room board.", "Replace with a fresh gameplay capture (ideally 1920×1080) or bespoke key art; leave the right side uncluttered since the room board covers it.", "menu background library capture")
+
+# --- Audio ---
+AUDIO_INFO = {
+    "menu_theme": ("Menu theme music", "84 BPM, D minor, 8 bars (~22.9 s) looping ambient groove: Dm–Bb–F–C pad chords, sparse bell melody, sub-bass drone and delay shimmer. Plays on the main menu.", "music loop menu ambient"),
+    "shift_loop": ("Shift music loop", "104 BPM, D minor, 16 bars (~36.9 s) dungeon-shift groove: saw bass eighth notes, square arpeggio, pad chords, kick/snare/clap/hat and a simple lead motif. Plays throughout campaign shifts and Short Shift previews.", "music loop shift campaign"),
+    "boss_loop": ("Boss Overtime music loop", "136 BPM, 16 bars (~28.2 s) urgent arcade loop: four-on-the-floor kick, driving saw bass, dense 16th arpeggios, snare/clap, hats and motif over Dm–Bb–Gm–A. Plays during Boss Overtime.", "music loop boss urgent"),
+    "infinite_loop": ("Mode 08 Infinite music loop", "118 BPM, 16-bar (~32.5 s) synthwave loop over Am–F–C–G with pulsing square arps, kick/clap/hats, pads and echo. Plays in 0xTREAM Infinite.", "music loop infinite synthwave"),
+    "sfx_swing": ("Mop swing SFX", "Short filtered-noise whoosh with a rising whistle; played with slight random pitch on every auto-mop swing.", "sfx whoosh mop"),
+    "sfx_hit": ("Hit SFX", "Punchy low thump plus click noise; plays when mop/spin/slam/dash damage connects.", "sfx hit impact"),
+    "sfx_hurt": ("Player hurt SFX", "Descending buzzy saw growl with a noise transient; plays when the janitor takes non-DoT damage.", "sfx hurt damage"),
+    "sfx_dash": ("Soap Dash SFX", "Airy noise sweep with a rising sine whoosh; plays when Soap Dash activates.", "sfx dash soap movement"),
+    "sfx_spin": ("Mop Spin SFX", "Tremolo-modulated noise whoosh with a rising tone; plays on Mop Spin.", "sfx spin mop ability"),
+    "sfx_slam": ("Slam / anvil SFX", "Deep sub-bass drop with noise burst and a metallic ring. Used by Bucket Slam, boss ground slams, rain impacts and anvil landings.", "sfx slam impact ability"),
+    "sfx_clean": ("Clean sparkle SFX", "Three rising chime notes with overtones; plays when a mess is fully cleaned.", "sfx clean sparkle"),
+    "sfx_coin": ("Coin pickup SFX", "Bright two-note ping (E6 → B6) with bell overtone; plays when a gold pickup is collected.", "sfx coin pickup"),
+    "sfx_xp": ("XP pickup SFX", "Quick rising blip; plays when an XP gem is collected.", "sfx xp pickup"),
+    "sfx_levelup": ("Level-up SFX", "Four-note rising chime arpeggio (C5 E5 G5 C6); plays when the janitor levels up.", "sfx levelup jingle"),
+    "sfx_upgrade": ("Upgrade picked SFX", "Five-note faster rising arpeggio (G4 C5 E5 G5 C6); plays when an upgrade card is chosen.", "sfx upgrade pick"),
+    "sfx_vote_open": ("Chat poll opened SFX", "Two-note alert chime; plays when a new Live Chat vote opens.", "sfx vote poll chat"),
+    "sfx_vote_close": ("Chat poll result SFX", "Low thump + bright bell + noise transient; plays when a Live Chat vote resolves.", "sfx vote result chat"),
+    "sfx_boss_roar": ("Boss roar / phase SFX", "Deep modulated growl with low noise; plays on boss spawn and again when a boss enters phase 2.", "sfx boss roar phase"),
+    "sfx_boss_hit": ("Boss hit SFX", "Short metallic inharmonic clank; throttled feedback while damaging a boss.", "sfx boss hit clank"),
+    "sfx_boss_die": ("Boss defeated SFX", "Big low boom, noise burst, descending groan and a late sparkle; plays when a boss dies.", "sfx boss death victory"),
+    "sfx_victory": ("Room clear / victory jingle", "Triumphant rising saw arpeggio with a warm sustained pad; plays on room clear and in the victory ending.", "sfx victory jingle"),
+    "sfx_defeat": ("Defeat jingle", "Descending four-note saw phrase; plays when the janitor dies or time runs out.", "sfx defeat jingle"),
+    "sfx_warn": ("Telegraph warning SFX", "Two-tone low-passed square pulse; plays when bosses or hazards begin telegraphing attacks.", "sfx warn telegraph"),
+    "sfx_click": ("UI click SFX", "Tiny bright double-sine pop for menu/overlay button clicks.", "sfx click ui"),
+    "sfx_ui_open": ("Modal open SFX", "Soft two-note rising blip; plays when opening the upgrade picker, pause menu or result overlays.", "sfx ui open modal"),
+    "sfx_hazard": ("Hazard spawn SFX", "Low wobbling filtered-noise gurgle; plays when ambient slow zones appear.", "sfx hazard ambient"),
+    "sfx_death": ("Enemy death SFX", "Noise puff + falling tone; plays when enemies die.", "sfx death enemy"),
+    "sfx_spawn": ("Swarm spawn SFX", "Rising sine blip; plays when rat swarms or other summoned packs arrive.", "sfx spawn summon"),
+    "sfx_explosion": ("Explosion SFX", "Low boom + noise blast; plays on radial projectile bursts and lava vents.", "sfx explosion burst"),
+    "sfx_shield": ("Shield gain SFX", "Sparkling four-partial chime; plays when Thick Bucket grants shield.", "sfx shield buff"),
+    "sfx_heal": ("Heal SFX", "Gentle rising chime cluster; plays on heal pickups and Healing Suds.", "sfx heal buff"),
+    "sfx_sizzle": ("Damage-over-time sizzle SFX", "Short high-passed noise burst with tremolo; throttled while the janitor stands in acid/lava zones.", "sfx sizzle dot acid"),
+}
+for fname, info in AUDIO_INFO.items():
+    title, desc, tags = info
+    add(f"audio/{fname}.wav", title, desc,
+        "Synthesized with tools/generate_audio.py. Music loops are looped at runtime by AudioManager; keep filenames stable or update the AudioManager/SFX lookup calls." if not fname.startswith("sfx_") else "Mono 32 kHz 16-bit WAV; SFX names are looked up by AudioManager.play_sfx('<name>') — keep the filename or update callers.",
+        tags)
+
+# --- Fonts ---
+add("fonts/LilitaOne-Regular.ttf", "Lilita One (display font)", "Bold, chunky rounded display typeface used for the game logo, HUD numbers, headings, buttons, card titles, banners and chat chips.", "Licensed under SIL OFL 1.1. Keep the filename or update the font paths in HUD/menu/victory scripts.", "font heading display")
+add("fonts/Nunito-Variable.ttf", "Nunito (body font)", "Humanist sans-serif variable font used for descriptions, chat messages, help copy, settings labels and small UI captions.", "Licensed under SIL OFL 1.1. Keep the filename or update the font paths in HUD/menu/victory scripts.", "font body text")
+add("fonts/OFL-LilitaOne.txt", "Lilita One license", "SIL Open Font License 1.1 text for the Lilita One typeface, included as required by the license.", "Keep with the font when redistributing.", "license font ofl")
+add("fonts/OFL-Nunito.txt", "Nunito license", "SIL Open Font License 1.1 text for the Nunito typeface, included as required by the license.", "Keep with the font when redistributing.", "license font ofl")
+
+# ---------------------------------------------------------------------------
+# Inventory and grouping
+# ---------------------------------------------------------------------------
+
+CATEGORIES = ["Sprites", "Textures", "UI", "Audio", "Fonts"]
+CAT_DIR = {"Sprites": "sprites", "Textures": "textures", "UI": "ui", "Audio": "audio", "Fonts": "fonts"}
+
+GROUPS = OrderedDict([
+    ("Sprites", [("Player", lambda n: n == "janitor.png"),
+                 ("Bosses", lambda n: n.startswith("boss_")),
+                 ("Enemies", lambda n: n != "janitor.png" and not n.startswith("boss_"))]),
+    ("Textures", [("Floors", lambda n: n.startswith("floor_")),
+                  ("Walls", lambda n: n.startswith("wall_")),
+                  ("Rugs", lambda n: n.startswith("rug_")),
+                  ("Props", lambda n: n.startswith("prop_")),
+                  ("Messes", lambda n: n.startswith("mess_")),
+                  ("Hazards", lambda n: n.startswith("hazard_")),
+                  ("FX Sprites", lambda n: n.startswith("fx_"))]),
+    ("UI", [("Portrait, Icons & Backgrounds", lambda n: True)]),
+    ("Audio", [("Music Loops", lambda n: n in ("menu_theme.wav", "shift_loop.wav", "boss_loop.wav", "infinite_loop.wav")),
+               ("Sound Effects", lambda n: n.startswith("sfx_"))]),
+    ("Fonts", [("Typefaces & Licenses", lambda n: True)]),
+])
+
+
+def classify(cat: str, name: str) -> str:
+    for gname, test in GROUPS[cat]:
+        if test(name):
+            return gname
+    return GROUPS[cat][-1][0]
+
+
+def media_meta(path: Path, cat: str, name: str) -> dict:
+    ext = path.suffix.lower()
+    out = {"kind": "image", "preview": "fit", "dims": "", "duration": None, "license_text": None}
+    if ext in (".png", ".ico"):
+        if ext == ".png":
+            with Image.open(path) as im:
+                out["w"] = im.width
+                out["h"] = im.height
+                out["dims"] = f"{im.width}×{im.height} px"
+        else:
+            out["w"] = 256
+            out["h"] = 256
+            out["dims"] = "multi-size ICO (16–256 px)"
+        if name.startswith(("floor_", "wall_", "rug_")):
+            out["preview"] = "tile"
+    elif ext == ".wav":
+        out["kind"] = "audio"
+        with wave.open(str(path), "rb") as w:
+            frames = w.getnframes()
+            rate = w.getframerate()
+            ch = w.getnchannels()
+            out["duration"] = frames / float(rate)
+            out["dims"] = f"{out['duration']:.2f}s · {'stereo' if ch == 2 else 'mono'} · {rate // 1000} kHz"
+            out["channels"] = ch
+            out["rate"] = rate
+    elif ext == ".ttf":
+        out["kind"] = "font"
+        out["dims"] = "TrueType font"
+    elif ext == ".txt":
+        out["kind"] = "text"
+        out["dims"] = "plain text"
+        text = path.read_text(encoding="utf-8", errors="replace")
+        out["license_text"] = text[:2200]
+    return out
+
+
+def build_entries():
+    entries = []
+    missing_info = []
+    for cat in CATEGORIES:
+        d = ASSETS / CAT_DIR[cat]
+        files = sorted(p for p in d.iterdir() if p.is_file() and p.suffix != ".import")
+        # hand-tuned order within groups
+        def sort_key(p: Path):
+            n = p.name
+            if cat == "Sprites":
+                if n == "janitor.png": return (0, n)
+                if n.startswith("boss_"): return (1, n)
+                return (2, n)
+            if cat == "Audio":
+                return (0 if n in ("menu_theme.wav", "shift_loop.wav", "boss_loop.wav", "infinite_loop.wav") else 1, n)
+            return (0, n)
+        for p in sorted(files, key=sort_key):
+            rel = f"{CAT_DIR[cat]}/{p.name}"
+            meta = INFO.get(rel)
+            if meta is None:
+                missing_info.append(rel)
+                meta = {"title": p.stem, "desc": "(description missing)", "tip": "", "tags": ""}
+            mm = media_meta(p, cat, p.name)
+            entries.append({
+                "rel": rel, "cat": cat, "group": classify(cat, p.name), "name": p.name,
+                "title": meta["title"], "desc": meta["desc"], "tip": meta.get("tip", ""), "tags": meta.get("tags", ""),
+                "size": p.stat().st_size, **mm,
+            })
+    if missing_info:
+        raise SystemExit("Missing descriptions for: " + ", ".join(missing_info))
+    extra = [k for k in INFO if k not in {e["rel"] for e in entries}]
+    if extra:
+        print("Note: INFO keys without matching files (ignored):", extra)
+    return entries
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def fmt_size(n: int) -> str:
+    if n >= 1024 * 1024:
+        return f"{n / (1024 * 1024):.2f} MB"
+    if n >= 1024:
+        return f"{n / 1024:.1f} KB"
+    return f"{n} B"
+
+
+def build_cards(entries):
+    grouped: dict[tuple[str, str], list[dict]] = OrderedDict()
+    for cat in CATEGORIES:
+        for gname, _ in GROUPS[cat]:
+            grouped[(cat, gname)] = []
+    for e in entries:
+        grouped[(e["cat"], e["group"])].append(e)
+
+    sections = []
+    for cat in CATEGORIES:
+        for gname, _ in GROUPS[cat]:
+            items = grouped.get((cat, gname), [])
+            if not items:
+                continue
+            gid = f"group-{slug(cat)}-{slug(gname)}"
+            cards_html = []
+            for e in items:
+                rel = html.escape(e["rel"])
+                title = html.escape(e["title"])
+                desc = html.escape(e["desc"])
+                tip = html.escape(e["tip"])
+                search = html.escape((e["title"] + " " + e["name"] + " " + e["desc"] + " " + e["tip"] + " " + e["tags"] + " " + e["rel"] + " " + e["cat"] + " " + e["group"]).lower())
+                size_txt = html.escape(fmt_size(e["size"]))
+                dims = html.escape(e["dims"])
+                if e["kind"] == "image":
+                    if e["preview"] == "tile":
+                        preview = f'<div class="preview tile" style="background-image:url(\'game_assets/{rel}\')" data-lightbox="1" data-full="game_assets/{rel}" data-title="{title}" data-path="{rel}" data-desc="{desc}" data-tip="{tip}" role="button" tabindex="0" aria-label="Preview {title}"><span class="preview-hint">seamless tile · click to zoom</span></div>'
+                    else:
+                        preview = f'<div class="preview fit" data-lightbox="1" data-full="game_assets/{rel}" data-title="{title}" data-path="{rel}" data-desc="{desc}" data-tip="{tip}" role="button" tabindex="0" aria-label="Preview {title}"><img loading="lazy" src="game_assets/{rel}" alt="{title}"><span class="preview-hint">click to zoom</span></div>'
+                elif e["kind"] == "audio":
+                    preview = f'<div class="preview audio-preview"><div class="audio-glyph">♪</div><audio controls preload="none" src="game_assets/{rel}"></audio></div>'
+                elif e["kind"] == "font":
+                    fam = "display" if "Lilita" in e["name"] else "body"
+                    sample = "LEVEL UP!  ROOM 07 · 2x MOP SPEED" if fam == "display" else "Clean the castle. Survive the chat. 0123456789"
+                    preview = f'<div class="preview font-preview font-{fam}"><span>{html.escape(sample)}</span><small>The quick brown fox jumps over the lazy goblin. 0123456789</small></div>'
+                else:
+                    lic = html.escape((e.get("license_text") or "")[:900])
+                    preview = f'<div class="preview text-preview"><pre>{lic}…</pre></div>'
+                tip_html = f'<p class="tip"><span>Edit tip</span> {tip}</p>' if tip else ""
+                cards_html.append(f'''
+          <article class="asset-card" data-path="{rel}" data-cat="{html.escape(e["cat"])}" data-group="{html.escape(gname)}" data-kind="{e["kind"]}" data-search="{search}">
+            {preview}
+            <div class="card-body">
+              <div class="card-head"><h3>{title}</h3><span class="size-pill">{size_txt}</span></div>
+              <div class="file-row"><code>{rel}</code><span class="dims">{dims}</span></div>
+              <p class="desc">{desc}</p>
+              {tip_html}
+              <div class="edit-box">
+                <div class="edit-top">
+                  <label class="field-label">Status</label>
+                  <select class="status-select" data-path="{rel}" aria-label="Status for {rel}">
+                    <option value="">No change requested</option>
+                    <option value="Keep">Keep as is</option>
+                    <option value="Edit">Edit</option>
+                    <option value="Replace">Replace</option>
+                    <option value="Remove">Remove</option>
+                    <option value="Unsure">Unsure / discuss</option>
+                  </select>
+                </div>
+                <textarea class="note-input" data-path="{rel}" rows="2" placeholder="Type next edit instructions for {html.escape(e['name'])}…" aria-label="Next edit instructions for {rel}"></textarea>
+              </div>
+            </div>
+          </article>''')
+            sections.append(f'''
+      <section class="asset-group" id="{gid}" data-cat="{html.escape(cat)}" data-group="{html.escape(gname)}">
+        <div class="group-head"><h2>{html.escape(gname)}</h2><span class="group-count"><span class="visible-count">{len(items)}</span> of {len(items)} shown</span></div>
+        <div class="grid">{''.join(cards_html)}
+        </div>
+      </section>''')
+    return "\n".join(sections)
+
+
+def build_sidebar_nav(entries):
+    counts = {c: sum(1 for e in entries if e["cat"] == c) for c in CATEGORIES}
+    groups_by_cat: dict[str, list[str]] = {c: [] for c in CATEGORIES}
+    for e in entries:
+        if e["group"] not in groups_by_cat[e["cat"]]:
+            groups_by_cat[e["cat"]].append(e["group"])
+    counts["All"] = len(entries)
+    nav = []
+    for g in sorted(groups_by_cat["Sprites"]) + sorted(groups_by_cat["Textures"]) + sorted(groups_by_cat["UI"]) + sorted(groups_by_cat["Audio"]) + sorted(groups_by_cat["Fonts"]):
+        pass
+    ordered_groups = []
+    for c in CATEGORIES:
+        for gname, _ in GROUPS[c]:
+            if gname in groups_by_cat[c]:
+                ordered_groups.append((c, gname))
+    jump_html = "\n".join(
+        f'<a class="jump-link" href="#group-{slug(c)}-{slug(g)}" data-cat="{html.escape(c)}" data-target="group-{slug(c)}-{slug(g)}"><span>{html.escape(g)}</span><em>{html.escape(c)}</em></a>'
+        for c, g in ordered_groups
+    )
+    return counts, jump_html
+
+
+def main():
+    if not ASSETS.exists():
+        raise SystemExit(f"Asset copy not found at {ASSETS}. Copy assets/ to art_src/game_assets first.")
+    entries = build_entries()
+    cards = build_cards(entries)
+    counts, jump_html = build_sidebar_nav(entries)
+    total_size = sum(e["size"] for e in entries)
+    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    template = (ROOT / "tools" / "asset_overview_template.html").read_text(encoding="utf-8")
+    replacements = {
+        "__GENERATED__": generated,
+        "__TOTAL__": str(len(entries)),
+        "__TOTAL_SIZE__": fmt_size(total_size),
+        "__CAT_COUNTS_JSON__": json.dumps(counts),
+        "__CATEGORY_PILLS__": "\n".join(
+            f'<button class="pill{" active" if c == "All" else ""}" data-cat="{c}">{c} <span>{counts[c]}</span></button>' for c in ["All"] + CATEGORIES
+        ),
+        "__JUMP_LINKS__": jump_html,
+        "__SECTIONS__": cards,
+    }
+    for k, v in replacements.items():
+        template = template.replace(k, v)
+    OUT.write_text(template, encoding="utf-8")
+    print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB) with {len(entries)} assets, {len(INFO)} descriptions.")
+    # Also write a small machine-readable index next to the HTML (no notes).
+    index = [{k: e[k] for k in ("rel", "cat", "group", "title", "desc", "tip", "size", "dims", "kind")} for e in entries]
+    (ASSETS.parent / "asset_index.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
