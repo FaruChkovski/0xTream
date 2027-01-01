@@ -66,6 +66,8 @@ var _chips_refresh: float = 0.0
 var spin_slot: AbilitySlot
 var slam_slot: AbilitySlot
 var dash_slot: AbilitySlot
+var combo_label: Label
+var weave_label: Label
 
 # boss bar
 var boss_root: Control
@@ -479,6 +481,11 @@ func _build_abilities() -> void:
 	root.add_child(dash_slot)
 	_lbl(root, "Soap Dash", Vector2(238, 1044), Vector2(122, 28), "heading", 19, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
 
+	combo_label = _lbl(root, "", Vector2(360, 956), Vector2(150, 44), "heading", 30, C_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, 8, Color(0.05, 0.03, 0.09, 1))
+	combo_label.visible = false
+	weave_label = _lbl(root, "", Vector2(360, 997), Vector2(170, 30), "heading", 20, C_CYAN, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
+	weave_label.visible = false
+
 
 func _build_boss_bar() -> void:
 	boss_root = Control.new()
@@ -784,6 +791,19 @@ func _update_abilities() -> void:
 	slam_slot.set_state(player.slam_cd_left, float(player.stats.get("slam_cd", 7.0)), 1, 1, false)
 	var max_ch := int(player.stats.get("dash_charges", 1))
 	dash_slot.set_state(player.dash_recharge_left, float(player.stats.get("dash_cd", 3.6)), player.dash_charges, max_ch, true)
+	if player.combo_count >= 2:
+		combo_label.visible = true
+		var bonus := int(round((player.get_combo_damage_mult() - 1.0) * 100.0))
+		combo_label.text = "%d COMBO  +%d%%" % [player.combo_count, bonus]
+		combo_label.modulate = Color(1.0, 0.95, 0.72).lerp(C_PURPLE_LIGHT, clampf(float(player.combo_count) / 20.0, 0.0, 1.0))
+	else:
+		combo_label.visible = false
+	if player.ability_chain >= 2:
+		weave_label.visible = true
+		var bonus := int(round((player.get_ability_chain_mult() - 1.0) * 100.0))
+		weave_label.text = "WEAVE %d  +%d%%" % [player.ability_chain, bonus]
+	else:
+		weave_label.visible = false
 
 
 func _update_boss_bar() -> void:

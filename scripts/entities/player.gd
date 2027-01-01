@@ -40,10 +40,19 @@ var _attack_anim: float = 0.0
 var _attack_sign: float = 1.0
 var _last_dir: Vector3 = Vector3.RIGHT
 var _move_input: Vector2 = Vector2.ZERO
+var _move_smoothed: Vector3 = Vector3.ZERO
 var _anim_time: float = 0.0
 var _dash_fx_timer: float = 0.0
 var _bot_ability_timer: float = 0.0
 var _regen_tick: float = 0.0
+var combo_count: int = 0
+var combo_peak: int = 0
+var combo_timer: float = 0.0
+var ability_chain: int = 0
+var ability_chain_timer: float = 0.0
+var last_ability: String = ""
+var _attack_target: Node3D = null
+var _dash_elapsed: float = 0.0
 
 var sprite: Sprite3D
 var visual: Node3D
@@ -51,6 +60,10 @@ var shadow: MeshInstance3D
 var shield_ring: MeshInstance3D
 const DASH_SPEED := 25.0
 const DASH_DURATION := 0.17
+const COMBO_WINDOW := 3.2
+const MAX_COMBO := 20
+const ABILITY_CHAIN_WINDOW := 2.5
+const MAX_ABILITY_CHAIN := 3
 
 
 func setup(arena_node) -> void:
@@ -168,6 +181,13 @@ func _process(delta: float) -> void:
 	if not alive:
 		return
 	_anim_time += delta
+	combo_timer = maxf(0.0, combo_timer - delta)
+	if combo_timer <= 0.0:
+		combo_count = 0
+	ability_chain_timer = maxf(0.0, ability_chain_timer - delta)
+	if ability_chain_timer <= 0.0:
+		ability_chain = 0
+		last_ability = ""
 	hit_flash = maxf(0.0, hit_flash - delta)
 	invuln = maxf(0.0, invuln - delta)
 	_attack_cd = maxf(0.0, _attack_cd - delta)
@@ -220,24 +240,31 @@ func _process(delta: float) -> void:
 	var dir := Vector3(_move_input.x, 0.0, _move_input.y)
 	if dir.length() > 1.0:
 		dir = dir.normalized()
-	if dir.length() > 0.05:
-		_last_dir = dir.normalized()
-		if absf(dir.x) > 0.12:
-			sprite.flip_h = dir.x < 0.0
+	var responsiveness := 14.0 if dir.length_squared() > 0.01 else 9.0
+	_move_smoothed = _move_smoothed.move_toward(dir, responsiveness * delta)
+	if _move_smoothed.length() > 0.05:
+		_last_dir = _move_smoothed.normalized()
+		if absf(_move_smoothed.x) > 0.12:
+			sprite.flip_h = _move_smoothed.x < 0.0
 	# dash overrides normal motion
 	if dash_time > 0.0:
+		_dash_elapsed += delta
 		dash_time -= delta
-		position += dash_dir * DASH_SPEED * delta
+		var dash_ramp: float = clampf(_dash_elapsed / 0.055, 0.0, 1.0)
+		var dash_speed: float = lerpf(16.0, DASH_SPEED, dash_ramp)
+		position += dash_dir * dash_speed * delta
 		_dash_fx_timer -= delta
 		if _dash_fx_timer <= 0.0:
 			_dash_fx_timer = 0.035
 			arena.spawn_soap_fx(position, 1.0)
 		arena.player_clean_area(position, 1.35, delta * 3.2)
-		arena.player_dash_hit(position, 1.2, float(stats.get("dash_dmg", 26.0)) * float(stats.get("ability_dmg_mult", 1.0)), _dash_hit_store)
+		var dash_hits: int = arena.player_dash_hit(position, 1.2, float(stats.get("dash_dmg", 26.0)) * float(stats.get("ability_dmg_mult", 1.0)) * get_combo_damage_mult() * get_ability_chain_mult(), _dash_hit_store)
+		if dash_hits > 0:
+			register_combo_hit()
 		position = arena.clamp_to_arena(position)
 	else:
 		var speed := float(stats.get("move_speed", 5.0)) * float(stats.get("traction", 1.0))
-		position += dir * speed * delta
+		position += _move_smoothed * speed * delta
 		position = arena.clamp_to_arena(position)
 	# auto mop attack (always allowed while active, even while dashing)
 	if _attack_cd <= 0.0 and dash_time <= 0.0:
@@ -283,7 +310,19 @@ func _update_visuals(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _try_auto_attack() -> void:
-	var target: Node3D = arena.find_nearest_target(position, float(stats["mop_range"]))
+	var target: Node3D = null
+	if is_instance_valid(_attack_target):
+		var retained_enemy := _attack_target as ArenaEnemy
+		var retained_boss := _attack_target as ArenaBoss
+		if retained_enemy != null and retained_enemy.alive:
+			if arena._planar_dist(position, retained_enemy.position) <= float(stats["mop_range"]) + retained_enemy.radius:
+				target = retained_enemy
+		elif retained_boss != null and retained_boss.alive:
+			if arena._planar_dist(position, retained_boss.position) <= float(stats["mop_range"]) + retained_boss.radius:
+				target = retained_boss
+	if target == null:
+		target = arena.find_nearest_target(position, float(stats["mop_range"]))
+	_attack_target = target
 	if target == null:
 		_attack_cd = 0.05
 		return
@@ -294,7 +333,9 @@ func _try_auto_attack() -> void:
 	dir = dir.normalized()
 	_attack_sign = -1.0 if dir.x < 0.0 else 1.0
 	_attack_anim = 0.22
-	arena.player_melee_attack(position, dir, float(stats["mop_range"]), 82.0, float(stats["mop_damage"]), 0.55, "mop")
+	var hits: int = arena.player_melee_attack(position, dir, float(stats["mop_range"]), 82.0, float(stats["mop_damage"]) * get_combo_damage_mult(), 0.55, "mop")
+	if hits > 0:
+		register_combo_hit()
 	_attack_cd = float(stats["attack_interval"])
 	AudioManager.play_sfx_var("swing", 1.0, 0.1, -6.0, 0.04)
 
@@ -304,7 +345,10 @@ func try_spin() -> bool:
 		return false
 	spin_cd_left = float(stats["spin_cd"])
 	var dmg := float(stats["spin_dmg"]) * float(stats["ability_dmg_mult"])
-	arena.player_aoe_attack(position, float(stats["spin_radius"]), dmg, 1.7, "spin")
+	register_ability_chain("spin")
+	var hits: int = arena.player_aoe_attack(position, float(stats["spin_radius"]), dmg * get_combo_damage_mult() * get_ability_chain_mult(), 1.7, "spin")
+	if hits > 0:
+		register_combo_hit()
 	arena.player_clean_area(position, float(stats["spin_radius"]) + 0.55, 1.1)
 	arena.spawn_spin_fx(position, float(stats["spin_radius"]))
 	arena.add_shake(0.18)
@@ -317,7 +361,10 @@ func try_slam() -> bool:
 		return false
 	slam_cd_left = float(stats["slam_cd"])
 	var dmg := float(stats["slam_dmg"]) * float(stats["ability_dmg_mult"])
-	arena.player_aoe_attack(position, float(stats["slam_radius"]), dmg, 3.1, "slam")
+	register_ability_chain("slam")
+	var hits: int = arena.player_aoe_attack(position, float(stats["slam_radius"]), dmg * get_combo_damage_mult() * get_ability_chain_mult(), 3.1, "slam")
+	if hits > 0:
+		register_combo_hit()
 	arena.player_clean_area(position, float(stats["slam_radius"]), 0.7)
 	shield = minf(120.0, shield + float(stats["slam_shield"]))
 	shield_timer = 8.0
@@ -343,6 +390,8 @@ func try_dash() -> bool:
 	dir = dir.normalized()
 	dash_dir = dir
 	dash_time = DASH_DURATION
+	_dash_elapsed = 0.0
+	register_ability_chain("dash")
 	_dash_fx_timer = 0.0
 	invuln = maxf(invuln, 0.34)
 	_dash_hit_store = {}
@@ -374,12 +423,16 @@ func take_damage(amount: float, opts: Dictionary = {}) -> bool:
 		var absorbed := minf(shield, dmg)
 		shield -= absorbed
 		dmg -= absorbed
+		if absorbed > 0.0:
+			invuln = maxf(invuln, 0.16)
 		if shield <= 0.0:
 			shield = 0.0
 			shield_timer = 0.0
 	if dmg > 0.0:
 		hp -= dmg
 		hit_flash = maxf(hit_flash, 0.16)
+		combo_count = 0
+		combo_timer = 0.0
 		if not bool(opts.get("ignore_invuln", false)):
 			invuln = 0.34
 		arena.on_player_hurt(dmg, bool(opts.get("silent", false)))
@@ -388,6 +441,36 @@ func take_damage(amount: float, opts: Dictionary = {}) -> bool:
 			_die()
 			return true
 	return dmg > 0.0
+
+
+func get_combo_damage_mult() -> float:
+	return 1.0 + 0.025 * float(mini(combo_count, MAX_COMBO))
+
+
+func get_ability_chain_mult() -> float:
+	return 1.0 + 0.08 * float(mini(ability_chain, MAX_ABILITY_CHAIN))
+
+
+func register_ability_chain(source: String) -> void:
+	if source == last_ability:
+		ability_chain = maxi(1, mini(MAX_ABILITY_CHAIN, ability_chain))
+		ability_chain_timer = ABILITY_CHAIN_WINDOW
+		return
+	if ability_chain_timer > 0.0:
+		ability_chain = mini(MAX_ABILITY_CHAIN, ability_chain + 1)
+	else:
+		ability_chain = 1
+	last_ability = source
+	ability_chain_timer = ABILITY_CHAIN_WINDOW
+
+
+func register_combo_hit() -> void:
+	if combo_timer <= 0.0:
+		combo_count = 1
+	else:
+		combo_count = mini(MAX_COMBO, combo_count + 1)
+	combo_timer = COMBO_WINDOW
+	combo_peak = maxi(combo_peak, combo_count)
 
 
 func _die() -> void:

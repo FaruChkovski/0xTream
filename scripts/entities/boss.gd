@@ -48,6 +48,7 @@ var _pull_hit: bool = false
 var _intro_scale: float = 0.55
 var _recover_time: float = 0.5
 var _dead_handled: bool = false
+var _stagger_left: float = 0.0
 
 
 func setup(arena_node, id: String, pos: Vector3, hp_override: float, dmg_mult: float, hp_mult: float) -> void:
@@ -124,6 +125,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_hit_flash = maxf(0.0, _hit_flash - delta)
+	_stagger_left = maxf(0.0, _stagger_left - delta)
 	_contact_timer = maxf(0.0, _contact_timer - delta)
 	if phase_glow:
 		phase_glow.visible = phase == 2
@@ -164,6 +166,9 @@ func _process(delta: float) -> void:
 		visual.position.y = hover
 
 	if not arena.is_combat_active():
+		return
+	if _stagger_left > 0.0:
+		visual.rotation.z = lerp(visual.rotation.z, 0.12 if sin(_time * 45.0) >= 0.0 else -0.12, clampf(delta * 18.0, 0.0, 1.0))
 		return
 	var player: Janitor = arena.player
 	if player == null or not player.alive:
@@ -393,6 +398,8 @@ func take_damage(amount: float, source_pos: Vector3 = Vector3.ZERO, opts: Dictio
 		return 0.0
 	hp -= amount
 	_hit_flash = 0.14
+	if amount >= max_hp * 0.012:
+		_stagger_left = maxf(_stagger_left, 0.16)
 	arena.spawn_damage_number(position + Vector3(0, display_height + 0.25, 0), amount, Color(1.0, 0.92, 0.65), false, 1.15)
 	if hp <= 0.0:
 		hp = 0.0

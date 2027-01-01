@@ -35,6 +35,7 @@ var _move_dir: Vector3 = Vector3.ZERO
 var _slow_factor: float = 1.0
 # shooter
 var _shoot_timer: float = 1.2
+var _shoot_windup: float = 0.0
 var _strafe_sign: float = 1.0
 var _proj_color: Color = Color(0.78, 0.55, 1.0)
 var _proj_speed: float = 5.2
@@ -179,6 +180,22 @@ func _process(delta: float) -> void:
 			_process_shooter(delta, player, dir_to_player, dist)
 		_:
 			_process_melee(delta, player, dir_to_player, dist)
+	_apply_enemy_separation(delta)
+
+
+func _apply_enemy_separation(delta: float) -> void:
+	if arena == null:
+		return
+	for other in arena.enemies:
+		if other == self or not is_instance_valid(other) or not other.alive:
+			continue
+		var offset: Vector3 = position - other.position
+		offset.y = 0.0
+		var distance: float = offset.length()
+		var desired: float = (radius + float(other.radius)) * 0.58
+		if distance > 0.001 and distance < desired:
+			var force: float = (desired - distance) / desired
+			position += offset.normalized() * force * 0.72 * delta
 
 
 func _layout_warn_mark() -> void:
@@ -204,6 +221,15 @@ func _process_melee(delta: float, player: Janitor, dir_to_player: Vector3, dist:
 		position += move * spd * delta
 	else:
 		_move_dir = Vector3.ZERO
+	# Gentle local separation keeps melee packs readable and prevents exact stacking.
+	for other in arena.enemies:
+		if other == self or not is_instance_valid(other) or not other.alive:
+			continue
+		var offset: Vector3 = position - other.position
+		offset.y = 0.0
+		var sep: float = radius + other.radius
+		if offset.length_squared() > 0.001 and offset.length() < sep * 0.72:
+			position += offset.normalized() * spd * delta * 0.34
 	# contact
 	if dist <= radius + 0.78 and _hit_cd <= 0.0:
 		_hit_cd = 0.86
@@ -230,11 +256,17 @@ func _process_shooter(delta: float, player: Janitor, dir_to_player: Vector3, dis
 	if sprite:
 		sprite.flip_h = dir_to_player.x < 0.0
 	_shoot_timer -= delta
+	if _shoot_windup > 0.0:
+		_shoot_windup -= delta
+		if _shoot_windup <= 0.0:
+			var origin: Vector3 = position + dir_to_player * 0.55 + Vector3(0, 0.55, 0)
+			arena.spawn_enemy_projectile(origin, dir_to_player, _proj_speed, damage, _proj_color)
+			_hit_flash = 0.12
+		return
 	if _shoot_timer <= 0.0 and dist < 9.5:
 		_shoot_timer = arena.rng.randf_range(2.1, 2.9)
-		var origin := position + dir_to_player * 0.55 + Vector3(0, 0.55, 0)
-		arena.spawn_enemy_projectile(origin, dir_to_player, _proj_speed, damage, _proj_color)
-		_hit_flash = 0.12
+		_shoot_windup = 0.38
+		visual.rotation.z = 0.12 if _strafe_sign > 0.0 else -0.12
 
 
 func _process_charger(delta: float, player: Janitor, dir_to_player: Vector3, dist: float) -> void:

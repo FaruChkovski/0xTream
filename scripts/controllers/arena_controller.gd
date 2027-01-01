@@ -1097,8 +1097,12 @@ func on_enemy_killed(e) -> void:
 	else:
 		spawn_xp_drop(e.position, e.xp_value, 1 if e.xp_value <= 5.0 else 2)
 		spawn_gold_drop(e.position, e.gold_value, 1)
-		if rng.randf() < 0.045 and player != null and player.hp < player.stats["max_hp"] * 0.75:
-			spawn_heal_drop(e.position, 8.0)
+		if player != null:
+			var max_hp: float = float(player.stats.get("max_hp", 100.0))
+			var missing_ratio: float = clampf(1.0 - player.hp / maxf(1.0, max_hp), 0.0, 1.0)
+			var heal_chance: float = 0.025 + missing_ratio * 0.10
+			if rng.randf() < heal_chance:
+				spawn_heal_drop(e.position, 8.0 + missing_ratio * 6.0)
 	# death fx
 	var col: Color = Color(0.86, 0.7, 1.0)
 	if e.def.has("proj_color"):
@@ -1135,12 +1139,17 @@ func _update_wave_spawner(delta: float) -> void:
 		prog = clampf(elapsed_shift / maxf(1.0, config.shift_duration), 0.0, 1.0)
 	var spawn_mult: float = modifier_manager.get_stat("spawn_rate_mult", 1.0)
 	var pace: float = (0.76 + 0.46 * prog) * minf(1.42, room_factor) * spawn_mult
+	if (is_infinite and total_time < 45.0) or (not is_infinite and elapsed_shift < 45.0):
+		pace = minf(pace, 0.72)
 	_wave_timer = clampf(1.65 / maxf(0.2, pace), 0.33, 2.2)
 	var budget: float = (1.55 + 3.75 * prog) * room_factor * 1.0
+	if (is_infinite and total_time < 45.0) or (not is_infinite and elapsed_shift < 45.0):
+		budget = minf(budget, 2.1)
 	# group spawn
 	var spent := 0.0
 	var spawned := 0
 	var elite_chance := 0.0
+	var pressure_role_added := false
 	if prog > 0.32:
 		elite_chance = 0.035 + 0.065 * prog
 	var guard := 0
@@ -1162,8 +1171,30 @@ func _update_wave_spawner(delta: float) -> void:
 		spawn_enemy(eid, pos, is_elite)
 		spent += cost
 		spawned += 1
+		if prog > 0.45:
+			var archetype: String = str(GameData.ENEMIES.get(eid, {}).get("archetype", ""))
+			if archetype in ["shooter", "charger"]:
+				pressure_role_added = true
+	if prog > 0.45 and spawned > 1 and not pressure_role_added:
+		var pressure_id := _pick_pressure_role_enemy()
+		if not pressure_id.is_empty():
+			var cost := GameData.enemy_cost(pressure_id)
+			if spent + cost <= budget + 1.25 and _alive_enemy_count() < MAX_ACTIVE_ENEMIES:
+				spawn_enemy(pressure_id, _pick_edge_spawn_pos(5.8), false)
+				spawned += 1
 	if spawned == 0:
 		_wave_timer = 0.4
+
+
+func _pick_pressure_role_enemy() -> String:
+	for entry in config.enemy_pool:
+		var eid: String = str(entry.get("id", ""))
+		if eid.is_empty():
+			continue
+		var archetype: String = str(GameData.ENEMIES.get(eid, {}).get("archetype", ""))
+		if archetype in ["shooter", "charger"]:
+			return eid
+	return ""
 
 
 func _elite_count() -> int:
@@ -1272,7 +1303,12 @@ func _spawn_mess(initial: bool = false) -> void:
 	var pos := Vector3.ZERO
 	var found := false
 	for attempt in 18:
-		pos = Vector3(rng.randf_range(X_MIN + 1.1, X_MAX - 1.1), 0.0, rng.randf_range(Z_MIN + 1.1, Z_MAX - 1.1))
+		if initial and player != null:
+			var angle: float = rng.randf_range(0.0, TAU)
+			var distance: float = rng.randf_range(3.0, 4.8)
+			pos = clamp_to_arena(player.position + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance))
+		else:
+			pos = Vector3(rng.randf_range(X_MIN + 1.1, X_MAX - 1.1), 0.0, rng.randf_range(Z_MIN + 1.1, Z_MAX - 1.1))
 		if player != null and _planar_dist(pos, player.position) < (2.0 if initial else 2.6):
 			continue
 		var ok := true
@@ -1467,8 +1503,11 @@ func _update_pickups(delta: float) -> void:
 		var to_player := player.position - pos
 		to_player.y = 0.0
 		var d := to_player.length()
-		var pr: float = player.stats["pickup_radius"]
-		if not bool(p["magnet"]) and (d <= pr or age > 22.0):
+		var pr: float = float(player.stats["pickup_radius"])
+		var pickup_kind: String = str(p["kind"])
+		if pickup_kind == "heal" and player.hp < float(player.stats["max_hp"]) * 0.75:
+			pr *= 1.25
+		if not bool(p["magnet"]) and (d <= pr or age > 14.0):
 			p["magnet"] = true
 		if bool(p["magnet"]):
 			p["speed"] = minf(26.0, float(p["speed"]) + delta * (18.0 + age * 12.0))
