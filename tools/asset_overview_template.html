@@ -874,23 +874,33 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
   }
   // ---------- Web demo launcher ----------
   var demoInfo = null;
+  function applyDemoUi(info) {
+    var btn = $('#btnLaunchDemo');
+    if (!btn) return;
+    if (info && info.available) {
+      btn.classList.remove('btn-unavailable');
+      btn.title = 'Open the playable web demo in a new tab' + (info.built_at ? ' · exported ' + fmtTime(info.built_at) : '');
+    } else if (info && info.missing && info.missing.length) {
+      btn.classList.add('btn-unavailable');
+      btn.title = 'Web export not found in builds/web (missing: ' + info.missing.join(', ') + ') — run the Web export first';
+    } else {
+      btn.classList.add('btn-unavailable');
+      btn.title = 'Launch demo test needs the local review server — run python tools/review_server.py --port 8770 --root art_src';
+    }
+  }
   function checkDemo() {
     if (!/^https?:$/.test(location.protocol)) return Promise.resolve(null);
     return fetch('/api/demo', { cache: 'no-store' }).then(function (res) {
       return res.ok ? res.json() : null;
     }).then(function (data) {
-      if (data && typeof data === 'object') {
-        demoInfo = data;
-        var btn = $('#btnLaunchDemo');
-        if (btn) {
-          btn.classList.toggle('btn-unavailable', !data.available);
-          btn.title = data.available
-            ? 'Open the playable web demo in a new tab' + (data.built_at ? ' · exported ' + fmtTime(data.built_at) : '')
-            : 'Web export not found in builds/web' + (data.missing && data.missing.length ? ' (missing: ' + data.missing.join(', ') + ')' : '') + ' — run the Web export first';
-        }
-      }
+      demoInfo = (data && typeof data === 'object') ? data : { available: false, unreachable: true };
+      applyDemoUi(demoInfo);
       return demoInfo;
-    }).catch(function () { return null; });
+    }).catch(function () {
+      demoInfo = { available: false, unreachable: true };
+      applyDemoUi(demoInfo);
+      return demoInfo;
+    });
   }
   function launchDemo(info) {
     if (info && info.available) {
@@ -901,7 +911,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     if (info && info.missing && info.missing.length) {
       showToast('Web demo unavailable — builds/web is missing: ' + info.missing.join(', '));
     } else {
-      showToast('Web demo unavailable — review server did not respond');
+      showToast('Web demo needs the local review server: python tools/review_server.py --port 8770 --root art_src');
     }
   }
   $('#btnLaunchDemo').addEventListener('click', function () {
@@ -916,20 +926,21 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     fetch('/api/demo', { cache: 'no-store' }).then(function (res) {
       return res.ok ? res.json() : null;
     }).then(function (data) {
-      demoInfo = data;
-      if (data && data.available) {
-        var url = data.url || '/demo/';
+      demoInfo = (data && typeof data === 'object') ? data : { available: false, unreachable: true };
+      if (demoInfo.available) {
+        var url = demoInfo.url || '/demo/';
         if (win) win.location.href = url; else window.open(url, '_blank', 'noopener');
         showToast('Launching web demo test…');
       } else {
         if (win) { try { win.close(); } catch (err) { /* ignore */ } }
-        launchDemo(data);
+        launchDemo(demoInfo);
       }
-      var btn = $('#btnLaunchDemo');
-      if (btn && data) btn.classList.toggle('btn-unavailable', !data.available);
+      applyDemoUi(demoInfo);
     }).catch(function () {
       if (win) { try { win.close(); } catch (err) { /* ignore */ } }
-      launchDemo(null);
+      demoInfo = { available: false, unreachable: true };
+      launchDemo(demoInfo);
+      applyDemoUi(demoInfo);
     });
   });
   function showView(view, opts) {
