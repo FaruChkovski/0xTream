@@ -1,0 +1,137 @@
+# Asset Upgrade Review Loop (Before → After → Approve / Improve)
+
+This is the working agreement for every asset brief after the initial build.
+
+> **You send an asset brief → I upgrade a working copy → I open a Before/After comparison page → you click Approve or Improve → Approve updates the game, Improve starts the next pass with your notes.**
+
+Nothing in the live game changes until **Approve** is clicked.
+
+## 1. The loop from the user's side
+
+1. **Send the brief** — in chat or via the exported `.md` edit brief from `art_src/asset_overview.html`. A brief can target one asset or a batch.
+2. **I prepare a candidate** in a review folder. The original game asset stays untouched. The original is copied as `before/`, the upgraded version as `after/`.
+3. **A comparison page opens in the browser**, for example:
+   `http://127.0.0.1:8770/reviews/<review_id>/iter-01/comparison.html`
+   It shows:
+   - **Before** (current live game asset) and **After** (proposed upgrade)
+   - **Side by side** and **Wipe compare** views (drag slider to inspect exact changes)
+   - Change notes for this pass + the original brief
+   - Earlier passes (for iteration 2+)
+   - **Approve — update the game** and **Improve — another pass** buttons, with a feedback box
+4. **You click a button** (add a comment in the feedback box first when choosing Improve; optional for Approve).
+   - The decision is saved immediately to `art_src/reviews/<id>/iter-NN/decision.json`.
+   - The page confirms what to do next. Send any message in chat (or say “approved” / “improve”) to trigger the next turn.
+5. **If you clicked Approve:** I apply the `after/` file to `assets/<game_path>`, sync the inspection copy in `art_src/game_assets/`, regenerate the asset overview and manifest, run the relevant validation/smoke tests, rebuild exports when the asset ships in them, commit, and report the applied pass with the after image.
+6. **If you clicked Improve:** I take your written notes, create the next iteration (`iter-02`, `iter-03`, …) with a new candidate in `after/`, and open a fresh comparison page. Your previous iteration and its decision stay in the history list. The game still does not change.
+7. **Repeat** until you approve. The review is only complete when you click Approve.
+
+If you want to change a decision before telling me, just click the other button again — the newest click overwrites `decision.json`.
+
+## 2. What the buttons do
+
+| Button | Meaning | What happens on the next turn |
+|---|---|---|
+| **✓ Approve** | “This pass is good — put it in the game.” | `tools/apply_review.py` copies the approved candidate over the live game asset; overview/manifest regenerate; tests/rebuild/commit follow. |
+| **✎ Improve** | “Keep working on it with these notes.” | A new iteration is generated from the notes and a new comparison page opens. Live game asset stays unchanged. |
+
+The review page also has **Copy decision text** and **Download decision (.json)** fallbacks. If the local review server is not running, decisions are stored in that browser via localStorage instead of `decision.json`; paste the copied text or attach the JSON in chat and I will resume the loop.
+
+## 3. Folder layout
+
+```text
+art_src/
+└── reviews/
+    └── <review_id>/
+        ├── meta.json                 # title, target game_path, iterations, status, applied info
+        ├── brief.md                  # original brief (if provided)
+        ├── decisions.log             # compact chronological log of clicks
+        └── iter-01/
+            ├── before/before.png     # copy of the live game asset at review time
+            ├── after/after.png       # candidate for this pass
+            ├── pass.json             # files, dimensions, notes, timestamps
+            ├── comparison.html       # the interactive comparison page
+            └── decision.json         # written by Approve / Improve button
+```
+
+For an approved review, `tools/apply_review.py` also keeps an audit copy in `approved/` and a backup of the replaced live file as `iter-NN/before/applied_backup.<ext>`.
+
+`art_src/` is Git-ignored; review pages, candidates and notes are local working files. The tooling in `tools/` is committed.
+
+## 4. Tooling reference
+
+All scripts use only the system Python + Pillow/NumPy already used by the asset generators.
+
+### Review server (required for instant button → disk saving)
+
+```powershell
+python tools/review_server.py --port 8770 --root art_src
+```
+
+- Listens on `127.0.0.1:8770` only; serves `art_src/` and exposes `/api/health`, `/api/decision`.
+- Writes decisions to `art_src/reviews/<id>/iter-NN/decision.json`.
+- Health check: `curl http://127.0.0.1:8770/api/health`
+- While working in this session the server is kept running persistently.
+
+### Build a comparison page (one iteration)
+
+```powershell
+python tools/build_review.py `
+  --id janitor_mop `
+  --title "Janitor — glowing mop upgrade" `
+  --game-path sprites/janitor.png `
+  --after art_src/work/janitor_mop_v2.png `
+  --notes "Bigger purple mop glow, gold apron trim, brighter bucket rim." `
+  --brief-file art_src/briefs/janitor_mop.md
+```
+
+- `--before` is optional; it defaults to the live asset at `assets/<game-path>`.
+- `--iteration` is optional; omit it to create the next pass automatically (`iter-01`, `iter-02`, …).
+- `--kind` is `auto | image | audio | other`; images get side-by-side + wipe compare, audio gets before/after players.
+- The script prints `REVIEW_READY`, the file path and the browser URL. It never edits `assets/`.
+
+### Apply an approved pass
+
+```powershell
+python tools/apply_review.py --id janitor_mop                 # latest approved iteration
+python tools/apply_review.py --id janitor_mop --iteration 2   # specific iteration
+```
+
+- Refuses to run if the latest/specified decision is not `approved` (Improve never touches the game).
+- Copies the approved `after/` file to `assets/<game_path>`, syncs `art_src/game_assets/`, regenerates the asset overview + index, and updates `meta.json` / `decisions.log`.
+- After applying, the agent runs the relevant checks:
+
+```powershell
+godot --headless --path . --import
+godot --headless --path . --script res://tools/verify_data.gd
+python tools/run_smoke_tests.py --quick        # or --campaign for gameplay changes
+godot --headless --path . --export-release "Web" builds/web/index.html
+godot --headless --path . --export-release "Windows Desktop" builds/windows/DungeonCorp.exe
+```
+
+- Then commits the applied asset + rebuilt exports are refreshed and reports the result with the comparison/after screenshot.
+
+### Manual decision fallback (if a button cannot be clicked)
+
+Create `art_src/reviews/<id>/iter-NN/decision.json` by hand:
+
+```json
+{
+  "review_id": "janitor_mop",
+  "iteration": 1,
+  "decision": "approved",
+  "comment": "Looks great — apply it.",
+  "created_at": "2027-01-02T10:00:00Z",
+  "source": "manual"
+}
+```
+
+`decision` must be `"approved"` or `"improve"`. For `"improve"`, put the requested changes in `comment`.
+
+## 5. Notes & constraints
+
+- **Before** is always the live asset at the moment the iteration is built, so each new pass compares against the current game state.
+- **Improve never modifies the game.** Only an approved iteration is applied.
+- **One review folder per brief/asset**; iterations chain inside it so you can revisit earlier passes from the history links.
+- For image briefs, edits are made with the project's Python/Pillow/NumPy pipelines (or `tools/process_sprites.py` for new green-screen art), keeping the target dimensions/anchors/paths compatible unless the brief asks to change them.
+- For audio briefs, targets use `/api/decision` identically; the comparison page shows two players.
+- **Original assets are never deleted on Improve.** If an approved change needs a rollback, the previous file is preserved at `iter-NN/before/applied_backup.<ext>`.

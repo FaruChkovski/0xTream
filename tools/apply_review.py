@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Applies an APPROVED review iteration to the live game assets and syncs inspection copies.
+
+    python tools/apply_review.py --id janitor_mop              # latest approved iter (default)
+    python tools/apply_review.py --id janitor_mop --iteration 2
+
+What it does:
+  1. Reads art_src/reviews/<id>/meta.json and the chosen iter-NN/decision.json.
+  2. Refuses unless that decision is "approved" (Improve requests never touch the game).
+  3. Copies iter-NN/after/after.<ext> over assets/<game_path>, backing up the old file under
+     the review folder as iter-NN/before/ (already present) and appending an "applied" log.
+  4. Syncs the inspection copy art_src/game_assets/<game_path>.
+  5. Regenerates art_src/asset_overview.html + asset_index.json.
+  6. Updates meta.json (status=applied, approved_iteration=N).
+
+After running this, the agent still validates (verify_data.gd, smoke tests, screenshot if visible),
+rebuilds exports when appropriate, commits, and posts the after screenshot.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Apply an approved 0xtream review iteration to the game")
+    ap.add_argument("--id", required=True, help="Review id")
+    ap.add_argument("--iteration", type=int, default=None, help="Iteration number (default: latest approved, else latest)")
+    ap.add_argument("--no-overview", action="store_true", help="Skip regenerating the asset overview page")
+    args = ap.parse_args(argv)
+
+    if not re.match(r"^[a-z0-9][a-z0-9_-]{0,63}$", args.id):
+        print("ERROR: invalid review id", file=sys.stderr)
+        return 2
+    review_root = ROOT / "art_src" / "reviews" / args.id
+    meta_fp = review_root / "meta.json"
+    if not meta_fp.exists():
+        print(f"ERROR: no review found at {review_root}", file=sys.stderr)
+        return 2
+    meta = json.loads(meta_fp.read_text(encoding="utf-8"))
+    game_path = str(meta.get("game_path", "")).replace("\\", "/").lstrip("/")
+    target = (ROOT / "assets" / game_path).resolve()
+    assets_root = (ROOT / "assets").resolve()
+    try:
+        target.relative_to(assets_root)
+    except ValueError:
+        print("ERROR: review game_path escapes assets/", file=sys.stderr)
+        return 2
+    if not target.is_file():
+        print(f"ERROR: target game asset does not exist: {target}", file=sys.stderr)
+        return 2
+
+    # locate iterations with decisions
+    iters = []
+    for d in sorted(review_root.glob("iter-*")):
+        m = re.match(r"iter-(\d+)$", d.name)
+        if d.is_dir() and m:
+            iters.append(int(m.group(1)))
+    if not iters:
+        print("ERROR: no iterations in review", file=sys.stderr)
+        return 2
+    chosen = args.iteration
+    if chosen is None:
+        approved = []
+        for n in iters:
+            dfp = review_root / f"iter-{n:02d}" / "decision.json"
+            if dfp.exists():
+                try:
+                    dec = json.loads(dfp.read_text(encoding="utf-8"))
+                except Exception:
+                    dec = {}
+                if dec.get("decision") == "approved":
+                    approved.append(n)
+        if approved:
+            chosen = max(approved)
+        else:
+            last = max(iters)
+            dfp = review_root / f"iter-{last:02d}" / "decision.json"
+            if not dfp.exists():
+                print(f"ERROR: no decision recorded for {args.id} iter-{last:02d}. Open the review page and click Approve first.", file=sys.stderr)
+            else:
+                dec = json.loads(dfp.read_text(encoding="utf-8"))
+                print(f"ERROR: latest decision on {args.id} iter-{last:02d} is '{dec.get('decision')}', not approved. Nothing applied.", file=sys.stderr)
+            return 3
+
+    iter_dir = review_root / f"iter-{chosen:02d}"
+    dec_fp = iter_dir / "decision.json"
+    if not dec_fp.exists():
+        print(f"ERROR: missing decision file for iter-{chosen:02d}", file=sys.stderr)
+        return 3
+    dec = json.loads(dec_fp.read_text(encoding="utf-8"))
+    if dec.get("decision") != "approved":
+        print(f"ERROR: iter-{chosen:02d} decision is '{dec.get('decision')}' — only approved iterations can be applied.", file=sys.stderr)
+        return 3
+    after_dir = iter_dir / "after"
+    candidates = sorted([p for p in after_dir.iterdir() if p.is_file() and p.name.startswith("after")])
+    if not candidates:
+        print(f"ERROR: no after/ candidate found in {after_dir}", file=sys.stderr)
+        return 2
+    candidate = candidates[0]
+    if candidate.suffix.lower() != target.suffix.lower():
+        print(f"ERROR: candidate extension {candidate.suffix} does not match target {target.suffix}; convert it before applying.", file=sys.stderr)
+        return 2
+
+    backup = iter_dir / "before" / ("applied_backup" + target.suffix.lower())
+    shutil.copy2(target, backup)
+    shutil.copy2(candidate, target)
+    # sync inspection copy
+    copy_target = ROOT / "art_src" / "game_assets" / game_path
+    copy_target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(candidate, copy_target)
+    # metadata
+    meta["status"] = "applied"
+    meta["approved_iteration"] = chosen
+    meta["applied_at"] = now_iso()
+    meta["applied_by_comment"] = dec.get("comment", "")
+    meta["updated_at"] = now_iso()
+    meta_fp.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    applied_dir = review_root / "approved"
+    applied_dir.mkdir(exist_ok=True)
+    shutil.copy2(candidate, applied_dir / ("approved_" + target.name))
+    shutil.copy2(dec_fp, applied_dir / f"decision_iter-{chosen:02d}.json")
+    log_fp = review_root / "decisions.log"
+    with log_fp.open("a", encoding="utf-8") as fh:
+        fh.write(f"{now_iso()} iter-{chosen:02d} APPLIED -> assets/{game_path} (approve comment: {dec.get('comment', '') or 'none'})\n")
+
+    print(f"APPLIED {args.id} iter-{chosen:02d}")
+    print(f"  source candidate: {candidate}")
+    print(f"  game asset:       {target}")
+    print(f"  inspection copy:  {copy_target}")
+    print(f"  previous backup:  {backup}")
+
+    if not args.no_overview:
+        gen = ROOT / "tools" / "build_asset_overview.py"
+        if gen.exists():
+            res = subprocess.run([sys.executable, str(gen)], cwd=str(ROOT), capture_output=True, text=True)
+            print(res.stdout.strip())
+            if res.returncode != 0:
+                print(res.stderr.strip(), file=sys.stderr)
+                print("WARNING: asset overview regeneration failed; run tools/build_asset_overview.py manually.")
+    print("NEXT: run import/validation/smoke tests, rebuild exports, commit, then report the applied pass.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
