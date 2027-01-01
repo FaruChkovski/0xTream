@@ -1,0 +1,19 @@
+{
+  "review_id": "ceo_throne",
+  "title": "CEO Throne — sprite-stacked upgrade",
+  "game_path": "textures/prop_throne.png",
+  "kind": "image",
+  "created_at": "2027-01-01T14:15:29Z",
+  "updated_at": "2027-01-01T14:15:29Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T14:15:29Z",
+      "notes": "Tall gothic corporate chair with gold crown trim converted to 20-slice vertical strip for sprite-stacked 2.5D rendering",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  }
+}

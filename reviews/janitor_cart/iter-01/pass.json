@@ -1,0 +1,14 @@
+{
+  "review_id": "janitor_cart",
+  "iteration": 1,
+  "title": "Janitor Cart — sprite-stacked upgrade",
+  "game_path": "textures/prop_barrel.png",
+  "kind": "image",
+  "created_at": "2027-01-01T14:14:41Z",
+  "notes": "4-view orthographic sheet with purple bucket, mop holder, brass wheels converted to 20-slice vertical strip for sprite-stacked 2.5D rendering",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "prop_barrel.png",
+  "after_original": "prop_stack_janitor_cart_check.png",
+  "before_desc": "384×472 px · 5.7 KB",
+  "after_desc": "256×5120 px · 22.0 KB"
+}

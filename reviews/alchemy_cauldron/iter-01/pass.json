@@ -1,0 +1,14 @@
+{
+  "review_id": "alchemy_cauldron",
+  "iteration": 1,
+  "title": "Alchemy Cauldron — sprite-stacked upgrade",
+  "game_path": "textures/prop_cauldron.png",
+  "kind": "image",
+  "created_at": "2027-01-01T14:14:55Z",
+  "notes": "Bubbling green/purple cauldron on iron legs converted to 20-slice vertical strip for sprite-stacked 2.5D rendering",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "prop_cauldron.png",
+  "after_original": "prop_stack_alchemy_cauldron_check.png",
+  "before_desc": "512×499 px · 82.7 KB",
+  "after_desc": "256×5120 px · 22.0 KB"
+}

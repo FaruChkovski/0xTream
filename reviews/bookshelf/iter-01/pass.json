@@ -1,0 +1,14 @@
+{
+  "review_id": "bookshelf",
+  "iteration": 1,
+  "title": "Bookshelf — sprite-stacked upgrade",
+  "game_path": "textures/prop_bookshelf.png",
+  "kind": "image",
+  "created_at": "2027-01-01T14:15:03Z",
+  "notes": "Tall cursed archive shelf with gold-trimmed tomes converted to 20-slice vertical strip for sprite-stacked 2.5D rendering",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "prop_bookshelf.png",
+  "after_original": "prop_stack_bookshelf_check.png",
+  "before_desc": "377×640 px · 42.7 KB",
+  "after_desc": "256×5120 px · 22.0 KB"
+}
