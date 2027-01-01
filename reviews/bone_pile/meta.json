@@ -1,0 +1,23 @@
+{
+  "review_id": "bone_pile",
+  "title": "Bone Pile - 3D sculpted prop",
+  "game_path": "textures/prop_bones.png",
+  "kind": "image",
+  "created_at": "2027-01-01T19:46:15Z",
+  "updated_at": "2027-01-01T20:00:44Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T19:46:15Z",
+      "notes": "3D-sculpted bone pile (43 primitives): cream skull with cranium sheen, bone cheeks, jaw with ink mouth line and tooth grooves, inverted-triangle nose cavity, dark eye sockets with glowing cyan pupils and glints; two big crossed long bones with double-knuckled ends (front + back layers), a smaller front rib bone, and a rubble layer of bone fragments behind/below for pile volume. True depth in Top/Side/Front/Back (1024x1024 4-view sheet, shared world scale): 32 horizontal slices over y 0.033..1.239, 0 empty slices, 26-colour palette lock = 100.00% of 266,552 opaque px (strip + preview). AFTER is a clean 512x512 ~50deg isometric preview (yaw 26deg, elevation 50deg), 37.9% coverage, 17 colours. Raw slice strip kept only as a work artifact. Live assets/ untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-01T20:00:44Z",
+  "applied_by_comment": ""
+}

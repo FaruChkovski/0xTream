@@ -1,0 +1,23 @@
+{
+  "review_id": "gargoyle_statue",
+  "title": "Gargoyle Statue - 3D sculpted prop",
+  "game_path": "textures/prop_gargoyle.png",
+  "kind": "image",
+  "created_at": "2027-01-01T19:46:17Z",
+  "updated_at": "2027-01-01T20:00:46Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T19:46:17Z",
+      "notes": "3D-sculpted stone gargoyle statue (60 primitives): stepped stone pedestal with purple rune plaque, gold star and gold front studs; crouching torso with lighter chest, planted front limbs with paws and dark claws; folded layered wings each built from a dark outer extrude, stone main wing, light inner panel and dark rib; curled segmented tail behind; big round head with angled brow ridges, dark sockets, glowing amber eyes with glints, stone snout and nostrils, open ink mouth with four fangs; long pointed horns with lighter inner ears; green moss patch on the lower-left hip plus a moss clump on the pedestal. True depth in Top/Side/Front/Back (1024x1024 4-view sheet, shared world scale): 32 horizontal slices over y 0.047..1.926, 0 empty slices, 31-colour palette lock = 100.00% of 370,905 opaque px (strip + preview). AFTER is a clean 512x512 ~50deg isometric preview (yaw 26deg, elevation 50deg), 36.2% coverage, 30 colours. Raw slice strip kept only as a work artifact. Live assets/ untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-01T20:00:46Z",
+  "applied_by_comment": ""
+}

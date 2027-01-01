@@ -1,0 +1,23 @@
+{
+  "review_id": "alchemy_alembic",
+  "title": "Alchemy Alembic - 32-slice 3D sculpted prop",
+  "game_path": "textures/prop_alembic.png",
+  "kind": "image",
+  "created_at": "2027-01-01T19:46:13Z",
+  "updated_at": "2027-01-01T20:00:43Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T19:46:13Z",
+      "notes": "3D-sculpted alchemy alembic (77 primitives): stepped walnut stand with gold trim/feet, steel retort post with gold cap, arm and clamp ring; big round boiling flask with glowing green potion, darker brew swirl ring and glossy sheen; glass neck with gold collar and pale lip; small purple flask with gold lip and lilac sheen; curved glass delivery tube with a 3-ring condenser, gold drip collar and dripping potion; small green catch vial with gold base; rising green bubbles and a gold sparkle. True depth in Top/Side/Front/Back (1024x1024 4-view sheet, shared world scale): 32 horizontal slices over y 0.034..1.408, 0 empty slices, 38-colour palette lock = 100.00% of 405,730 opaque px (strip + preview). AFTER is a clean 512x512 ~50deg isometric preview (yaw 26deg, elevation 50deg), 47.5% coverage, 37 colours. Raw slice strip kept only as a work artifact. Live assets/ untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-01T20:00:43Z",
+  "applied_by_comment": ""
+}

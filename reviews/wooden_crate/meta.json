@@ -1,0 +1,23 @@
+{
+  "review_id": "wooden_crate",
+  "title": "Wooden Crate - 3D sculpted prop",
+  "game_path": "textures/prop_crate.png",
+  "kind": "image",
+  "created_at": "2027-01-01T19:46:16Z",
+  "updated_at": "2027-01-01T20:00:45Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T19:46:16Z",
+      "notes": "3D-sculpted wooden shipping crate (67 primitives): round-cornered oak body with dark plank seams on all four sides, corner posts and top/bottom rails, diagonal X braces on front, back, left and right faces, silver nails at brace ends and corners; raised lighter lid with inset panel and purple corner caps; gold shipping label plate with inner face and ink star stuck over the right-face braces; purple brand stripe on the front top rail. True depth in Top/Side/Front/Back (1024x1024 4-view sheet, shared world scale): 32 horizontal slices over y 0.028..0.968, 0 empty slices, 29-colour palette lock = 100.00% of 1,421,354 opaque px (strip + preview). AFTER is a clean 512x512 ~50deg isometric preview (yaw 26deg, elevation 50deg), 45.1% coverage, 28 colours. Raw slice strip kept only as a work artifact. Live assets/ untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-01T20:00:45Z",
+  "applied_by_comment": ""
+}

@@ -1,0 +1,23 @@
+{
+  "review_id": "wall_banner",
+  "title": "0xTREAM Wall Banner - 3D sculpted prop",
+  "game_path": "textures/prop_banner.png",
+  "kind": "image",
+  "created_at": "2027-01-01T19:46:14Z",
+  "updated_at": "2027-01-01T20:00:44Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T19:46:14Z",
+      "notes": "3D-sculpted 0xTREAM hanging wall banner (27 primitives): horizontal hanging rod with gold round finials, collar rings and two hanging loops; swallowtail cloth with a gold outer border silhouette on both sides, purple drape with raised darker/lighter fold ribs, thin gold inner border following the swallowtail V, raised circular mop emblem (gold ring, dark disc, gold crescent, diagonal gold mop handle, collar and three strands) and a gold four-point star below. Real thickness and relief in Top/Side/Front/Back (1024x1024 4-view sheet, shared world scale): 32 horizontal slices over y 0.144..1.856, 0 empty slices, 16-colour palette lock = 100.00% of 213,348 opaque px (strip + preview). AFTER is a clean 512x512 ~50deg isometric preview (yaw 26deg, elevation 50deg), 31.5% coverage, 14 colours. Raw slice strip kept only as a work artifact. Live assets/ untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-01T20:00:44Z",
+  "applied_by_comment": ""
+}
