@@ -33,6 +33,7 @@ These rules apply to every AI agent working in this repository.
 ## Presentation link
 
 - `http://127.0.0.1:8770/` serves the Asset Overview directly (`python tools/review_server.py --port 8770 --root art_src`).
+- Overview pages: **Assets** (`/`) and **Pending approvals** (`/#approvals`) — the review queue built from `art_src/reviews/`, refreshed live from `GET /api/reviews`.
 - Review pages: `http://127.0.0.1:8770/reviews/<id>/` (latest pass) and `.../iter-NN/comparison.html`.
 
 ## General

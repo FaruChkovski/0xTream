@@ -10,6 +10,7 @@ Human-friendly entry points:
 Review API:
     POST /api/decision   {review_id, iteration, decision: "approved"|"improve", comment}
     GET  /api/decision?review_id=...&iteration=N
+    GET  /api/reviews    -> pending approvals snapshot (reviews + counts for the Asset Overview page)
     GET  /api/health
 
 Decisions are written to art_src/reviews/<review_id>/iter-NN/decision.json.
@@ -32,6 +33,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_status  # noqa: E402
+
 REVIEW_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 ALLOWED_DECISIONS = ("approved", "improve")
 MAX_BODY = 256 * 1024
@@ -95,6 +99,11 @@ class ReviewHandler(SimpleHTTPRequestHandler):
         path = parsed.path
         if path == "/api/health":
             self.send_json({"ok": True, "service": "0xtream-review-server", "root": str(self.review_root), "time": now_iso()})
+            return
+        if path == "/api/reviews":
+            payload = review_status.collect_reviews(self.review_root)
+            payload["ok"] = True
+            self.send_json(payload)
             return
         if path == "/api/decision":
             q = parse_qs(parsed.query)

@@ -284,7 +284,8 @@ def main(argv=None) -> int:
     notes = (args.notes or "").strip()
     pass_data = {
         "review_id": args.id, "iteration": iteration, "title": title, "game_path": game_path, "kind": kind,
-        "created_at": created, "notes": notes, "before_original": before_src.name, "after_original": after_src.name,
+        "created_at": created, "notes": notes, "agent": args.agent,
+        "before_original": before_src.name, "after_original": after_src.name,
         "before_desc": describe_media(before_dst), "after_desc": describe_media(after_dst),
     }
     (iter_dir / "pass.json").write_text(json.dumps(pass_data, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -296,7 +297,7 @@ def main(argv=None) -> int:
     meta["updated_at"] = created
     meta.setdefault("iterations", {})
     meta["iterations"][f"{iteration:02d}"] = {
-        "iteration": iteration, "created_at": created, "notes": notes, "kind": kind,
+        "iteration": iteration, "created_at": created, "notes": notes, "kind": kind, "agent": args.agent,
         "after": f"{iter_dir.name}/after/{after_name}", "before": f"{iter_dir.name}/before/{before_name}",
     }
     meta_fp.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")

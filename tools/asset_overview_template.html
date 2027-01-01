@@ -244,6 +244,69 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
 .rule-box { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border-left: 3px solid var(--gold); background: rgba(245, 181, 59, .08); color: var(--muted); font-size: 13.5px; line-height: 1.55; }
 .rule-box strong { color: var(--gold-soft); }
 
+/* ---------- Page nav & pending approvals ---------- */
+.page-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: #0e0a1c; }
+.view-tab { display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 800; font-size: 13.5px; padding: 6px 13px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: all .14s ease; }
+.view-tab:hover { color: var(--text); }
+.view-tab.active { color: var(--gold-soft); background: #36266b; border-color: var(--gold); }
+.view-tab .count-pill { background: var(--gold); color: #1b122b; }
+.review-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.review-conn { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--dim); }
+.review-conn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: 0 0 auto; }
+.review-conn.live { color: var(--green); }
+.review-conn.live::before { background: var(--green); box-shadow: 0 0 8px rgba(134, 229, 174, .8); }
+.review-conn.snapshot { color: var(--gold-soft); }
+.review-conn.snapshot::before { background: var(--gold); }
+.review-section { margin-bottom: 26px; }
+.review-section-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.review-section-head h2, .details-title { margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 25px; line-height: 1.15; color: var(--text); }
+.review-section-hint { margin: 0 0 12px; color: var(--dim); font-size: 13px; }
+.review-list { display: flex; flex-direction: column; gap: 12px; }
+.review-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 22px rgba(0, 0, 0, .22); }
+.review-card[data-status="awaiting-approval"] { border-color: rgba(245, 181, 59, .45); }
+.review-card[data-status="approved"] { border-color: rgba(134, 229, 174, .42); }
+.review-card[data-status="improve"] { border-color: rgba(167, 139, 250, .45); }
+.review-thumb { position: relative; display: flex; align-items: center; justify-content: center; min-height: 190px; background: var(--checker); border-right: 1px solid var(--line); text-decoration: none; overflow: hidden; color: var(--purple-soft); }
+.review-thumb img { width: 100%; height: 100%; max-height: 280px; object-fit: contain; padding: 16px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .45)); transition: transform .2s ease; }
+.review-thumb:hover img { transform: scale(1.04); }
+.review-thumb.glyph { background: radial-gradient(200px 120px at 50% 40%, rgba(139, 92, 246, .24), transparent 75%), #141026; font-family: 'Lilita One', sans-serif; font-size: 46px; }
+.review-thumb-tag { position: absolute; left: 10px; top: 10px; font-size: 11px; font-weight: 800; letter-spacing: .4px; color: #1b122b; background: var(--gold); border-radius: 99px; padding: 2px 9px; }
+.review-body { padding: 14px 16px 15px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.review-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; }
+.status-badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .3px; border: 1px solid transparent; white-space: nowrap; }
+.status-badge.status-awaiting-approval { color: var(--gold-soft); background: rgba(245, 181, 59, .12); border-color: rgba(245, 181, 59, .45); }
+.status-badge.status-improve { color: var(--purple-soft); background: rgba(167, 139, 250, .12); border-color: rgba(167, 139, 250, .45); }
+.status-badge.status-approved { color: var(--green); background: rgba(134, 229, 174, .1); border-color: rgba(134, 229, 174, .42); }
+.status-badge.status-applied { color: var(--blue); background: rgba(143, 215, 245, .09); border-color: rgba(143, 215, 245, .38); }
+.review-iter { font-size: 12px; font-weight: 800; color: var(--muted); }
+.review-time { margin-left: auto; font-size: 12px; color: var(--dim); white-space: nowrap; }
+.review-title { margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 21px; line-height: 1.15; color: #fff; overflow-wrap: anywhere; }
+.review-meta { color: var(--dim); font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.review-meta code { color: var(--blue); background: #0e0a1c; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+.review-notes { margin: 0; color: #ddd5ee; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-decision { padding: 9px 11px; border-radius: 11px; border: 1px solid var(--line); background: #100b1e; color: var(--muted); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.review-decision strong { color: var(--gold-soft); }
+.review-decision.improve { border-color: rgba(167, 139, 250, .4); }
+.review-decision.improve strong { color: var(--purple-soft); }
+.review-decision.approved, .review-decision.applied { border-color: rgba(134, 229, 174, .35); }
+.review-decision.approved strong, .review-decision.applied strong { color: var(--green); }
+.review-decision blockquote { margin: 6px 0 0; padding-left: 9px; border-left: 2px solid var(--line-2); color: #e4dcf5; white-space: pre-wrap; }
+.review-history { display: flex; flex-wrap: wrap; gap: 5px; }
+.hist-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 800; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--muted); text-decoration: none; }
+.hist-chip:hover { border-color: var(--purple); color: var(--text); }
+.hist-chip.done-approved { color: var(--green); border-color: rgba(134, 229, 174, .35); }
+.hist-chip.done-improve { color: var(--purple-soft); border-color: rgba(167, 139, 250, .4); }
+.hist-chip.done-pending { color: var(--gold-soft); border-color: rgba(245, 181, 59, .45); }
+.review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.approvals-empty { text-align: center; padding: 46px 20px; border: 1px dashed var(--line-2); border-radius: var(--radius); color: var(--muted); background: rgba(24, 19, 41, .6); margin-bottom: 22px; }
+.approvals-empty strong { display: block; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 26px; color: var(--gold-soft); margin-bottom: 6px; }
+.approvals-empty code { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 7px; background: #0e0a1c; border: 1px solid var(--line); color: var(--purple-soft); font-size: 12px; overflow-wrap: anywhere; max-width: 100%; }
+details.applied-section > summary { cursor: pointer; list-style: none; }
+details.applied-section > summary::-webkit-details-marker { display: none; }
+details.applied-section > summary .details-title::before { content: "▸ "; color: var(--dim); }
+details.applied-section[open] > summary .details-title::before { content: "▾ "; }
+details.applied-section > summary:hover .details-title { color: var(--gold-soft); }
+
 /* ---------- Toast ---------- */
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(12px); z-index: 99; padding: 9px 16px; border-radius: 99px; background: #2a2047; border: 1px solid var(--gold); color: var(--gold-soft); font-weight: 800; font-size: 13.5px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -252,6 +315,8 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
 @media (max-width: 900px) {
   .detail-top { grid-template-columns: 1fr; }
   .media-stage { max-height: 320px; min-height: 200px; }
+  .topbar-inner { flex-wrap: wrap; }
+  .page-nav { order: 3; width: 100%; justify-content: center; }
 }
 @media (max-width: 720px) {
   .topbar-inner { padding: 10px 16px; }
@@ -266,6 +331,10 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
   .card-title { font-size: 16px; }
   .export-actions { grid-template-columns: 1fr; }
   .log-time { margin-left: 0; width: 100%; }
+  .review-card { grid-template-columns: 1fr; }
+  .review-thumb { min-height: 150px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .review-thumb img { max-height: 200px; }
+  .review-time { margin-left: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -280,6 +349,10 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
       <img src="game_assets/ui/icon.png" alt="" width="40" height="40">
       <span class="brand-text"><span class="brand-name">0xTREAM</span><span class="brand-sub">Asset Overview</span></span>
     </a>
+    <nav class="page-nav" aria-label="Asset Overview pages">
+      <button class="view-tab active" type="button" data-view="assets" aria-current="page">Assets</button>
+      <button class="view-tab" type="button" data-view="approvals">Pending approvals <span class="count-pill" id="navApprovalsCount"__PENDING_HIDDEN__>__PENDING_COUNT__</span></button>
+    </nav>
     <div class="top-actions">
       <button class="btn btn-ghost" id="btnHelp" type="button">How it works</button>
       <button class="btn btn-ghost" id="btnExport" type="button">Notes &amp; export <span class="count-pill" id="exportCount" hidden>0</span></button>
@@ -288,44 +361,67 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
 </header>
 
 <main class="wrap">
-  <section class="intro">
-    <div class="intro-text">
-      <p class="eyebrow">Chat vs. Streamer: Dungeon Corp</p>
-      <h1>Everything in the build, <span>one card per asset.</span></h1>
-      <p class="lead">Browse every sprite, texture, icon, sound and font that ships with the game. Click any card to open its details, read its signed work log, and leave notes for the next change.</p>
-    </div>
-    <div class="stats" aria-label="Overview stats">
-      <div class="stat"><strong>__TOTAL__</strong><span>assets</span></div>
-      <div class="stat"><strong>__TOTAL_LOGS__</strong><span>work log entries</span></div>
-      <div class="stat"><strong id="statNotes">0</strong><span>your notes</span></div>
-      <div class="stat"><strong>__TOTAL_SIZE__</strong><span>total size</span></div>
-    </div>
-  </section>
+  <div id="assetsView">
+    <section class="intro">
+      <div class="intro-text">
+        <p class="eyebrow">Chat vs. Streamer: Dungeon Corp</p>
+        <h1>Everything in the build, <span>one card per asset.</span></h1>
+        <p class="lead">Browse every sprite, texture, icon, sound and font that ships with the game. Click any card to open its details, read its signed work log, and leave notes for the next change.</p>
+      </div>
+      <div class="stats" aria-label="Overview stats">
+        <div class="stat"><strong>__TOTAL__</strong><span>assets</span></div>
+        <div class="stat"><strong>__TOTAL_LOGS__</strong><span>work log entries</span></div>
+        <div class="stat"><strong id="statNotes">0</strong><span>your notes</span></div>
+        <div class="stat"><strong>__TOTAL_SIZE__</strong><span>total size</span></div>
+      </div>
+    </section>
 
-  <section class="controls" aria-label="Search and filters">
-    <div class="search-box">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-      <input id="searchInput" type="search" placeholder="Search assets, descriptions, agents, logs…" autocomplete="off" spellcheck="false" aria-label="Search assets">
-    </div>
-    <div class="tabs" id="tabs" role="tablist" aria-label="Filter by category">__CATEGORY_TABS__</div>
-    <label class="toggle"><input type="checkbox" id="onlyActive"><span>With notes or work log</span></label>
-  </section>
+    <section class="controls" aria-label="Search and filters">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="searchInput" type="search" placeholder="Search assets, descriptions, agents, logs…" autocomplete="off" spellcheck="false" aria-label="Search assets">
+      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Filter by category">__CATEGORY_TABS__</div>
+      <label class="toggle"><input type="checkbox" id="onlyActive"><span>With notes or work log</span></label>
+    </section>
 
-  <div class="result-row">
-    <p id="resultText">Showing <strong>__TOTAL__</strong> of __TOTAL__ assets</p>
-    <button class="link-btn" id="btnResetFilters" type="button" hidden>Clear filters</button>
+    <div class="result-row">
+      <p id="resultText">Showing <strong>__TOTAL__</strong> of __TOTAL__ assets</p>
+      <button class="link-btn" id="btnResetFilters" type="button" hidden>Clear filters</button>
+    </div>
+
+    <section class="grid" id="grid" aria-label="Assets">__CARDS__</section>
+
+    <div class="empty" id="emptyState" hidden>
+      <strong>No assets match those filters.</strong>
+      Try a different search, pick another category, or clear the filters.
+    </div>
   </div>
 
-  <section class="grid" id="grid" aria-label="Assets">__CARDS__</section>
-
-  <div class="empty" id="emptyState" hidden>
-    <strong>No assets match those filters.</strong>
-    Try a different search, pick another category, or clear the filters.
+  <div id="approvalsView" hidden>
+    <section class="intro">
+      <div class="intro-text">
+        <p class="eyebrow">Review queue</p>
+        <h1>Pending <span>approvals</span></h1>
+        <p class="lead">Every review candidate from <code>art_src/reviews/</code> waiting on your decision. Open a comparison page, inspect Before vs After, then click <strong>Approve</strong> or <strong>Improve</strong>. Nothing in the live game changes until an approved pass is applied.</p>
+      </div>
+      <div class="stats" aria-label="Review queue stats">
+        <div class="stat"><strong id="statPending">__PENDING_COUNT__</strong><span>pending approval</span></div>
+        <div class="stat"><strong id="statImprove">0</strong><span>improve requested</span></div>
+        <div class="stat"><strong id="statApproved">0</strong><span>ready to apply</span></div>
+        <div class="stat"><strong id="statApplied">0</strong><span>applied</span></div>
+      </div>
+    </section>
+    <div class="review-bar">
+      <span class="review-conn" id="reviewConn">Snapshot from page build</span>
+      <button class="btn btn-ghost" id="btnRefreshReviews" type="button">Refresh</button>
+    </div>
+    <div id="pendingList"></div>
   </div>
 
   <footer class="footer">
     <span>Generated __GENERATED__</span>
-    <span>Source files: <code>art_src/game_assets/</code> · Signed work logs: <code>art_src/logs/</code></span>
+    <span>Source files: <code>art_src/game_assets/</code> · Signed work logs: <code>art_src/logs/</code> · Reviews: <code>art_src/reviews/</code></span>
   </footer>
 </main>
 
@@ -437,6 +533,7 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
       <ul class="help-list">
         <li><strong>One card per asset.</strong> This page is generated from <code>art_src/game_assets/</code>, so every asset appears exactly once.</li>
         <li><strong>Click a card</strong> to open its detail view: big preview, plain-English description, signed work log, and your notes.</li>
+        <li><strong>Pending approvals</strong> (top bar) lists every review candidate from <code>art_src/reviews/</code> waiting for your <em>Approve</em> or <em>Improve</em> click, with links to each Before/After comparison. It refreshes live while the review server is running and falls back to the snapshot from the last page build when offline.</li>
         <li><strong>Your notes</strong> (status + next edit instructions) save in this browser. Use <em>Notes &amp; export</em> to download a Markdown brief or back up your notes as JSON.</li>
       </ul>
       <div class="rule-box"><strong>Rule for agents:</strong> never edit this page or paste reports into it. Record work in the asset's own log, signed with your name:
@@ -484,6 +581,11 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
   var detailDialog = $('#detailDialog');
   var exportDialog = $('#exportDialog');
   var helpDialog = $('#helpDialog');
+  var assetsView = $('#assetsView');
+  var approvalsView = $('#approvalsView');
+  var REVIEW_DATA = (DATA.reviews && typeof DATA.reviews === 'object') ? DATA.reviews : { generated: '', counts: {}, reviews: [] };
+  var activeView = 'assets';
+  var reviewsFetching = false;
 
   // ---------- Storage ----------
   function loadState() {
@@ -602,6 +704,198 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
     applyFilters();
   }
 
+  // ---------- Pending approvals page ----------
+  var REVIEW_GROUPS = [
+    { key: 'awaiting-approval', title: 'Awaiting your approval', hint: 'Open a comparison page, inspect Before vs After, then click Approve or Improve.', open: true },
+    { key: 'improve', title: 'Improve requested — waiting for the next pass', hint: 'The agent builds the next iteration from your feedback. The live game stays untouched.', open: true },
+    { key: 'approved', title: 'Approved — waiting to be applied', hint: 'An approved pass is copied into the game when the agent runs tools/apply_review.py.', open: true },
+    { key: 'applied', title: 'Applied reviews', hint: 'Already approved and copied into the live game.', open: false }
+  ];
+  var pad2 = function (n) { n = Number(n) || 0; return (n < 10 ? '0' : '') + n; };
+  function fmtTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function reviewDecisionHtml(r) {
+    if (r.status === 'awaiting-approval') {
+      return '<div class="review-decision">No decision yet on iteration ' + pad2(r.latest_iteration) +
+        '. Open the comparison page and click <strong>Approve</strong> or <strong>Improve</strong>.</div>';
+    }
+    var d = r.decision || {};
+    var when = d.created_at ? ' · ' + esc(fmtTime(d.created_at)) : '';
+    var comment = d.comment ? '<blockquote>' + esc(d.comment) + '</blockquote>' : '';
+    if (r.status === 'improve') {
+      return '<div class="review-decision improve"><strong>Improve requested</strong>' + when +
+        ' — waiting for the next iteration.' + comment + '</div>';
+    }
+    if (r.status === 'approved') {
+      return '<div class="review-decision approved"><strong>Approved</strong>' + when +
+        ' — ready to apply to the game. The agent will run <code>tools/apply_review.py</code>.' + comment + '</div>';
+    }
+    var appliedWhen = r.applied_at ? ' · applied ' + esc(fmtTime(r.applied_at)) : '';
+    return '<div class="review-decision applied"><strong>Applied to the game</strong>' + when + appliedWhen + comment + '</div>';
+  }
+  function reviewHistoryHtml(r) {
+    if (!r.iterations || r.iterations.length < 2) return '';
+    return '<div class="review-history">' + r.iterations.map(function (it) {
+      var cls = it.decision === 'approved' ? 'done-approved' : (it.decision === 'improve' ? 'done-improve' : 'done-pending');
+      var label = 'Iter ' + pad2(it.n) + ' · ' + (it.decision || 'pending');
+      if (it.comparison_url) {
+        return '<a class="hist-chip ' + cls + '" href="' + encodePath(it.comparison_url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
+      }
+      return '<span class="hist-chip ' + cls + '">' + esc(label) + '</span>';
+    }).join('') + '</div>';
+  }
+  function reviewCardHtml(r) {
+    var reviewHref = r.comparison_url ? encodePath(r.comparison_url) : '';
+    var tag = '<span class="review-thumb-tag">After · Iter ' + pad2(r.latest_iteration) + '</span>';
+    var glyph = r.kind === 'audio' ? '♪' : '◈';
+    var thumbInner = r.preview_url
+      ? '<img loading="lazy" src="' + encodePath(r.preview_url) + '" alt="Proposed after image for ' + esc(r.title || r.id) + '" draggable="false">' + tag
+      : '<span class="review-thumb-tag">Iter ' + pad2(r.latest_iteration) + '</span><span aria-hidden="true">' + glyph + '</span>';
+    var thumb = reviewHref
+      ? '<a class="review-thumb' + (r.preview_url ? '' : ' glyph') + '" href="' + reviewHref + '" target="_blank" rel="noopener" title="Open comparison">' + thumbInner + '</a>'
+      : '<div class="review-thumb' + (r.preview_url ? '' : ' glyph') + '">' + thumbInner + '</div>';
+    var asset = BY_PATH[r.game_path];
+    var metaBits = ['<code>' + esc(r.game_path || 'unknown asset') + '</code>'];
+    if (asset) metaBits.push(esc(asset.title));
+    metaBits.push('review <code>' + esc(r.id) + '</code>');
+    if (r.agent) metaBits.push('by ' + esc(r.agent));
+    var notes = r.notes
+      ? '<p class="review-notes">' + esc(r.notes) + '</p>'
+      : '<p class="review-notes"><span class="muted">No change notes recorded for this pass.</span></p>';
+    var actions = [];
+    if (reviewHref) actions.push('<a class="btn btn-primary" href="' + reviewHref + '" target="_blank" rel="noopener">Open comparison ↗</a>');
+    if (asset) actions.push('<button class="btn" type="button" data-open-asset="' + esc(r.game_path) + '">View asset details</button>');
+    return '<article class="review-card" data-status="' + esc(r.status) + '">' +
+      thumb +
+      '<div class="review-body">' +
+        '<div class="review-top">' +
+          '<span class="status-badge status-' + esc(r.status) + '">' + esc(r.status_label || r.status) + '</span>' +
+          '<span class="review-iter">Iteration ' + pad2(r.latest_iteration) + ' of ' + pad2(r.iteration_count) + '</span>' +
+          '<time class="review-time">' + esc(fmtTime(r.updated_at || r.created_at)) + '</time>' +
+        '</div>' +
+        '<h3 class="review-title">' + esc(r.title || r.id) + '</h3>' +
+        '<div class="review-meta">' + metaBits.join(' · ') + '</div>' +
+        notes +
+        reviewDecisionHtml(r) +
+        reviewHistoryHtml(r) +
+        (actions.length ? '<div class="review-actions">' + actions.join('') + '</div>' : '') +
+      '</div>' +
+    '</article>';
+  }
+  function reviewSectionHtml(group, items) {
+    if (!items.length) return '';
+    var head = '<div class="review-section-head"><h2>' + esc(group.title) + '</h2>' +
+      '<span class="section-count">' + items.length + '</span></div>' +
+      '<p class="review-section-hint">' + esc(group.hint) + '</p>';
+    var body = '<div class="review-list">' + items.map(reviewCardHtml).join('') + '</div>';
+    if (group.open) {
+      return '<section class="review-section" data-group="' + group.key + '">' + head + body + '</section>';
+    }
+    return '<details class="review-section applied-section" data-group="' + group.key + '">' +
+      '<summary class="review-section-head"><span class="details-title">' + esc(group.title) + '</span>' +
+      '<span class="section-count">' + items.length + '</span></summary>' +
+      '<p class="review-section-hint">' + esc(group.hint) + '</p>' + body + '</details>';
+  }
+  function renderReviews() {
+    var payload = REVIEW_DATA || {};
+    var reviews = payload.reviews || [];
+    var counts = payload.counts || {};
+    $('#statPending').textContent = String(counts['awaiting-approval'] || 0);
+    $('#statImprove').textContent = String(counts['improve'] || 0);
+    $('#statApproved').textContent = String(counts['approved'] || 0);
+    $('#statApplied').textContent = String(counts['applied'] || 0);
+    var pill = $('#navApprovalsCount');
+    if (pill) {
+      var pending = counts['awaiting-approval'] || 0;
+      pill.textContent = String(pending);
+      pill.hidden = pending === 0;
+    }
+    var host = $('#pendingList');
+    if (!host) return;
+    var html = '';
+    REVIEW_GROUPS.forEach(function (group) {
+      var items = reviews.filter(function (r) { return r.status === group.key; });
+      html += reviewSectionHtml(group, items);
+    });
+    var activeCount = reviews.filter(function (r) { return r.status !== 'applied'; }).length;
+    if (!reviews.length) {
+      html = '<div class="approvals-empty"><strong>No pending approvals.</strong>' +
+        'When an agent prepares an upgrade candidate, its Before/After comparison lands here for your Approve or Improve click.' +
+        '<br><code>python tools/build_review.py --id &lt;id&gt; --title "&lt;title&gt;" --game-path &lt;path&gt; --after &lt;candidate&gt; --notes "&lt;changes&gt;" --agent "&lt;signature&gt;"</code></div>';
+    } else if (!activeCount) {
+      html = '<div class="approvals-empty"><strong>Nothing waiting on you.</strong>' +
+        'Every review candidate has been approved and applied. New passes from <code>tools/build_review.py</code> will show up here.</div>' + html;
+    }
+    host.innerHTML = html;
+  }
+  function setReviewConn(mode, detail) {
+    var el = $('#reviewConn');
+    if (!el) return;
+    el.classList.remove('live', 'snapshot');
+    if (mode === 'live') {
+      el.classList.add('live');
+      el.textContent = 'Live from the review server · refreshed ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } else if (mode === 'snapshot') {
+      el.classList.add('snapshot');
+      el.textContent = 'Snapshot from page build' + (detail ? ' · ' + fmtTime(detail) : '') + ' — review server not reachable';
+    } else {
+      el.textContent = 'Snapshot from page build' + (detail ? ' · ' + fmtTime(detail) : '');
+    }
+  }
+  function refreshReviews(manual) {
+    if (reviewsFetching) return Promise.resolve();
+    if (!/^https?:$/.test(location.protocol)) {
+      setReviewConn('snapshot', REVIEW_DATA.generated);
+      if (manual) showToast('Offline snapshot — run the review server for live status');
+      return Promise.resolve();
+    }
+    reviewsFetching = true;
+    return fetch('/api/reviews', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !Array.isArray(data.reviews)) throw new Error('Unexpected response');
+      REVIEW_DATA = data;
+      renderReviews();
+      setReviewConn('live');
+      if (manual) showToast('Pending approvals refreshed');
+    }).catch(function () {
+      setReviewConn('snapshot', REVIEW_DATA.generated);
+      if (manual) showToast('Review server unavailable — showing build snapshot');
+    }).then(function () { reviewsFetching = false; });
+  }
+  function showView(view, opts) {
+    opts = opts || {};
+    activeView = view === 'approvals' ? 'approvals' : 'assets';
+    if (assetsView) assetsView.hidden = activeView !== 'assets';
+    if (approvalsView) approvalsView.hidden = activeView !== 'approvals';
+    $$('.view-tab').forEach(function (btn) {
+      var on = (btn.dataset.view || 'assets') === activeView;
+      btn.classList.toggle('active', on);
+      if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+    });
+    if (opts.updateHash !== false) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search + (activeView === 'approvals' ? '#approvals' : ''));
+      } catch (err) { /* ignore */ }
+    }
+    if (activeView === 'approvals') {
+      renderReviews();
+      refreshReviews(false);
+    }
+  }
+  function restoreHash() {
+    if (activeView === 'approvals') {
+      try { history.replaceState(null, '', location.pathname + location.search + '#approvals'); } catch (err) { /* ignore */ }
+    } else {
+      setHash(null);
+    }
+  }
+
   // ---------- Detail view ----------
   function mediaHtml(a) {
     var href = 'game_assets/' + encodePath(a.rel);
@@ -708,7 +1002,7 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
     }
     document.body.classList.remove('modal-open');
     currentRel = null;
-    setHash(null);
+    restoreHash();
   }
   function stepDetail(delta) {
     var idx = filtered.indexOf(currentRel);
@@ -756,7 +1050,7 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
   detailDialog.addEventListener('close', function () {
     document.body.classList.remove('modal-open');
     currentRel = null;
-    setHash(null);
+    restoreHash();
     if (lastTrigger && document.contains(lastTrigger) && typeof lastTrigger.focus === 'function') lastTrigger.focus();
   });
   $('#btnCopyLink').addEventListener('click', function () {
@@ -812,12 +1106,20 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
     if (ev.key === 'ArrowRight' && !/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target && ev.target.tagName) || '')) stepDetail(1);
   });
   window.addEventListener('hashchange', function () {
+    var h = String(location.hash || '');
+    if (h === '#approvals') {
+      showView('approvals', { updateHash: false });
+      return;
+    }
     var rel = hashAsset();
     if (rel && BY_PATH[rel]) {
+      if (activeView !== 'assets') showView('assets', { updateHash: false });
       if (!detailDialog.open) openDetail(rel, null);
       else if (rel !== currentRel) fillDetail(rel);
     } else if (detailDialog.open) {
       if (typeof detailDialog.close === 'function') detailDialog.close(); else detailDialog.removeAttribute('open');
+    } else if (h === '' && activeView !== 'assets') {
+      showView('assets', { updateHash: false });
     }
   });
   function hashAsset() {
@@ -825,7 +1127,35 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
     if (h.indexOf('#asset=') !== 0) return '';
     try { return decodeURIComponent(h.slice(7)); } catch (err) { return ''; }
   }
-  $('#brandHome').addEventListener('click', function (ev) { ev.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $$('.view-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var view = btn.dataset.view === 'approvals' ? 'approvals' : 'assets';
+      if (view === activeView) {
+        if (view === 'approvals') refreshReviews(false);
+        return;
+      }
+      showView(view);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  $('#btnRefreshReviews').addEventListener('click', function () { refreshReviews(true); });
+  $('#pendingList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('[data-open-asset]') : null;
+    if (!btn) return;
+    var rel = btn.getAttribute('data-open-asset');
+    if (rel && BY_PATH[rel]) openDetail(rel, btn);
+  });
+  setInterval(function () {
+    if (!document.hidden) refreshReviews(false);
+  }, 6000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) refreshReviews(false);
+  });
+  $('#brandHome').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    if (activeView !== 'assets') showView('assets');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   // ---------- Export / import ----------
   function nowStamp() {
@@ -956,8 +1286,18 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
   loadState();
   refreshStats();
   applyFilters();
+  renderReviews();
+  setReviewConn('snapshot', REVIEW_DATA.generated);
   var deep = hashAsset();
-  if (deep && BY_PATH[deep]) openDetail(deep, null);
+  if (String(location.hash || '') === '#approvals') {
+    showView('approvals', { updateHash: false });
+  } else if (deep && BY_PATH[deep]) {
+    showView('assets', { updateHash: false });
+    openDetail(deep, null);
+  } else {
+    showView('assets', { updateHash: false });
+  }
+  refreshReviews(false);
 })();
 </script>
 </body>

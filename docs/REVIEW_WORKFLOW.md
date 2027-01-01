@@ -9,6 +9,7 @@ Nothing in the live game changes until **Approve** is clicked.
 ## 1. The loop from the user's side
 
 1. **Send the brief** — in chat or via the exported `.md` edit brief from the Asset Overview (`http://127.0.0.1:8770/` while the server is running, or open `art_src/asset_overview.html`). Open any asset card for its detail view: preview, description, signed **Work log**, and your notes. A brief can target one asset or a batch.
+   The overview's top bar also switches to **Pending approvals** (`http://127.0.0.1:8770/#approvals`): a review queue of every candidate waiting for your Approve / Improve click (plus improve-requested, ready-to-apply and applied passes), with previews and links to each comparison page. It refreshes live while the review server is running.
 2. **I prepare a candidate** in a review folder. The original game asset stays untouched. The original is copied as `before/`, the upgraded version as `after/`. A signed `proposal` entry is appended automatically to that asset's work log (`art_src/logs/<asset path>.md`).
 3. **A comparison page opens in the browser**, for example:
    `http://127.0.0.1:8770/reviews/<review_id>/iter-01/comparison.html`
@@ -60,7 +61,7 @@ Each review pass also appends a signed entry to the asset's own work log:
 
 ```text
 art_src/
-├── asset_overview.html          # generated: one card per asset, detail view + logs + your notes
+├── asset_overview.html          # generated: Assets page (one card per asset, detail view + logs + notes) + Pending approvals page
 ├── logs/
 │   └── sprites/janitor.png.md   # signed work log for sprites/janitor.png (append via tools/asset_log.py)
 └── reviews/
@@ -81,8 +82,8 @@ All scripts use only the system Python + Pillow/NumPy already used by the asset 
 python tools/review_server.py --port 8770 --root art_src
 ```
 
-- Listens on `127.0.0.1:8770` only; serves `art_src/` and exposes `/api/health`, `/api/decision`.
-- **Presentation link:** `http://127.0.0.1:8770/` (or `/overview`) serves the Asset Overview directly.
+- Listens on `127.0.0.1:8770` only; serves `art_src/` and exposes `/api/health`, `/api/decision`, `/api/reviews`.
+- **Presentation link:** `http://127.0.0.1:8770/` (or `/overview`) serves the Asset Overview directly. Its **Pending approvals** page (`/#approvals`) is generated from `art_src/reviews/` and refreshes live from `GET /api/reviews`; offline it falls back to the snapshot embedded at page build.
 - **Review links:** `http://127.0.0.1:8770/reviews/<id>/` redirects to the latest `comparison.html`; `.../iter-NN/comparison.html` opens a specific pass.
 - Writes decisions to `art_src/reviews/<id>/iter-NN/decision.json`.
 - Health check: `curl http://127.0.0.1:8770/api/health`

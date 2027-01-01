@@ -4,9 +4,11 @@
     python tools/build_asset_overview.py
 
 Guarantees exactly one card per asset in art_src/game_assets (no duplicates), embeds a clean
-detail view per asset, and merges each asset's signed work log from art_src/logs/<asset>.md
-(written only through tools/asset_log.py). The page is static/offline: assets load from
-./game_assets. User notes auto-save in the browser (localStorage) and export as Markdown/JSON.
+detail view per asset, merges each asset's signed work log from art_src/logs/<asset>.md
+(written only through tools/asset_log.py), and embeds a snapshot of the review queue from
+art_src/reviews/ for the Pending approvals page (refreshed live via the review server's
+GET /api/reviews when available). The page is static/offline: assets load from ./game_assets.
+User notes auto-save in the browser (localStorage) and export as Markdown/JSON.
 NEVER edit art_src/asset_overview.html or art_src/game_assets directly for reports - it is generated.
 """
 from __future__ import annotations
@@ -28,6 +30,7 @@ OUT = ROOT / "art_src" / "asset_overview.html"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asset_log  # noqa: E402
+import review_status  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Content metadata
@@ -442,6 +445,8 @@ def main():
     total_size = sum(e["size"] for e in entries)
     total_logs = sum(e["log_count"] for e in entries)
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    reviews_payload = review_status.collect_reviews(ROOT / "art_src")
+    pending_count = int(reviews_payload["counts"].get("pending", 0))
     payload = {
         "generated": generated,
         "total": len(entries),
@@ -449,6 +454,7 @@ def main():
         "total_logs": total_logs,
         "categories": counts,
         "assets": [public_asset(e) for e in entries],
+        "reviews": reviews_payload,
     }
     data_json = (
         json.dumps(payload, ensure_ascii=False)
@@ -469,11 +475,13 @@ def main():
         "__CATEGORY_TABS__": tabs_html,
         "__CARDS__": build_cards(entries),
         "__ASSET_DATA_JSON__": data_json,
+        "__PENDING_COUNT__": str(pending_count),
+        "__PENDING_HIDDEN__": "" if pending_count else " hidden",
     }
     for k, v in replacements.items():
         template = template.replace(k, v)
     OUT.write_text(template, encoding="utf-8")
-    print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB) with {len(entries)} unique assets (one card each), {total_logs} work log entries, {len(INFO)} descriptions.")
+    print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB) with {len(entries)} unique assets (one card each), {total_logs} work log entries, {len(INFO)} descriptions, {pending_count} pending approval(s).")
     # Also write a small machine-readable index next to the HTML (no notes, no full log bodies).
     index = []
     for e in entries:
