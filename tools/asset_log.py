@@ -309,6 +309,7 @@ def _cmd_append(args) -> int:
             detail=args.detail or "",
             files=args.file or [],
             review=args.review or "",
+            must_exist=not getattr(args, "allow_new", False),
         )
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
@@ -369,6 +370,7 @@ def main(argv=None) -> int:
     p_add.add_argument("--detail", default="", help="Optional longer report (multiline allowed)")
     p_add.add_argument("--file", action="append", default=[], help="File touched (repeatable, or comma-separated)")
     p_add.add_argument("--review", default="", help="Review link relative to art_src/, e.g. reviews/<id>/iter-01/comparison.html")
+    p_add.add_argument("--allow-new", action="store_true", help="Allow logging a new asset path that is not in art_src/game_assets yet")
     p_add.add_argument("--rebuild", action="store_true", help="Regenerate art_src/asset_overview.html after logging")
     p_add.set_defaults(func=_cmd_append)
 
