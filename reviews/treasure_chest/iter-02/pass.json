@@ -1,0 +1,14 @@
+{
+  "review_id": "treasure_chest",
+  "iteration": 2,
+  "title": "Treasure Chest — 32-slice 3D sculpted prop",
+  "game_path": "textures/prop_treasure_chest.png",
+  "kind": "image",
+  "created_at": "2027-01-01T15:10:55Z",
+  "notes": "Sculpted 3D treasure chest (27 primitives): wooden body with purple painted panels front, sides and back, gold feet and corner studs, thick gold lip band, barrel-vault lid with four wrap-around gold hoops, gold star badge + purple gem, gold lock plate with purple inlay + ink keyhole, side carrying handles. 32 slices over y 0.023..0.920, 18-colour palette lock = 100.00% of 591,415 opaque px (strip + preview). 512x512 preview is the AFTER candidate. Iteration 02 replaces the raw slice-strip AFTER with a clean 512x512 ~50° isometric preview (yaw 26°, elevation 50°) of a real 3D-sculpted prop. The 4-view Top/Side/Front/Back orthographic sheet was regenerated at 1024x1024 (shared world-to-pixel scale, true depth/recesses) and the prop was cut into 32 palette-locked horizontal slices (28-36 range) with 1px #1B1226 ink outline + 1px light/shadow edge shading (0 empty slices). Style matches BEFORE: bold dark-ink outlines, 3-tone cel shading, #8B5CF6 purple and #F59E0B gold accents. Raw strip (256x8192) is kept only as a work artifact; live assets/ is untouched and Iteration 01 is not approved.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "prop_treasure_chest.png",
+  "after_original": "prop_stack_treasure_chest_iso.png",
+  "before_desc": "256×256 px · 962 B",
+  "after_desc": "512×512 px · 25.1 KB"
+}

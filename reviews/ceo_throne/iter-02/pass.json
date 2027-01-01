@@ -1,0 +1,14 @@
+{
+  "review_id": "ceo_throne",
+  "iteration": 2,
+  "title": "CEO Throne — 32-slice 3D sculpted prop",
+  "game_path": "textures/prop_throne.png",
+  "kind": "image",
+  "created_at": "2027-01-01T15:10:53Z",
+  "notes": "Sculpted 3D gothic throne (33 primitives): tall layered backrest built from two extruded pointed-arch panels (outer dark-red arch + raised inner crimson arch), sculpted shoulder bulges, gold crown star finial + two shoulder stars, purple/gold rosette emblem, recessed tufted cushion behind a front seat rail, thick armrests with gold pads and purple outer inlays, stepped wooden base with purple/gold inlays and a rear purple panel + gold star. Top/Side/Front/Back views show real depth (arm depth, layered backrest, cushion recess). 32 slices over y 0.050..2.106, 26-colour palette lock = 100.00% of 467,573 opaque px (strip + preview). 512x512 preview is the AFTER candidate. Iteration 02 replaces the raw slice-strip AFTER with a clean 512x512 ~50° isometric preview (yaw 26°, elevation 50°) of a real 3D-sculpted prop. The 4-view Top/Side/Front/Back orthographic sheet was regenerated at 1024x1024 (shared world-to-pixel scale, true depth/recesses) and the prop was cut into 32 palette-locked horizontal slices (28-36 range) with 1px #1B1226 ink outline + 1px light/shadow edge shading (0 empty slices). Style matches BEFORE: bold dark-ink outlines, 3-tone cel shading, #8B5CF6 purple and #F59E0B gold accents. Raw strip (256x8192) is kept only as a work artifact; live assets/ is untouched and Iteration 01 is not approved.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "prop_throne.png",
+  "after_original": "prop_stack_ceo_throne_iso.png",
+  "before_desc": "395×640 px · 58.6 KB",
+  "after_desc": "512×512 px · 21.8 KB"
+}

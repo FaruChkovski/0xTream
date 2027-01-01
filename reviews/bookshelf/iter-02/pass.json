@@ -1,0 +1,14 @@
+{
+  "review_id": "bookshelf",
+  "iteration": 2,
+  "title": "Bookshelf — 32-slice 3D sculpted prop",
+  "game_path": "textures/prop_bookshelf.png",
+  "kind": "image",
+  "created_at": "2027-01-01T15:10:50Z",
+  "notes": "Sculpted 3D bookshelf (69 primitives): wooden carcass with side panels, plinth, feet, back panel, cornice and two shelves; gold crest with purple plate + gold star; 18 chunky colour-coded books in 3 rows with flat gold spine bands and a star-marked purple tome. True depth in Top/Side views (cornice overhang, shelf boards, recessed back). 32 slices over y 0.046..1.882, 40-colour palette lock = 100.00% of 538,739 opaque px (strip + preview). 512x512 preview is the AFTER candidate. Iteration 02 replaces the raw slice-strip AFTER with a clean 512x512 ~50° isometric preview (yaw 26°, elevation 50°) of a real 3D-sculpted prop. The 4-view Top/Side/Front/Back orthographic sheet was regenerated at 1024x1024 (shared world-to-pixel scale, true depth/recesses) and the prop was cut into 32 palette-locked horizontal slices (28-36 range) with 1px #1B1226 ink outline + 1px light/shadow edge shading (0 empty slices). Style matches BEFORE: bold dark-ink outlines, 3-tone cel shading, #8B5CF6 purple and #F59E0B gold accents. Raw strip (256x8192) is kept only as a work artifact; live assets/ is untouched and Iteration 01 is not approved.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "prop_bookshelf.png",
+  "after_original": "prop_stack_bookshelf_iso.png",
+  "before_desc": "377×640 px · 42.7 KB",
+  "after_desc": "512×512 px · 27.4 KB"
+}
