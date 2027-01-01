@@ -8,6 +8,9 @@
 # OS
 Thumbs.db
 .DS_Store
+# Python
+__pycache__/
+*.pyc
 # Raw AI / reference art
 /art_src/*
 !/art_src/.gdignore

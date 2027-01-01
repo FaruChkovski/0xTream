@@ -29,6 +29,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import asset_log  # noqa: E402
+
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -39,6 +42,7 @@ def main(argv=None) -> int:
     ap.add_argument("--id", required=True, help="Review id")
     ap.add_argument("--iteration", type=int, default=None, help="Iteration number (default: latest approved, else latest)")
     ap.add_argument("--no-overview", action="store_true", help="Skip regenerating the asset overview page")
+    ap.add_argument("--agent", default="OpenCode agent", help="Agent signature recorded in the asset's signed work log")
     args = ap.parse_args(argv)
 
     if not re.match(r"^[a-z0-9][a-z0-9_-]{0,63}$", args.id):
@@ -141,6 +145,29 @@ def main(argv=None) -> int:
     print(f"  game asset:       {target}")
     print(f"  inspection copy:  {copy_target}")
     print(f"  previous backup:  {backup}")
+
+    # Record the approved & applied work in the asset's own signed log.
+    try:
+        comment = str(dec.get("comment", "") or "").strip()
+        summary = f"Applied approved iteration {chosen:02d} to the game"
+        if comment:
+            short = " ".join(comment.split())
+            if len(short) > 220:
+                short = short[:217].rstrip() + "…"
+            summary += f" — {short}"
+        detail = comment or f"Approved via {dec.get('source', 'review page')} on {dec.get('created_at', '')}."
+        rel_logged, log_fp, entry = asset_log.append_entry(
+            game_path,
+            agent=args.agent,
+            action="applied",
+            summary=summary,
+            detail=detail,
+            files=[f"assets/{game_path}", f"art_src/game_assets/{game_path}"],
+            review=f"reviews/{args.id}/iter-{chosen:02d}/comparison.html",
+        )
+        print(f"LOGGED {rel_logged} · applied · {entry['agent']} -> {log_fp.relative_to(ROOT)}")
+    except Exception as exc:
+        print(f"WARNING: could not append signed work log entry: {exc}", file=sys.stderr)
 
     if not args.no_overview:
         gen = ROOT / "tools" / "build_asset_overview.py"

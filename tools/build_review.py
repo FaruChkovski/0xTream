@@ -32,6 +32,9 @@ IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"}
 AUDIO_EXT = {".wav", ".ogg", ".mp3"}
 REVIEW_PORT = 8770
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import asset_log  # noqa: E402
+
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -206,6 +209,7 @@ def main(argv=None) -> int:
     ap.add_argument("--brief-file", default=None, help="Optional markdown/text brief attached to the review")
     ap.add_argument("--kind", choices=["auto", "image", "audio", "other"], default="auto")
     ap.add_argument("--iteration", type=int, default=None, help="Iteration number (default: next available)")
+    ap.add_argument("--agent", default="OpenCode agent", help="Agent signature recorded in the asset's signed work log (e.g. \"OpenCode · DeepSeek V4.1 Flash\")")
     args = ap.parse_args(argv)
 
     if not REVIEW_ID_RE.match(args.id):
@@ -342,6 +346,30 @@ def main(argv=None) -> int:
     print(f"URL  {url}")
     print(f"GAME_BEFORE {before_src}")
     print(f"CANDIDATE   {after_dst}")
+
+    # Signed work log: every review pass is recorded in the asset's own log, then the
+    # overview is rebuilt so the detail view shows it. Never duplicate assets in the overview.
+    one_line = " ".join(notes.split()) if notes else ""
+    log_summary = f"Iteration {iteration:02d}: {one_line}" if one_line else f"Created review candidate — iteration {iteration:02d}"
+    if len(log_summary) > 390:
+        log_summary = log_summary[:386].rstrip() + "…"
+    log_detail = notes
+    if brief_text:
+        log_detail = (log_detail + "\n\nBrief:\n" + brief_text).strip() if log_detail else "Brief:\n" + brief_text
+    try:
+        rel, log_fp, entry = asset_log.append_entry(
+            game_path,
+            agent=args.agent,
+            action="proposal",
+            summary=log_summary,
+            detail=log_detail,
+            files=[f"assets/{game_path}", f"art_src/{local_rel}"],
+            review=local_rel,
+        )
+        print(f"LOGGED {rel} · proposal · {entry['agent']} -> {log_fp.relative_to(ROOT)}")
+        asset_log.rebuild_overview()
+    except Exception as exc:
+        print(f"WARNING: could not write signed asset log / rebuild overview: {exc}", file=sys.stderr)
     return 0
 
 

@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Tiny localhost server for 0xtream's before/after asset review pages.
+"""Tiny localhost server for 0xtream's Asset Overview + before/after review pages.
 
-Serves art_src/ and accepts review decisions:
+Human-friendly entry points:
+    GET  /                       -> serves art_src/asset_overview.html (the Asset Overview)
+    GET  /overview               -> same Asset Overview
+    GET  /reviews/<id>/          -> redirects to the latest comparison.html for that review
+    GET  /reviews/<id>/iter-NN/comparison.html  -> the review page itself
+
+Review API:
     POST /api/decision   {review_id, iteration, decision: "approved"|"improve", comment}
     GET  /api/decision?review_id=...&iteration=N
     GET  /api/health
@@ -105,6 +111,37 @@ class ReviewHandler(SimpleHTTPRequestHandler):
                     self.send_json({"ok": False, "error": f"could not read decision: {exc}"}, 500)
             else:
                 self.send_json({"ok": True, "decision": None})
+            return
+        # Friendly presentation link: the root URL opens the Asset Overview directly.
+        if path in ("/", "/overview", "/overview/"):
+            overview = self.review_root / "asset_overview.html"
+            if overview.is_file():
+                data = overview.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(data)
+                return
+            self.send_error(404, "asset_overview.html not found - run tools/build_asset_overview.py first")
+            return
+        # Friendly review links: /reviews/<id>/ opens the newest iteration.
+        m = re.match(r"^/reviews/([a-z0-9][a-z0-9_-]{0,63})/?$", path)
+        if m:
+            rid = m.group(1)
+            base = self.review_root / "reviews" / rid
+            iters = sorted(
+                [p for p in base.glob("iter-*") if p.is_dir() and (p / "comparison.html").is_file()],
+                key=lambda p: int(p.name.split("-")[1]),
+                reverse=True,
+            ) if base.is_dir() else []
+            if iters:
+                self.send_response(302)
+                self.send_header("Location", f"/reviews/{rid}/{iters[0].name}/comparison.html")
+                self.end_headers()
+                return
+            self.send_error(404, f"no review page found for '{rid}'")
             return
         # static files from art_src
         super().do_GET()

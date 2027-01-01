@@ -8,10 +8,11 @@ Nothing in the live game changes until **Approve** is clicked.
 
 ## 1. The loop from the user's side
 
-1. **Send the brief** — in chat or via the exported `.md` edit brief from `art_src/asset_overview.html`. A brief can target one asset or a batch.
-2. **I prepare a candidate** in a review folder. The original game asset stays untouched. The original is copied as `before/`, the upgraded version as `after/`.
+1. **Send the brief** — in chat or via the exported `.md` edit brief from the Asset Overview (`http://127.0.0.1:8770/` while the server is running, or open `art_src/asset_overview.html`). Open any asset card for its detail view: preview, description, signed **Work log**, and your notes. A brief can target one asset or a batch.
+2. **I prepare a candidate** in a review folder. The original game asset stays untouched. The original is copied as `before/`, the upgraded version as `after/`. A signed `proposal` entry is appended automatically to that asset's work log (`art_src/logs/<asset path>.md`).
 3. **A comparison page opens in the browser**, for example:
    `http://127.0.0.1:8770/reviews/<review_id>/iter-01/comparison.html`
+   (short link to the latest pass: `http://127.0.0.1:8770/reviews/<review_id>/`)
    It shows:
    - **Before** (current live game asset) and **After** (proposed upgrade)
    - **Side by side** and **Wipe compare** views (drag slider to inspect exact changes)
@@ -21,7 +22,7 @@ Nothing in the live game changes until **Approve** is clicked.
 4. **You click a button** (add a comment in the feedback box first when choosing Improve; optional for Approve).
    - The decision is saved immediately to `art_src/reviews/<id>/iter-NN/decision.json`.
    - The page confirms what to do next. Send any message in chat (or say “approved” / “improve”) to trigger the next turn.
-5. **If you clicked Approve:** I apply the `after/` file to `assets/<game_path>`, sync the inspection copy in `art_src/game_assets/`, regenerate the asset overview and manifest, run the relevant validation/smoke tests, rebuild exports when the asset ships in them, commit, and report the applied pass with the after image.
+5. **If you clicked Approve:** I apply the `after/` file to `assets/<game_path>`, sync the inspection copy in `art_src/game_assets/`, append a signed `applied` entry to the asset's work log, regenerate the asset overview and manifest, run the relevant validation/smoke tests, rebuild exports when the asset ships in them, commit, and report the applied pass with the after image.
 6. **If you clicked Improve:** I take your written notes, create the next iteration (`iter-02`, `iter-03`, …) with a new candidate in `after/`, and open a fresh comparison page. Your previous iteration and its decision stay in the history list. The game still does not change.
 7. **Repeat** until you approve. The review is only complete when you click Approve.
 
@@ -55,6 +56,19 @@ art_src/
 
 For an approved review, `tools/apply_review.py` also keeps an audit copy in `approved/` and a backup of the replaced live file as `iter-NN/before/applied_backup.<ext>`.
 
+Each review pass also appends a signed entry to the asset's own work log:
+
+```text
+art_src/
+├── asset_overview.html          # generated: one card per asset, detail view + logs + your notes
+├── logs/
+│   └── sprites/janitor.png.md   # signed work log for sprites/janitor.png (append via tools/asset_log.py)
+└── reviews/
+    └── <review_id>/ ...
+```
+
+**Rule:** agents never edit `asset_overview.html` and never paste reports into it — every report goes into the specified asset's log with the agent's signature. Full rule: [`docs/ASSET_LOG_RULE.md`](ASSET_LOG_RULE.md).
+
 `art_src/` is Git-ignored; review pages, candidates and notes are local working files. The tooling in `tools/` is committed.
 
 ## 4. Tooling reference
@@ -68,6 +82,8 @@ python tools/review_server.py --port 8770 --root art_src
 ```
 
 - Listens on `127.0.0.1:8770` only; serves `art_src/` and exposes `/api/health`, `/api/decision`.
+- **Presentation link:** `http://127.0.0.1:8770/` (or `/overview`) serves the Asset Overview directly.
+- **Review links:** `http://127.0.0.1:8770/reviews/<id>/` redirects to the latest `comparison.html`; `.../iter-NN/comparison.html` opens a specific pass.
 - Writes decisions to `art_src/reviews/<id>/iter-NN/decision.json`.
 - Health check: `curl http://127.0.0.1:8770/api/health`
 - While working in this session the server is kept running persistently.
@@ -81,23 +97,25 @@ python tools/build_review.py `
   --game-path sprites/janitor.png `
   --after art_src/work/janitor_mop_v2.png `
   --notes "Bigger purple mop glow, gold apron trim, brighter bucket rim." `
-  --brief-file art_src/briefs/janitor_mop.md
+  --brief-file art_src/briefs/janitor_mop.md `
+  --agent "OpenCode · DeepSeek V4.1 Flash"
 ```
 
 - `--before` is optional; it defaults to the live asset at `assets/<game-path>`.
 - `--iteration` is optional; omit it to create the next pass automatically (`iter-01`, `iter-02`, …).
 - `--kind` is `auto | image | audio | other`; images get side-by-side + wipe compare, audio gets before/after players.
-- The script prints `REVIEW_READY`, the file path and the browser URL. It never edits `assets/`.
+- `--agent` is the signature written into the asset's signed work log; use your real agent name/model.
+- The script prints `REVIEW_READY`, the file path and the browser URL, appends a `proposal` entry to `art_src/logs/<game-path>.md`, and rebuilds the Asset Overview. It never edits `assets/`.
 
 ### Apply an approved pass
 
 ```powershell
-python tools/apply_review.py --id janitor_mop                 # latest approved iteration
-python tools/apply_review.py --id janitor_mop --iteration 2   # specific iteration
+python tools/apply_review.py --id janitor_mop --agent "OpenCode · DeepSeek V4.1 Flash"                 # latest approved iteration
+python tools/apply_review.py --id janitor_mop --iteration 2 --agent "OpenCode · DeepSeek V4.1 Flash"   # specific iteration
 ```
 
 - Refuses to run if the latest/specified decision is not `approved` (Improve never touches the game).
-- Copies the approved `after/` file to `assets/<game_path>`, syncs `art_src/game_assets/`, regenerates the asset overview + index, and updates `meta.json` / `decisions.log`.
+- Copies the approved `after/` file to `assets/<game_path>`, syncs `art_src/game_assets/`, appends a signed `applied` entry to the asset's work log, regenerates the asset overview + index, and updates `meta.json` / `decisions.log`.
 - After applying, the agent runs the relevant checks:
 
 ```powershell

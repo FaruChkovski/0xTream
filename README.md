@@ -233,3 +233,10 @@ Screenshot runs use `--resolution 1920x1080 --audio-driver Dummy` for determinis
 - [AI usage & disclosure](docs/AI_USAGE.md)
 - [Gemini prompt pack](docs/GEMINI_PROMPTS.md)
 - [Jam submission checklist](docs/SUBMISSION_CHECKLIST.md)
+
+## Asset Overview & Review Tools
+
+- **Asset overview (presentation link):** run `python tools/review_server.py --port 8770 --root art_src`, then open `http://127.0.0.1:8770/`. It serves the generated `art_src/asset_overview.html` — one card per asset, with a detail view (preview, description, signed work log, notes). The HTML also works offline.
+- **Signed asset log rule:** every agent report goes into the asset's own log `art_src/logs/<asset path>.md` via `python tools/asset_log.py append --asset <path> --agent "<signature>" --summary "<line>" ...`. Never edit the overview directly. See [docs/ASSET_LOG_RULE.md](docs/ASSET_LOG_RULE.md) and [AGENTS.md](AGENTS.md).
+- **Before/After review loop:** `tools/build_review.py` → approve or improve at `http://127.0.0.1:8770/reviews/<id>/` → `tools/apply_review.py` when approved. Review passes auto-append signed `proposal` / `applied` log entries. See [docs/REVIEW_WORKFLOW.md](docs/REVIEW_WORKFLOW.md).
+- Rebuild the overview any time with `python tools/build_asset_overview.py` (reads `art_src/game_assets/` and `art_src/logs/`).

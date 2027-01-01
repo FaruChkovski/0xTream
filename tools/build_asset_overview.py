@@ -3,9 +3,11 @@
 
     python tools/build_asset_overview.py
 
-The page is fully static/offline: assets load from ./game_assets, explanations are embedded,
-and every asset has a status selector + "next edit instructions" box. Notes auto-save in the
-browser (localStorage) and can be exported as a Markdown brief or JSON to hand back to the team.
+Guarantees exactly one card per asset in art_src/game_assets (no duplicates), embeds a clean
+detail view per asset, and merges each asset's signed work log from art_src/logs/<asset>.md
+(written only through tools/asset_log.py). The page is static/offline: assets load from
+./game_assets. User notes auto-save in the browser (localStorage) and export as Markdown/JSON.
+NEVER edit art_src/asset_overview.html or art_src/game_assets directly for reports - it is generated.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import re
 import wave
 from collections import OrderedDict
 from datetime import datetime, timezone
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -22,6 +25,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "art_src" / "game_assets"
 OUT = ROOT / "art_src" / "asset_overview.html"
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import asset_log  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Content metadata
@@ -342,10 +348,6 @@ def build_entries():
     return entries
 
 
-def slug(s: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
-
-
 def fmt_size(n: int) -> str:
     if n >= 1024 * 1024:
         return f"{n / (1024 * 1024):.2f} MB"
@@ -354,127 +356,130 @@ def fmt_size(n: int) -> str:
     return f"{n} B"
 
 
-def build_cards(entries):
-    grouped: dict[tuple[str, str], list[dict]] = OrderedDict()
-    for cat in CATEGORIES:
-        for gname, _ in GROUPS[cat]:
-            grouped[(cat, gname)] = []
+def build_haystack(e: dict) -> str:
+    parts = [e["title"], e["name"], e["desc"], e["tip"], e["tags"], e["rel"], e["cat"], e["group"]]
+    for le in e.get("logs", []):
+        parts.extend([le.get("agent", ""), le.get("action_label", ""), le.get("summary", ""), le.get("detail", "")])
+    return " ".join(parts).lower()
+
+
+def attach_logs(entries: list[dict]) -> list[dict]:
+    """Attach each asset's signed work log (newest first) and enforce one card per asset."""
+    art = ROOT / "art_src"
+    rels = [e["rel"] for e in entries]
+    if len(rels) != len(set(rels)):
+        dupes = sorted({r for r in rels if rels.count(r) > 1})
+        raise SystemExit("Duplicate assets found (the overview allows one card per asset): " + ", ".join(dupes))
+    known = set(rels)
+    asset_log.LOG_ROOT.mkdir(parents=True, exist_ok=True)
     for e in entries:
-        grouped[(e["cat"], e["group"])].append(e)
-
-    sections = []
-    for cat in CATEGORIES:
-        for gname, _ in GROUPS[cat]:
-            items = grouped.get((cat, gname), [])
-            if not items:
-                continue
-            gid = f"group-{slug(cat)}-{slug(gname)}"
-            cards_html = []
-            for e in items:
-                rel = html.escape(e["rel"])
-                title = html.escape(e["title"])
-                desc = html.escape(e["desc"])
-                tip = html.escape(e["tip"])
-                search = html.escape((e["title"] + " " + e["name"] + " " + e["desc"] + " " + e["tip"] + " " + e["tags"] + " " + e["rel"] + " " + e["cat"] + " " + e["group"]).lower())
-                size_txt = html.escape(fmt_size(e["size"]))
-                dims = html.escape(e["dims"])
-                if e["kind"] == "image":
-                    if e["preview"] == "tile":
-                        preview = f'<div class="preview tile" style="background-image:url(\'game_assets/{rel}\')" data-lightbox="1" data-full="game_assets/{rel}" data-title="{title}" data-path="{rel}" data-desc="{desc}" data-tip="{tip}" role="button" tabindex="0" aria-label="Preview {title}"><span class="preview-hint">seamless tile · click to zoom</span></div>'
-                    else:
-                        preview = f'<div class="preview fit" data-lightbox="1" data-full="game_assets/{rel}" data-title="{title}" data-path="{rel}" data-desc="{desc}" data-tip="{tip}" role="button" tabindex="0" aria-label="Preview {title}"><img loading="lazy" src="game_assets/{rel}" alt="{title}"><span class="preview-hint">click to zoom</span></div>'
-                elif e["kind"] == "audio":
-                    preview = f'<div class="preview audio-preview"><div class="audio-glyph">♪</div><audio controls preload="none" src="game_assets/{rel}"></audio></div>'
-                elif e["kind"] == "font":
-                    fam = "display" if "Lilita" in e["name"] else "body"
-                    sample = "LEVEL UP!  ROOM 07 · 2x MOP SPEED" if fam == "display" else "Clean the castle. Survive the chat. 0123456789"
-                    preview = f'<div class="preview font-preview font-{fam}"><span>{html.escape(sample)}</span><small>The quick brown fox jumps over the lazy goblin. 0123456789</small></div>'
-                else:
-                    lic = html.escape((e.get("license_text") or "")[:900])
-                    preview = f'<div class="preview text-preview"><pre>{lic}…</pre></div>'
-                tip_html = f'<p class="tip"><span>Edit tip</span> {tip}</p>' if tip else ""
-                cards_html.append(f'''
-          <article class="asset-card" data-path="{rel}" data-cat="{html.escape(e["cat"])}" data-group="{html.escape(gname)}" data-kind="{e["kind"]}" data-search="{search}">
-            {preview}
-            <div class="card-body">
-              <div class="card-head"><h3>{title}</h3><span class="size-pill">{size_txt}</span></div>
-              <div class="file-row"><code>{rel}</code><span class="dims">{dims}</span></div>
-              <p class="desc">{desc}</p>
-              {tip_html}
-              <div class="edit-box">
-                <div class="edit-top">
-                  <label class="field-label">Status</label>
-                  <select class="status-select" data-path="{rel}" aria-label="Status for {rel}">
-                    <option value="">No change requested</option>
-                    <option value="Keep">Keep as is</option>
-                    <option value="Edit">Edit</option>
-                    <option value="Replace">Replace</option>
-                    <option value="Remove">Remove</option>
-                    <option value="Unsure">Unsure / discuss</option>
-                  </select>
-                </div>
-                <textarea class="note-input" data-path="{rel}" rows="2" placeholder="Type next edit instructions for {html.escape(e['name'])}…" aria-label="Next edit instructions for {rel}"></textarea>
-              </div>
-            </div>
-          </article>''')
-            sections.append(f'''
-      <section class="asset-group" id="{gid}" data-cat="{html.escape(cat)}" data-group="{html.escape(gname)}">
-        <div class="group-head"><h2>{html.escape(gname)}</h2><span class="group-count"><span class="visible-count">{len(items)}</span> of {len(items)} shown</span></div>
-        <div class="grid">{''.join(cards_html)}
-        </div>
-      </section>''')
-    return "\n".join(sections)
+        e["size_fmt"] = fmt_size(e["size"])
+        enriched = []
+        for le in asset_log.read_log(e["rel"]):
+            item = dict(le)
+            item["action_label"] = asset_log.action_label(str(le.get("action", "")))
+            review = str(le.get("review", "") or "")
+            valid = bool(review) and bool(asset_log.REVIEW_RE.match(review)) and ".." not in review.split("/")
+            item["review_url"] = review if valid else ""
+            item["review_exists"] = bool(valid) and (art / review).is_file()
+            enriched.append(item)
+        e["logs"] = list(reversed(enriched))  # newest first for display
+        e["log_count"] = len(enriched)
+    for fp in asset_log.all_log_files():
+        rel = fp.relative_to(asset_log.LOG_ROOT).as_posix()[:-3]
+        if rel not in known:
+            print("Note: log file without a matching asset (ignored by overview):", fp.relative_to(ROOT))
+    return entries
 
 
-def build_sidebar_nav(entries):
-    counts = {c: sum(1 for e in entries if e["cat"] == c) for c in CATEGORIES}
-    groups_by_cat: dict[str, list[str]] = {c: [] for c in CATEGORIES}
+def build_cards(entries: list[dict]) -> str:
+    cards = []
     for e in entries:
-        if e["group"] not in groups_by_cat[e["cat"]]:
-            groups_by_cat[e["cat"]].append(e["group"])
-    counts["All"] = len(entries)
-    nav = []
-    for g in sorted(groups_by_cat["Sprites"]) + sorted(groups_by_cat["Textures"]) + sorted(groups_by_cat["UI"]) + sorted(groups_by_cat["Audio"]) + sorted(groups_by_cat["Fonts"]):
-        pass
-    ordered_groups = []
-    for c in CATEGORIES:
-        for gname, _ in GROUPS[c]:
-            if gname in groups_by_cat[c]:
-                ordered_groups.append((c, gname))
-    jump_html = "\n".join(
-        f'<a class="jump-link" href="#group-{slug(c)}-{slug(g)}" data-cat="{html.escape(c)}" data-target="group-{slug(c)}-{slug(g)}"><span>{html.escape(g)}</span><em>{html.escape(c)}</em></a>'
-        for c, g in ordered_groups
-    )
-    return counts, jump_html
+        rel = html.escape(e["rel"], quote=True)
+        title = html.escape(e["title"], quote=True)
+        cat = html.escape(e["cat"], quote=True)
+        group = html.escape(e["group"], quote=True)
+        search = html.escape(build_haystack(e), quote=True)
+        if e["kind"] == "image":
+            thumb = f'<span class="thumb thumb-image"><img loading="lazy" src="game_assets/{rel}" alt="" draggable="false"></span>'
+        elif e["kind"] == "audio":
+            thumb = '<span class="thumb thumb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>'
+        elif e["kind"] == "font":
+            fam = "font-display" if "Lilita" in e["name"] else "font-body"
+            thumb = f'<span class="thumb thumb-glyph {fam}">Aa</span>'
+        else:
+            thumb = '<span class="thumb thumb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h5M10 16h5"/></svg></span>'
+        log_badge = ""
+        if e["log_count"]:
+            noun = "log" if e["log_count"] == 1 else "logs"
+            log_badge = f'<span class="badge badge-log">{e["log_count"]} {noun}</span>'
+        cards.append(
+            f'<button class="asset-card" type="button" data-path="{rel}" data-cat="{cat}" data-search="{search}" aria-label="Open details for {title}">'
+            f'{thumb}'
+            f'<span class="card-body"><span class="card-title">{title}</span><span class="card-path">{rel}</span>'
+            f'<span class="card-meta"><span class="badge badge-group">{cat} · {group}</span>{log_badge}<span class="badge badge-note" hidden>Note</span></span></span>'
+            f'</button>'
+        )
+    return "\n".join(cards)
+
+
+def public_asset(e: dict) -> dict:
+    return {
+        "rel": e["rel"], "cat": e["cat"], "group": e["group"], "name": e["name"],
+        "title": e["title"], "desc": e["desc"], "tip": e["tip"], "tags": e["tags"],
+        "size": e["size"], "size_fmt": e["size_fmt"], "dims": e["dims"],
+        "kind": e["kind"], "preview": e["preview"], "license_text": (e.get("license_text") or "")[:4000],
+        "logs": e["logs"], "log_count": e["log_count"], "hay": build_haystack(e),
+    }
 
 
 def main():
     if not ASSETS.exists():
         raise SystemExit(f"Asset copy not found at {ASSETS}. Copy assets/ to art_src/game_assets first.")
-    entries = build_entries()
-    cards = build_cards(entries)
-    counts, jump_html = build_sidebar_nav(entries)
+    entries = attach_logs(build_entries())
+    counts = {c: sum(1 for e in entries if e["cat"] == c) for c in CATEGORIES}
+    counts["All"] = len(entries)
     total_size = sum(e["size"] for e in entries)
+    total_logs = sum(e["log_count"] for e in entries)
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    payload = {
+        "generated": generated,
+        "total": len(entries),
+        "total_size": fmt_size(total_size),
+        "total_logs": total_logs,
+        "categories": counts,
+        "assets": [public_asset(e) for e in entries],
+    }
+    data_json = (
+        json.dumps(payload, ensure_ascii=False)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
+    tabs_html = "\n".join(
+        f'<button class="tab{" active" if c == "All" else ""}" type="button" data-cat="{html.escape(c)}">{html.escape(c)} <span>{counts[c]}</span></button>'
+        for c in ["All"] + CATEGORIES
+    )
     template = (ROOT / "tools" / "asset_overview_template.html").read_text(encoding="utf-8")
     replacements = {
         "__GENERATED__": generated,
         "__TOTAL__": str(len(entries)),
         "__TOTAL_SIZE__": fmt_size(total_size),
-        "__CAT_COUNTS_JSON__": json.dumps(counts),
-        "__CATEGORY_PILLS__": "\n".join(
-            f'<button class="pill{" active" if c == "All" else ""}" data-cat="{c}">{c} <span>{counts[c]}</span></button>' for c in ["All"] + CATEGORIES
-        ),
-        "__JUMP_LINKS__": jump_html,
-        "__SECTIONS__": cards,
+        "__TOTAL_LOGS__": str(total_logs),
+        "__CATEGORY_TABS__": tabs_html,
+        "__CARDS__": build_cards(entries),
+        "__ASSET_DATA_JSON__": data_json,
     }
     for k, v in replacements.items():
         template = template.replace(k, v)
     OUT.write_text(template, encoding="utf-8")
-    print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB) with {len(entries)} assets, {len(INFO)} descriptions.")
-    # Also write a small machine-readable index next to the HTML (no notes).
-    index = [{k: e[k] for k in ("rel", "cat", "group", "title", "desc", "tip", "size", "dims", "kind")} for e in entries]
-    (ASSETS.parent / "asset_index.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
+    print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB) with {len(entries)} unique assets (one card each), {total_logs} work log entries, {len(INFO)} descriptions.")
+    # Also write a small machine-readable index next to the HTML (no notes, no full log bodies).
+    index = []
+    for e in entries:
+        row = {k: e[k] for k in ("rel", "cat", "group", "title", "desc", "tip", "size", "dims", "kind", "log_count")}
+        index.append(row)
+    (ASSETS.parent / "asset_index.json").write_text(json.dumps(index, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
