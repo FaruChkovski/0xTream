@@ -977,7 +977,7 @@ func player_melee_attack(origin: Vector3, dir: Vector3, reach: float, arc_deg: f
 	var color := Color(1.0, 0.97, 0.9)
 	if source == "spin":
 		color = Color(0.82, 0.72, 1.0)
-	elif source == "slam":
+	elif source == "slam" or source.begins_with("bucket"):
 		color = Color(1.0, 0.82, 0.45)
 	var hits := 0
 	var cos_half := cos(deg_to_rad(arc_deg * 0.5))
@@ -1014,8 +1014,9 @@ func player_melee_attack(origin: Vector3, dir: Vector3, reach: float, arc_deg: f
 	_update_stats_damage(dmg, hits, source)
 	if hits > 0:
 		AudioManager.play_sfx_var("hit", 1.0, 0.1, -5.0, 0.045)
-	if source == "mop":
-		spawn_slash_fx(origin, dir, reach)
+	if source == "mop" or source.begins_with("bucket"):
+		var slash_tint := Color(1.0, 0.82, 0.45, 0.95) if source.begins_with("bucket") else Color(0.86, 0.74, 1.0, 0.95)
+		spawn_slash_fx(origin, dir, reach, slash_tint)
 	return hits
 
 
@@ -2263,8 +2264,8 @@ func _update_transients(delta: float) -> void:
 		i -= 1
 
 
-func spawn_slash_fx(origin: Vector3, dir: Vector3, reach: float) -> void:
-	var node := SpriteFactory.billboard("fx_slash", Vector2(1.0, 1.0), Color(0.86, 0.74, 1.0, 0.95), true)
+func spawn_slash_fx(origin: Vector3, dir: Vector3, reach: float, tint: Color = Color(0.86, 0.74, 1.0, 0.95)) -> void:
+	var node := SpriteFactory.billboard("fx_slash", Vector2(1.0, 1.0), tint, true)
 	var ang := atan2(-dir.z, dir.x)
 	var pos := origin + dir * (reach * 0.2) + Vector3(0, 1.05, 0)
 	node.position = pos

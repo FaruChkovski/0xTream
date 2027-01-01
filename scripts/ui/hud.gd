@@ -25,6 +25,7 @@ const UI_TEX := {
 	"chat": "res://assets/ui/icon_chat.png",
 	"clock": "res://assets/ui/icon_clock.png",
 	"skull": "res://assets/ui/icon_skull.png",
+	"mop": "res://assets/ui/icon_mop.png",
 	"spin": "res://assets/ui/icon_spin.png",
 	"bucket": "res://assets/ui/icon_bucket.png",
 	"soap": "res://assets/ui/icon_soap.png",
@@ -63,6 +64,10 @@ var chips_sig: String = ""
 var _chips_refresh: float = 0.0
 
 # abilities
+var primary_slot: AbilitySlot
+var secondary_slot: AbilitySlot
+var primary_label: Label
+var secondary_label: Label
 var spin_slot: AbilitySlot
 var slam_slot: AbilitySlot
 var dash_slot: AbilitySlot
@@ -448,42 +453,65 @@ func _build_chat_panel() -> void:
 
 
 func _build_abilities() -> void:
+	var slot_pos: Array[float] = [20.0, 120.0, 220.0, 320.0, 420.0]
+	primary_slot = AbilitySlot.new()
+	primary_slot.position = Vector2(slot_pos[0], 948)
+	primary_slot.size = Vector2(88, 88)
+	primary_slot.icon_tex = load(UI_TEX["mop"])
+	primary_slot.key_text = "LMB"
+	primary_slot.accent = Color("#e9d5ff")
+	primary_slot.heading_font = font_heading
+	primary_slot.body_font = font_body
+	root.add_child(primary_slot)
+	primary_label = _lbl(root, "Mop Combo", Vector2(slot_pos[0] - 6, 1040), Vector2(100, 28), "heading", 15, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
+
+	secondary_slot = AbilitySlot.new()
+	secondary_slot.position = Vector2(slot_pos[1], 948)
+	secondary_slot.size = Vector2(88, 88)
+	secondary_slot.icon_tex = load(UI_TEX["bucket"])
+	secondary_slot.key_text = "RMB"
+	secondary_slot.accent = Color("#f5b53b")
+	secondary_slot.heading_font = font_heading
+	secondary_slot.body_font = font_body
+	root.add_child(secondary_slot)
+	secondary_label = _lbl(root, "Bucket Combo", Vector2(slot_pos[1] - 6, 1040), Vector2(100, 28), "heading", 15, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
+
 	spin_slot = AbilitySlot.new()
-	spin_slot.position = Vector2(28, 948)
-	spin_slot.size = Vector2(94, 94)
+	spin_slot.position = Vector2(slot_pos[2], 948)
+	spin_slot.size = Vector2(88, 88)
 	spin_slot.icon_tex = load(UI_TEX["spin"])
 	spin_slot.key_text = "Q"
 	spin_slot.accent = Color("#a78bfa")
 	spin_slot.heading_font = font_heading
 	spin_slot.body_font = font_body
 	root.add_child(spin_slot)
-	_lbl(root, "Mop Spin", Vector2(20, 1044), Vector2(110, 28), "heading", 19, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
+	_lbl(root, "Mop Spin", Vector2(slot_pos[2] - 6, 1040), Vector2(100, 28), "heading", 15, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
 
 	slam_slot = AbilitySlot.new()
-	slam_slot.position = Vector2(140, 948)
-	slam_slot.size = Vector2(94, 94)
+	slam_slot.position = Vector2(slot_pos[3], 948)
+	slam_slot.size = Vector2(88, 88)
 	slam_slot.icon_tex = load(UI_TEX["bucket"])
 	slam_slot.key_text = "E"
 	slam_slot.accent = Color("#f5b53b")
 	slam_slot.heading_font = font_heading
 	slam_slot.body_font = font_body
 	root.add_child(slam_slot)
-	_lbl(root, "Bucket Slam", Vector2(126, 1044), Vector2(122, 28), "heading", 19, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
+	_lbl(root, "Bucket Slam", Vector2(slot_pos[3] - 6, 1040), Vector2(100, 28), "heading", 15, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
 
 	dash_slot = AbilitySlot.new()
-	dash_slot.position = Vector2(252, 948)
-	dash_slot.size = Vector2(94, 94)
+	dash_slot.position = Vector2(slot_pos[4], 948)
+	dash_slot.size = Vector2(88, 88)
 	dash_slot.icon_tex = load(UI_TEX["soap"])
 	dash_slot.key_text = "SPACE"
 	dash_slot.accent = Color("#67e8f9")
 	dash_slot.heading_font = font_heading
 	dash_slot.body_font = font_body
 	root.add_child(dash_slot)
-	_lbl(root, "Soap Dash", Vector2(238, 1044), Vector2(122, 28), "heading", 19, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
+	_lbl(root, "Soap Dash", Vector2(slot_pos[4] - 6, 1040), Vector2(100, 28), "heading", 15, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
 
-	combo_label = _lbl(root, "", Vector2(360, 956), Vector2(150, 44), "heading", 30, C_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, 8, Color(0.05, 0.03, 0.09, 1))
+	combo_label = _lbl(root, "", Vector2(536, 950), Vector2(160, 44), "heading", 28, C_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, 8, Color(0.05, 0.03, 0.09, 1))
 	combo_label.visible = false
-	weave_label = _lbl(root, "", Vector2(360, 997), Vector2(170, 30), "heading", 20, C_CYAN, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
+	weave_label = _lbl(root, "", Vector2(536, 990), Vector2(170, 30), "heading", 20, C_CYAN, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.05, 0.03, 0.09, 1))
 	weave_label.visible = false
 
 
@@ -507,7 +535,7 @@ func _build_boss_bar() -> void:
 
 
 func _build_hint() -> void:
-	_lbl(root, "WASD / Left Stick  Move    ·    Mop auto-attacks    ·    Q Spin    E Slam    SPACE Dash    ESC Pause", Vector2(380, 1038), Vector2(1120, 28), "body", 16, Color(0.92, 0.88, 0.98, 0.92), HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.04, 0.03, 0.08, 0.95))
+	_lbl(root, "WASD Move    ·    LMB Mop Combo    ·    RMB Bucket Combo    ·    Q Spin    E Slam    SPACE Dash    ESC Pause", Vector2(548, 1038), Vector2(952, 28), "body", 15, Color(0.92, 0.88, 0.98, 0.92), HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 6, Color(0.04, 0.03, 0.08, 0.95))
 
 
 func _build_banner_and_toast() -> void:
@@ -620,7 +648,8 @@ func _build_pause_overlay() -> void:
 	var cp := _panel(panel, Vector2(44, 432), Vector2(532, 252), Color(0.11, 0.085, 0.18, 0.92), Color("#443567"), 16, 2, false)
 	_lbl(cp, "HOW TO WORK THIS SHIFT", Vector2(0, 8), Vector2(532, 28), "heading", 21, C_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_CENTER)
 	var lines := [
-		"WASD / Left Stick — move. Your mop auto-attacks nearby foes.",
+		"WASD / Left Stick — move. Aim with the mouse / left stick.",
+		"LMB = 3-hit Mop Combo  ·  RMB = 2-hit Bucket Combo.",
 		"Scrub cursed messes by standing near them. Fill the dirt bar.",
 		"100% before 8:00 = SPOTLESS: boss starts at 85% HP.",
 		"Q Mop Spin  ·  E Bucket Slam  ·  SPACE Soap Dash (i-frames).",
@@ -628,7 +657,7 @@ func _build_pause_overlay() -> void:
 		"XP level-ups pause for 1 of 3 upgrades. Gold = score.",
 	]
 	for i in lines.size():
-		_lbl(cp, lines[i], Vector2(14, 44 + i * 33), Vector2(504, 30), "body", 15, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 0, Color.BLACK, false)
+		_lbl(cp, lines[i], Vector2(14, 36 + i * 29), Vector2(504, 26), "body", 15, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, 0, Color.BLACK, false)
 	_lbl(panel, "ESC — Resume", Vector2(0, 702), Vector2(620, 24), "body", 15, Color(0.75, 0.7, 0.88, 0.6), HORIZONTAL_ALIGNMENT_CENTER)
 
 
@@ -787,6 +816,17 @@ func _update_timer() -> void:
 
 
 func _update_abilities() -> void:
+	var atk_interval: float = maxf(0.12, float(player.stats.get("attack_interval", 0.72)))
+	primary_slot.set_state(player._attack_cd, atk_interval * 0.60, 1, 1, false)
+	secondary_slot.set_state(player.bucket_cd, player.BUCKET_COMBO_CD, 1, 1, false)
+	if player.mop_combo > 0 and player.mop_combo_timer > 0.0:
+		primary_label.text = "Mop %d/3" % player.mop_combo
+	else:
+		primary_label.text = "Mop Combo"
+	if player.bucket_combo > 0 and player.bucket_combo_timer > 0.0:
+		secondary_label.text = "Bucket %d/2" % player.bucket_combo
+	else:
+		secondary_label.text = "Bucket Combo"
 	spin_slot.set_state(player.spin_cd_left, float(player.stats.get("spin_cd", 4.2)), 1, 1, false)
 	slam_slot.set_state(player.slam_cd_left, float(player.stats.get("slam_cd", 7.0)), 1, 1, false)
 	var max_ch := int(player.stats.get("dash_charges", 1))

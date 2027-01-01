@@ -142,6 +142,14 @@ func _add_joy_axis(action: String, axis: JoyAxis, value: float) -> void:
 	InputMap.action_add_event(action, ev)
 
 
+func _add_mouse_button(action: String, button: MouseButton) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, 0.25)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = button
+	InputMap.action_add_event(action, ev)
+
+
 func _setup_input_map() -> void:
 	_add_key("move_left", KEY_A)
 	_add_key("move_left", KEY_LEFT)
@@ -155,11 +163,17 @@ func _setup_input_map() -> void:
 	_add_joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
 	_add_joy_axis("move_up", JOY_AXIS_LEFT_Y, -1.0)
 	_add_joy_axis("move_down", JOY_AXIS_LEFT_Y, 1.0)
+	_add_mouse_button("attack_primary", MOUSE_BUTTON_LEFT)
+	_add_mouse_button("attack_secondary", MOUSE_BUTTON_RIGHT)
 	_add_key("ability_spin", KEY_Q)
 	_add_key("ability_slam", KEY_E)
 	_add_key("ability_dash", KEY_SPACE)
 	_add_key("pause", KEY_ESCAPE)
 	_add_key("pause", KEY_P)
+	_add_joy_button("attack_primary", JOY_BUTTON_RIGHT_SHOULDER)
+	_add_joy_axis("attack_primary", JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_add_joy_button("attack_secondary", JOY_BUTTON_LEFT_SHOULDER)
+	_add_joy_axis("attack_secondary", JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_add_joy_button("ability_spin", JOY_BUTTON_X)
 	_add_joy_button("ability_slam", JOY_BUTTON_Y)
 	_add_joy_button("ability_dash", JOY_BUTTON_A)

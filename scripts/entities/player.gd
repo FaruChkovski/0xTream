@@ -1,6 +1,6 @@
 class_name Janitor
 extends Node3D
-## The player: auto-attacking mop janitor with three active abilities.
+## The player: mop janitor with manual mouse-button combos and three active abilities.
 
 const BASE_STATS := {
 	"max_hp": 100.0, "move_speed": 5.1, "attack_interval": 0.72, "mop_damage": 20.0, "mop_range": 3.2,
@@ -51,19 +51,32 @@ var combo_timer: float = 0.0
 var ability_chain: int = 0
 var ability_chain_timer: float = 0.0
 var last_ability: String = ""
-var _attack_target: Node3D = null
 var _dash_elapsed: float = 0.0
+
+# --- manual attack combos ---
+var mop_combo: int = 0            # 0 = idle, 1..3 = last landed hit of the LMB chain
+var mop_combo_timer: float = 0.0
+var bucket_cd: float = 0.0        # cooldown between RMB combo presses
+var bucket_combo: int = 0         # 0 = idle, 1 = Bash landed, 2 ready as shockwave
+var bucket_combo_timer: float = 0.0
+var _use_pointer_aim: bool = false
 
 var sprite: Sprite3D
 var visual: Node3D
 var shadow: MeshInstance3D
 var shield_ring: MeshInstance3D
+var aim_marker: MeshInstance3D
 const DASH_SPEED := 25.0
 const DASH_DURATION := 0.17
 const COMBO_WINDOW := 3.2
 const MAX_COMBO := 20
 const ABILITY_CHAIN_WINDOW := 2.5
 const MAX_ABILITY_CHAIN := 3
+const MOP_COMBO_MAX := 3
+const MOP_COMBO_WINDOW := 1.1
+const BUCKET_COMBO_WINDOW := 1.2
+const BUCKET_COMBO_CD := 1.9
+const AIM_PLANE_Y := 0.65
 
 
 func setup(arena_node) -> void:
@@ -76,12 +89,22 @@ func setup(arena_node) -> void:
 	shield_ring.position = Vector3(0, 1.35, 0)
 	shield_ring.visible = false
 	add_child(shield_ring)
+	# ground ring that follows the cursor while aiming with the mouse
+	aim_marker = SpriteFactory.ground_quad("fx_ring", Vector2(0.92, 0.92), Color(1.0, 0.88, 0.55, 0.52), true, 0.07)
+	aim_marker.visible = false
+	arena.fx_root.add_child(aim_marker)
 	recompute_stats()
 	hp = stats["max_hp"]
 	xp_to_next = 16.0
 	spin_cd_left = 0.0
 	slam_cd_left = 0.0
 	dash_charges = int(stats["dash_charges"])
+	mop_combo = 0
+	mop_combo_timer = 0.0
+	bucket_cd = 0.0
+	bucket_combo = 0
+	bucket_combo_timer = 0.0
+	_use_pointer_aim = false
 
 
 # ---------------------------------------------------------------------------
@@ -192,6 +215,17 @@ func _process(delta: float) -> void:
 	invuln = maxf(0.0, invuln - delta)
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_attack_anim = maxf(0.0, _attack_anim - delta)
+	bucket_cd = maxf(0.0, bucket_cd - delta)
+	if mop_combo_timer > 0.0:
+		mop_combo_timer -= delta
+		if mop_combo_timer <= 0.0:
+			mop_combo_timer = 0.0
+			mop_combo = 0
+	if bucket_combo_timer > 0.0:
+		bucket_combo_timer -= delta
+		if bucket_combo_timer <= 0.0:
+			bucket_combo_timer = 0.0
+			bucket_combo = 0
 	spin_cd_left = maxf(0.0, spin_cd_left - delta)
 	slam_cd_left = maxf(0.0, slam_cd_left - delta)
 	if shield > 0.0:
@@ -215,6 +249,7 @@ func _process(delta: float) -> void:
 	if float(stats.get("regen", 0.0)) > 0.0 and hp < float(stats.get("max_hp", 100.0)):
 		hp = minf(float(stats.get("max_hp", 100.0)), hp + float(stats.get("regen", 0.0)) * delta)
 
+	_update_aim_marker()
 	if not input_enabled or not arena.is_player_control_active():
 		_move_input = Vector2.ZERO
 		_update_visuals(delta)
@@ -229,6 +264,10 @@ func _process(delta: float) -> void:
 			_bot_think()
 	else:
 		_move_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		if Input.is_action_just_pressed("attack_primary"):
+			try_mop_attack()
+		if Input.is_action_just_pressed("attack_secondary"):
+			try_bucket_attack()
 		if Input.is_action_just_pressed("ability_spin"):
 			try_spin()
 		if Input.is_action_just_pressed("ability_slam"):
@@ -266,9 +305,6 @@ func _process(delta: float) -> void:
 		var speed := float(stats.get("move_speed", 5.0)) * float(stats.get("traction", 1.0))
 		position += _move_smoothed * speed * delta
 		position = arena.clamp_to_arena(position)
-	# auto mop attack (always allowed while active, even while dashing)
-	if _attack_cd <= 0.0 and dash_time <= 0.0:
-		_try_auto_attack()
 	_update_visuals(delta)
 
 
@@ -306,38 +342,140 @@ func _update_visuals(delta: float) -> void:
 
 
 # ---------------------------------------------------------------------------
-# Auto mop + abilities
+# Aiming + manual attack combos
 # ---------------------------------------------------------------------------
 
-func _try_auto_attack() -> void:
-	var target: Node3D = null
-	if is_instance_valid(_attack_target):
-		var retained_enemy := _attack_target as ArenaEnemy
-		var retained_boss := _attack_target as ArenaBoss
-		if retained_enemy != null and retained_enemy.alive:
-			if arena._planar_dist(position, retained_enemy.position) <= float(stats["mop_range"]) + retained_enemy.radius:
-				target = retained_enemy
-		elif retained_boss != null and retained_boss.alive:
-			if arena._planar_dist(position, retained_boss.position) <= float(stats["mop_range"]) + retained_boss.radius:
-				target = retained_boss
-	if target == null:
-		target = arena.find_nearest_target(position, float(stats["mop_range"]))
-	_attack_target = target
-	if target == null:
-		_attack_cd = 0.05
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_use_pointer_aim = true
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		_use_pointer_aim = false
+
+
+func _mouse_aim_point() -> Variant:
+	if arena == null or arena.camera == null:
+		return null
+	var cam: Camera3D = arena.camera
+	var mp := get_viewport().get_mouse_position()
+	var origin: Vector3 = cam.project_ray_origin(mp)
+	var normal: Vector3 = cam.project_ray_normal(mp)
+	if absf(normal.y) < 0.0001:
+		return null
+	var t: float = (AIM_PLANE_Y - origin.y) / normal.y
+	if t <= 0.0:
+		return null
+	var hit: Vector3 = origin + normal * t
+	hit.y = 0.0
+	return hit
+
+
+func _aim_direction() -> Vector3:
+	if arena.bot_enabled:
+		var target = arena.find_nearest_target(position, 9.0)
+		if target != null:
+			var td: Vector3 = target.position - position
+			td.y = 0.0
+			if td.length() > 0.05:
+				return td.normalized()
+		return _last_dir
+	if _use_pointer_aim:
+		var hit = _mouse_aim_point()
+		if hit != null:
+			var d := Vector3(hit.x - position.x, 0.0, hit.z - position.z)
+			if d.length() > 0.25:
+				return d.normalized()
+	if _move_input.length() > 0.15:
+		return Vector3(_move_input.x, 0.0, _move_input.y).normalized()
+	return _last_dir
+
+
+func _update_aim_marker() -> void:
+	if aim_marker == null:
 		return
-	var dir := target.position - position
-	dir.y = 0.0
-	if dir.length() < 0.05:
-		dir = _last_dir
-	dir = dir.normalized()
+	var show_marker: bool = _use_pointer_aim and not arena.bot_enabled and input_enabled and alive and arena.is_player_control_active()
+	if show_marker:
+		var hit = _mouse_aim_point()
+		if hit != null:
+			aim_marker.visible = true
+			aim_marker.position = Vector3(hit.x, 0.07, hit.z)
+			var pulse := 0.9 + 0.12 * sin(_anim_time * 6.0)
+			aim_marker.scale = Vector3(pulse, pulse, 1.0)
+			return
+	aim_marker.visible = false
+
+
+func _face_attack_dir(dir: Vector3, anim_time: float = 0.22) -> void:
+	_last_dir = dir
 	_attack_sign = -1.0 if dir.x < 0.0 else 1.0
-	_attack_anim = 0.22
-	var hits: int = arena.player_melee_attack(position, dir, float(stats["mop_range"]), 82.0, float(stats["mop_damage"]) * get_combo_damage_mult(), 0.55, "mop")
+	_attack_anim = anim_time
+	if absf(dir.x) > 0.08:
+		sprite.flip_h = dir.x < 0.0
+
+
+## LMB — 3-hit Mop Combo: left swing, backhand, wide heavy finisher.
+func try_mop_attack() -> bool:
+	if not alive or _attack_cd > 0.0 or dash_time > 0.0:
+		return false
+	var dir := _aim_direction()
+	var step: int = (mop_combo + 1) if mop_combo_timer > 0.0 else 1
+	if step > MOP_COMBO_MAX:
+		step = 1
+	var dmg_mults := [0.85, 0.95, 1.45]
+	var arcs := [86.0, 100.0, 132.0]
+	var reaches := [1.0, 1.0, 1.12]
+	var knocks := [0.5, 0.6, 1.15]
+	var interval := float(stats["attack_interval"])
+	_attack_cd = interval * (0.84 if step == MOP_COMBO_MAX else 0.60)
+	mop_combo = step
+	mop_combo_timer = MOP_COMBO_WINDOW
+	_face_attack_dir(dir)
+	var reach: float = float(stats["mop_range"]) * float(reaches[step - 1])
+	var hits: int = arena.player_melee_attack(position, dir, reach, float(arcs[step - 1]), float(stats["mop_damage"]) * float(dmg_mults[step - 1]) * get_combo_damage_mult(), float(knocks[step - 1]), "mop")
 	if hits > 0:
 		register_combo_hit()
-	_attack_cd = float(stats["attack_interval"])
-	AudioManager.play_sfx_var("swing", 1.0, 0.1, -6.0, 0.04)
+	if step == MOP_COMBO_MAX:
+		arena.add_shake(0.12)
+	AudioManager.play_sfx_var("swing", 1.0 + 0.05 * float(step - 1), 0.1, -6.0, 0.04)
+	return true
+
+
+## RMB — 2-hit Bucket Combo: wide Bucket Bash, then a chained Bucket Shockwave.
+func try_bucket_attack() -> bool:
+	if not alive or bucket_cd > 0.0 or dash_time > 0.0:
+		return false
+	var dir := _aim_direction()
+	_face_attack_dir(dir, 0.24)
+	var ability_mult := float(stats.get("ability_dmg_mult", 1.0))
+	var interval := float(stats["attack_interval"])
+	if bucket_combo == 1 and bucket_combo_timer > 0.0:
+		# second press — shockwave finisher
+		bucket_combo = 0
+		bucket_combo_timer = 0.0
+		var speed_ratio: float = clampf(interval / float(BASE_STATS["attack_interval"]), 0.55, 1.0)
+		bucket_cd = BUCKET_COMBO_CD * speed_ratio
+		var radius: float = float(stats["slam_radius"]) * 0.82
+		var slam_dmg: float = float(stats["slam_dmg"]) * 0.9 * ability_mult
+		var hits: int = arena.player_aoe_attack(position, radius, slam_dmg * get_combo_damage_mult(), 1.7, "bucket")
+		if hits > 0:
+			register_combo_hit()
+		arena.player_clean_area(position, radius, 0.9)
+		shield = minf(120.0, shield + float(stats["slam_shield"]) * 0.4)
+		shield_timer = maxf(shield_timer, 5.0)
+		arena.spawn_slam_fx(position, radius)
+		arena.add_shake(0.32)
+		AudioManager.play_sfx_var("slam", 0.86, 0.06, -2.0, 0.08)
+		return true
+	# first press — bucket bash
+	bucket_combo = 1
+	bucket_combo_timer = BUCKET_COMBO_WINDOW
+	bucket_cd = interval * 0.58
+	var reach: float = float(stats["mop_range"]) * 1.04
+	var hits2: int = arena.player_melee_attack(position, dir, reach, 128.0, float(stats["mop_damage"]) * 1.15 * get_combo_damage_mult(), 1.0, "bucket")
+	if hits2 > 0:
+		register_combo_hit()
+	arena.player_clean_area(position, reach * 0.75, 0.55)
+	AudioManager.play_sfx_var("swing", 0.78, 0.14, -3.0, 0.06)
+	return true
 
 
 func try_spin() -> bool:
@@ -482,6 +620,8 @@ func _die() -> void:
 	visual.position.y = 0.1
 	sprite.modulate = Color(0.62, 0.55, 0.7, 0.9)
 	shield_ring.visible = false
+	if aim_marker != null:
+		aim_marker.visible = false
 	arena.on_player_died()
 
 
@@ -549,6 +689,17 @@ func get_upgrade_level(id: String) -> int:
 func _bot_think() -> void:
 	if not alive:
 		return
+	# The bot "clicks" the same mouse combos a player would.
+	var mop_r := float(stats["mop_range"])
+	if _attack_cd <= 0.0 and dash_time <= 0.0 and arena.count_enemies_near(position, mop_r * 0.92) >= 1:
+		try_mop_attack()
+	if bucket_cd <= 0.0 and dash_time <= 0.0:
+		var bucket_r: float = maxf(mop_r * 1.05, float(stats["slam_radius"]) * 0.78)
+		var near_bucket: int = arena.count_enemies_near(position, bucket_r * 0.85)
+		if bucket_combo == 1 and bucket_combo_timer > 0.0 and near_bucket >= 1:
+			try_bucket_attack()
+		elif bucket_combo == 0 and (near_bucket >= 2 or (near_bucket >= 1 and hp < float(stats["max_hp"]) * 0.72)):
+			try_bucket_attack()
 	var spin_r := float(stats["spin_radius"])
 	if spin_cd_left <= 0.0 and arena.count_enemies_near(position, spin_r * 0.82) >= 1:
 		try_spin()

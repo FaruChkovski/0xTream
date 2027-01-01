@@ -40,7 +40,9 @@ Builds (generated from this project; `builds/` is git-ignored, so run the export
 | Action | Keyboard / Mouse | Gamepad |
 |---|---|---|
 | Move | `W A S D` or arrow keys | Left stick |
-| Auto-mop attack | Automatic — targets nearest enemy in range | Automatic |
+| Aim | Mouse cursor | Left stick / facing direction |
+| Mop Combo (3 hits: swing, backhand, finisher) | Left mouse button | `RB` / `RT` |
+| Bucket Combo (2 hits: bash, chained shockwave + shield) | Right mouse button | `LB` / `LT` |
 | Mop Spin | `Q` | `X` |
 | Bucket Slam | `E` | `Y` |
 | Soap Dash | `Space` | `A` |
@@ -79,7 +81,7 @@ Each room is a ten-minute shift.
 Every room can be previewed from the main menu for **3:00** (2:00 shift + 1:00 boss, polls every 30 seconds). For a fair no-perk showcase, preview monsters have 8% less HP, deal 14% less damage and bosses enter at 65% HP with 12% reduced damage. Preview wins do not unlock rooms, grant perks, or alter save data.
 
 ### Moment-to-moment Systems
-- **Auto-mop + three abilities:** Mop Spin (radial damage, knockback, strong cleaning), Bucket Slam (bigger knockback, shield, cleaning), Soap Dash (two-chargeable dash with invulnerability frames, damage and cleaning along the path).
+- **Manual mouse combos + three abilities:** Left-click chains a 3-hit Mop Combo (swing, backhand, wide heavy finisher) and right-click chains a 2-hit Bucket Combo (wide bash into a shockwave with a small shield), both aimed at the cursor with a ground aim marker. Mop Spin (radial damage, knockback, strong cleaning), Bucket Slam (bigger knockback, shield, cleaning), Soap Dash (two-chargeable dash with invulnerability frames, damage and cleaning along the path).
 - **XP & upgrade cards:** XP gems level up the janitor and pause for a 1-of-3 card pick from 15 upgrades (6 mop, 5 bucket/dash, 4 utility), each with rarity colours and level caps.
 - **Gold:** score currency with permanent-perk and chat modifiers that multiply it.
 - **Live Chat simulation:** 35 fake chatters, dozens of reactive lines, live vote bars, winner callouts, ambient chatter, and event reactions (getting hit, low HP, clean streaks, boss phases, victory, defeat). No Twitch account or network connection is needed.
