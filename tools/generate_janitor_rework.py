@@ -267,14 +267,19 @@ def draw_backpack(a: Art):
     a.line([(367, 462), (367, 540)], STEEL_LT, 4)
 
 
-def draw_mop(a: Art):
-    # Soft violet cleaning aura behind the mop head (kept from the purple mop identity)
-    glow = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow, "RGBA")
+def draw_mop(a: Art, glow: float = 1.0):
+    # Soft violet cleaning aura behind the mop head (kept from the purple mop identity).
+    # `glow` scales the aura size/strength and the sparkles for the idle pulse (1.0 = rest pose).
+    glow_scale = float(glow)
+    halo = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(halo, "RGBA")
     for rx, ry, cy, alpha in ((112, 94, 1290, 34), (86, 66, 1288, 48), (54, 42, 1286, 62)):
+        rx = rx * glow_scale
+        ry = ry * glow_scale
+        alpha = min(255, int(round(alpha * glow_scale)))
         gd.ellipse([(124 - rx) * S, (cy - ry) * S, (124 + rx) * S, (cy + ry) * S],
                    fill=(139, 92, 246, alpha))
-    glow = glow.filter(ImageFilter.GaussianBlur(22 * S))
+    glow = halo.filter(ImageFilter.GaussianBlur(22 * S))
     a.img = Image.alpha_composite(a.img, glow)
     a.d = ImageDraw.Draw(a.img, "RGBA")
 
@@ -346,7 +351,7 @@ def draw_mop(a: Art):
         pts = []
         for i in range(8):
             ang2 = -math.pi / 2 + i * math.pi / 4
-            rr = r if i % 2 == 0 else r * 0.34
+            rr = (r if i % 2 == 0 else r * 0.34) * glow_scale
             pts.append((sx + math.cos(ang2) * rr, sy + math.sin(ang2) * rr))
         a.poly(pts, col, INK, 5)
 
@@ -805,7 +810,8 @@ def draw_belt(a: Art):
     a.ell((610, 838, 620, 848), (230, 190, 70, 255), INK, 4)
 
 
-def draw_head(a: Art):
+def draw_head(a: Art, eyes: str = "open"):
+    # `eyes="closed"` draws the blink frame (eyelids down); default "open" is the rest pose.
     # neck
     a.rr((516, 314, 588, 392), 27, SKIN_DK, INK, 12)
     a.rr((530, 322, 574, 386), 20, SKIN, None)
@@ -844,15 +850,26 @@ def draw_head(a: Art):
     a.line([(596, 326), (578, 346)], (196, 142, 120, 120), 7)
 
     # ---- eyes (warm brown, friendly) -----------------------------------------
-    for ex in (518, 586):
-        a.ell((ex - 20, 249, ex + 20, 279), (252, 248, 240, 255), INK, 7)
-        a.ell((ex - 11, 254, ex + 11, 277), (136, 92, 58, 255), INK, 5)
-        a.ell((ex - 6, 259, ex + 6, 274), (34, 24, 30, 255), None)
-        a.ell((ex - 9, 256, ex - 1, 265), WHITE, None)
-        a.ell((ex + 2, 270, ex + 7, 275), (224, 186, 150, 190), None)
-        # upper lid shadow + subtle lower lid
-        a.arc((ex - 21, 247, ex + 21, 281), 200, 340, INK, 6)
-        a.arc((ex - 15, 268, ex + 15, 286), 20, 160, (190, 124, 96, 255), 4)
+    if eyes == "closed":
+        # blink: skin patch over each eye socket, then relaxed lash curves
+        for ex in (518, 586):
+            a.blob([(ex - 23, 252), (ex - 12, 246), (ex + 12, 246), (ex + 23, 252),
+                    (ex + 23, 280), (ex + 14, 288), (ex - 14, 288), (ex - 23, 280)], SKIN, None, 0, 6)
+        for ex in (518, 586):
+            a.line([(ex - 19, 261), (ex - 10, 269), (ex, 272), (ex + 10, 269), (ex + 19, 261)], INK, 7)
+            a.line([(ex - 15, 258), (ex - 19, 253)], INK, 4)
+            a.line([(ex + 15, 258), (ex + 19, 253)], INK, 4)
+            a.arc((ex - 16, 274, ex + 16, 288), 25, 155, (190, 124, 96, 255), 4)
+    else:
+        for ex in (518, 586):
+            a.ell((ex - 20, 249, ex + 20, 279), (252, 248, 240, 255), INK, 7)
+            a.ell((ex - 11, 254, ex + 11, 277), (136, 92, 58, 255), INK, 5)
+            a.ell((ex - 6, 259, ex + 6, 274), (34, 24, 30, 255), None)
+            a.ell((ex - 9, 256, ex - 1, 265), WHITE, None)
+            a.ell((ex + 2, 270, ex + 7, 275), (224, 186, 150, 190), None)
+            # upper lid shadow + subtle lower lid
+            a.arc((ex - 21, 247, ex + 21, 281), 200, 340, INK, 6)
+            a.arc((ex - 15, 268, ex + 15, 286), 20, 160, (190, 124, 96, 255), 4)
     # eyebrows (thick, slightly raised at the inner ends)
     a.blob([(490, 236), (510, 226), (540, 230), (538, 243), (512, 238), (494, 247)], HAIR_DK, INK, 8, 6)
     a.blob([(614, 236), (594, 226), (564, 230), (566, 243), (592, 238), (610, 247)], HAIR_DK, INK, 8, 6)

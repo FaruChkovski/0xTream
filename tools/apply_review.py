@@ -62,7 +62,8 @@ def main(argv=None) -> int:
     except ValueError:
         print("ERROR: review game_path escapes assets/", file=sys.stderr)
         return 2
-    if not target.is_file():
+    new_asset = bool(meta.get("new_asset"))
+    if not target.is_file() and not new_asset:
         print(f"ERROR: target game asset does not exist: {target}", file=sys.stderr)
         return 2
 
@@ -119,7 +120,11 @@ def main(argv=None) -> int:
         return 2
 
     backup = iter_dir / "before" / ("applied_backup" + target.suffix.lower())
-    shutil.copy2(target, backup)
+    if target.is_file():
+        shutil.copy2(target, backup)
+    else:
+        backup = None  # brand-new asset: nothing to back up, the file is added on approve
+    target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(candidate, target)
     # sync inspection copy
     copy_target = ROOT / "art_src" / "game_assets" / game_path
@@ -144,7 +149,7 @@ def main(argv=None) -> int:
     print(f"  source candidate: {candidate}")
     print(f"  game asset:       {target}")
     print(f"  inspection copy:  {copy_target}")
-    print(f"  previous backup:  {backup}")
+    print(f"  previous backup:  {backup if backup else 'none (new asset added)'}")
 
     # Record the approved & applied work in the asset's own signed log.
     try:

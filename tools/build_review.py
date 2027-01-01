@@ -356,9 +356,14 @@ def main(argv=None) -> int:
     if not after_src.exists():
         print(f"ERROR: after file not found: {after_src}", file=sys.stderr)
         return 2
-    before_src = Path(args.before) if args.before else ROOT / "assets" / game_path
+    live_target = ROOT / "assets" / game_path
+    new_asset = not live_target.exists()
+    before_src = Path(args.before) if args.before else live_target
     if not before_src.exists():
         print(f"ERROR: before file not found: {before_src} (pass --before explicitly)", file=sys.stderr)
+        return 2
+    if new_asset and args.before is None:
+        print(f"ERROR: assets/{game_path} does not exist yet (new asset) — pass --before with a reference file", file=sys.stderr)
         return 2
 
     kind = args.kind
@@ -420,12 +425,14 @@ def main(argv=None) -> int:
         "created_at": created, "notes": notes, "agent": args.agent,
         "before_original": before_src.name, "after_original": after_src.name,
         "before_desc": describe_media(before_dst), "after_desc": describe_media(after_dst),
+        "new_asset": new_asset,
     }
     (iter_dir / "pass.json").write_text(json.dumps(pass_data, indent=2, ensure_ascii=False), encoding="utf-8")
     meta.setdefault("review_id", args.id)
     meta["title"] = title
     meta["game_path"] = game_path
     meta["kind"] = kind
+    meta["new_asset"] = bool(new_asset or meta.get("new_asset"))
     meta.setdefault("created_at", created)
     meta["updated_at"] = created
     meta.setdefault("iterations", {})
@@ -463,6 +470,7 @@ def main(argv=None) -> int:
             detail=log_detail,
             files=[f"assets/{game_path}", f"art_src/{local_rel}"],
             review=local_rel,
+            must_exist=not new_asset,  # new assets are logged before they land in game_assets
         )
         print(f"LOGGED {rel} · proposal · {entry['agent']} -> {log_fp.relative_to(ROOT)}")
         asset_log.rebuild_overview()

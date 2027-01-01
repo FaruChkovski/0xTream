@@ -47,6 +47,9 @@ def add(path: str, title: str, desc: str, tip: str = "", tags: str = ""):
 add("sprites/janitor.png", "Janitor (Player) — Maintenance Unit",
     "Reworked night-shift maintenance unit from the new character sheet: olive ball cap and grey radio headset with boom mic, safety-yellow / slate-navy jumpsuit with 0xTREAM and JANITOR chest patches plus clipped STAFF ID badge, hazard bands on arms and calves, silver elbow cuffs, brown tool belt with pouches and tools, grey-olive knee pads and brown work boots and gloves. Carries a flat grey mop with a subtle violet clean-wash glow and the grey mop bucket tote. This is the player sprite rendered on the 3D diorama at 2.92 m visual height.",
     "Keep the full body in frame with feet at bottom-center; transparent background. Current source is 492×640 RGBA (approved rework, iter-01 of review janitor_rework).", "player hero character mop maintenance jumpsuit purple")
+add("sprites/janitor_anim.png", "Janitor — Walk + Idle animation atlas",
+    "8×2 frame atlas (3936×1280 RGBA, cells 492×640) generated from the same procedural drawing code as the approved reworked janitor sprite. Row 0 = Walk (8 frames @ 12 fps, 0.667 s loop: alternating 46 px foot lift, torso bounce/sway/lean, trailing mop and bucket swings). Row 1 = Idle (8 frames @ 6 fps, 1.333 s loop: breathing, gentle bucket sway, violet mop-wash glow pulse, one-frame blink on frame 5). All frames share one fixed crop window so the feet baseline and anchor never move; Sprite3D uses hframes=8, vframes=2 (frames 0–7 walk, 8–15 idle).",
+    "Keep cells 492×640 RGBA in row-major order; regenerate with tools/generate_janitor_anim.py, validate with tools/verify_janitor_anim.py. Candidate until review janitor_anim is approved; the player script only switches to it after approval.", "player hero character animation walk idle movement sprite sheet atlas janitor")
 
 # --- Sprites: enemies ---
 ENEMY_INFO = [
