@@ -66,6 +66,25 @@ var visual: Node3D
 var shadow: MeshInstance3D
 var shield_ring: MeshInstance3D
 var aim_marker: MeshInstance3D
+var _walk_idle_ok: bool = false       # false -> keep the old static janitor.png + sine bob
+var _walk_idle_moving: bool = false   # which clip is playing (walk vs idle)
+var _walk_idle_clock: float = 0.0     # seconds since the current clip started
+# Walk + Idle frame atlas (assets/sprites/janitor_anim.png): 8x2 cells of 492x640, row-major.
+# Row 0 (frames 0-7) = Walk @ 12 fps, row 1 (frames 8-15) = Idle @ 6 fps.
+const WALK_IDLE_SHEET := "janitor_anim"
+const WALK_IDLE_COLS := 8
+const WALK_IDLE_ROWS := 2
+const WALK_FIRST_FRAME := 0
+const WALK_FRAME_COUNT := 8
+const WALK_FPS := 12.0
+const IDLE_FIRST_FRAME := 8
+const IDLE_FRAME_COUNT := 8
+const IDLE_FPS := 6.0
+# Every atlas cell shares one crop window that fits the whole walk/idle motion range, so the
+# character sits ~6.65% smaller inside its 492x640 cell than in the old static sprite
+# (1021/1327 design crop vs 1088/1432). Render the animated sheet proportionally taller so the
+# on-screen height stays the same as the static janitor.png (base height 2.92 m).
+const WALK_IDLE_HEIGHT := 2.92 * 1.0665
 const DASH_SPEED := 25.0
 const DASH_DURATION := 0.17
 const COMBO_WINDOW := 3.2
@@ -85,6 +104,7 @@ func setup(arena_node) -> void:
 	sprite = info["sprite"]
 	visual = info["visual"]
 	shadow = info["shadow"]
+	_setup_walk_idle()
 	shield_ring = SpriteFactory.billboard("fx_ring", Vector2(3.1, 3.1), Color(1.0, 0.85, 0.35, 0.78), true, false)
 	shield_ring.position = Vector3(0, 1.35, 0)
 	shield_ring.visible = false
@@ -105,6 +125,24 @@ func setup(arena_node) -> void:
 	bucket_combo = 0
 	bucket_combo_timer = 0.0
 	_use_pointer_aim = false
+
+
+## Switches the player Sprite3D to the Walk + Idle atlas. If the sheet is missing the
+## player simply keeps the static janitor.png + procedural bob.
+func _setup_walk_idle() -> void:
+	var tex: Texture2D = SpriteFactory.resolve_texture(WALK_IDLE_SHEET)
+	if tex == null:
+		return
+	var cell_h := float(tex.get_height()) / float(WALK_IDLE_ROWS)
+	sprite.texture = tex
+	sprite.hframes = WALK_IDLE_COLS
+	sprite.vframes = WALK_IDLE_ROWS
+	sprite.pixel_size = WALK_IDLE_HEIGHT / cell_h
+	sprite.position.y = WALK_IDLE_HEIGHT * 0.5
+	sprite.frame = IDLE_FIRST_FRAME
+	_walk_idle_ok = true
+	_walk_idle_moving = false
+	_walk_idle_clock = 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -311,9 +349,27 @@ func _process(delta: float) -> void:
 var _dash_hit_store: Dictionary = {}
 
 
+func _update_walk_idle(delta: float, moving: bool) -> void:
+	if moving != _walk_idle_moving:
+		_walk_idle_moving = moving
+		_walk_idle_clock = 0.0
+	_walk_idle_clock += delta
+	if _walk_idle_moving:
+		var walk_step := int(_walk_idle_clock * WALK_FPS)
+		sprite.frame = WALK_FIRST_FRAME + (walk_step % WALK_FRAME_COUNT)
+	else:
+		var idle_step := int(_walk_idle_clock * IDLE_FPS)
+		sprite.frame = IDLE_FIRST_FRAME + (idle_step % IDLE_FRAME_COUNT)
+
+
 func _update_visuals(delta: float) -> void:
 	var moving := _move_input.length() > 0.1
-	var bob := sin(_anim_time * (11.0 if moving else 3.2)) * (0.055 if moving else 0.022)
+	var bob := 0.0
+	if _walk_idle_ok:
+		# frames carry their own bounce / breathing, so no procedural bob on top
+		_update_walk_idle(delta, moving)
+	else:
+		bob = sin(_anim_time * (11.0 if moving else 3.2)) * (0.055 if moving else 0.022)
 	visual.position.y = bob
 	var tilt := 0.0
 	if _attack_anim > 0.0:
