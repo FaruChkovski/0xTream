@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""True 3D sculpted scene definitions for the six sprite-stacked 0xTREAM props.
+"""True 3D sculpted scene definitions for the sprite-stacked 0xTREAM props.
 
 Coordinate system: +X right, +Y up, +Z front (towards the front camera).
 Every prop is built from many overlapping rounded 3D solids so the four
@@ -10,7 +10,12 @@ from __future__ import annotations
 
 import math
 
-from prop3d import GOLD, INK, PURPLE, Scene, arch_verts, star_verts
+import numpy as np
+
+from prop3d import GOLD, INK, PURPLE, Scene, arch_verts, rot_matrix, star_verts
+
+_UNIT_X = np.array([1.0, 0.0, 0.0])
+_UNIT_Y = np.array([0.0, 1.0, 0.0])
 
 
 def _common_accents(scene: Scene):
@@ -386,6 +391,380 @@ def make_throne() -> Scene:
     return s
 
 
+def _bead_curve(s: Scene, pts, radius: float, mat: str, group: str, step: float = 0.045) -> None:
+    """Lay a smooth tube along a polyline as a chain of overlapping spheres."""
+    for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
+        dist = math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2)
+        n = max(1, int(math.ceil(dist / step)))
+        for i in range(n):
+            t = i / n
+            s.ell(
+                (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t),
+                (radius, radius, radius),
+                mat,
+                group=group,
+            )
+    xe, ye, ze = pts[-1]
+    s.ell((xe, ye, ze), (radius, radius, radius), mat, group=group)
+
+
+def make_alembic() -> Scene:
+    s = Scene("prop_alembic")
+    _common_accents(s)
+    s.mat("wood", "#8E5C34", "#AA7242", "#5E3A24")
+    s.mat("wood_light", "#AA7242", "#C68E58", "#7A4A28")
+    s.mat("steel", "#9CA6BA", "#C6CEDC", "#6D768A")
+    s.mat("steel_dark", "#6D768A", "#9CA6BA", "#4B5468")
+    s.mat("glass", "#A9D6C0", "#D6F3E3", "#74A893")
+    s.mat("glass_light", "#CFEFE0", "#F0FFF7", "#9CC9B5")
+    s.mat("potion", "#7BD64A", "#B4F57E", "#4A9A2C")
+    s.mat("potion_light", "#C4FF8E", "#E9FFC9", "#8ED65A")
+    s.mat("potion_dark", "#5FA83C", "#8BD15F", "#3F7A26")
+    s.mat("lilac", "#C4B5FD", "#E3D8FF", "#9A7BE0")
+
+    # stepped wooden stand base with gold trim and feet
+    s.box((0, 0.09, 0), (0.56, 0.09, 0.28), "wood", radius=0.05, group="base")
+    s.box((0, 0.205, 0), (0.50, 0.035, 0.23), "wood_light", radius=0.03, group="base_step")
+    s.box((0, 0.09, 0.283), (0.34, 0.04, 0.015), "gold", radius=0.012, group="base_trim")
+    for i, (fx, fz) in enumerate(((-0.48, 0.20), (0.48, 0.20), (-0.48, -0.20), (0.48, -0.20))):
+        s.ell((fx, 0.055, fz), (0.06, 0.052, 0.06), "gold", group=f"foot_{i}")
+
+    # retort stand post (stacked segments keep the AABB tight for slicing)
+    for i in range(4):
+        s.cyl((-0.40, 0.30 + i * 0.24, 0.0), 0.038, 0.125, "steel", group="post")
+    s.cyl((-0.40, 0.255, 0.0), 0.085, 0.035, "steel_dark", group="post_foot")
+    s.torus((-0.40, 0.305, 0.0), 0.065, 0.022, "gold", group="post_ring")
+    s.ell((-0.40, 1.145, 0.0), (0.065, 0.065, 0.065), "gold", group="post_cap")
+    s.box((-0.17, 1.02, -0.01), (0.24, 0.032, 0.032), "steel_dark", radius=0.018, group="arm")
+    s.torus((0.06, 1.02, 0.02), 0.108, 0.03, "gold", group="clamp")
+
+    # big round boiling flask with glowing green potion
+    s.ell((0.06, 0.54, 0.02), (0.30, 0.30, 0.30), "potion", group="flask_big")
+    s.torus((0.06, 0.46, 0.298), 0.115, 0.028, "potion_dark", rot=(90, 0, 0), group="brew_swirl")
+    s.ell((-0.05, 0.68, 0.245), (0.085, 0.115, 0.055), "potion_light", rot=(0, 0, 25), group="flask_sheen")
+    s.cyl((0.06, 0.95, 0.02), 0.10, 0.13, "glass", group="flask_neck")
+    s.torus((0.06, 0.85, 0.02), 0.105, 0.032, "gold", group="flask_collar")
+    s.torus((0.06, 1.08, 0.02), 0.112, 0.026, "glass_light", group="flask_lip")
+    s.cyl((0.06, 1.086, 0.02), 0.072, 0.008, "ink", group="flask_mouth")
+
+    # small purple flask clamped in front-left
+    s.ell((-0.20, 0.93, 0.20), (0.14, 0.14, 0.13), "purple", group="flask_small")
+    s.cyl((-0.20, 1.10, 0.20), 0.048, 0.085, "purple_deep", group="flask_small_neck")
+    s.torus((-0.20, 1.19, 0.20), 0.058, 0.02, "gold", group="flask_small_lip")
+    s.ell((-0.24, 0.96, 0.30), (0.05, 0.062, 0.03), "lilac", rot=(0, 0, 20), group="flask_small_sheen")
+    s.ell((-0.15, 0.885, 0.316), (0.026, 0.026, 0.02), "purple_deep", group="flask_small_bubble_a")
+    s.ell((-0.245, 0.865, 0.308), (0.02, 0.02, 0.018), "purple_deep", group="flask_small_bubble_b")
+
+    # curved glass delivery tube with a 3-ring condenser and gold drip collar
+    arc_pts = [
+        (0.06, 1.11, 0.02), (0.06, 1.30, 0.02), (0.13, 1.385, 0.02),
+        (0.29, 1.385, 0.02), (0.41, 1.30, 0.02), (0.46, 1.14, 0.02),
+        (0.46, 0.52, 0.02),
+    ]
+    _bead_curve(s, arc_pts, 0.042, "glass", group="delivery_tube", step=0.048)
+    for gi, gy in enumerate((1.01, 0.89, 0.77)):
+        s.torus((0.46, gy, 0.02), 0.082, 0.036, "glass_light", group=f"condenser_{gi}")
+    s.torus((0.46, 0.52, 0.02), 0.058, 0.028, "gold", group="drip_collar")
+    s.ell((0.46, 0.475, 0.02), (0.032, 0.04, 0.032), "potion_light", group="drip_drop")
+
+    # small catch vial on the base
+    s.cyl((0.46, 0.34, 0.02), 0.075, 0.10, "potion", group="catch_vial")
+    s.torus((0.46, 0.25, 0.02), 0.078, 0.024, "gold", group="catch_base")
+    s.torus((0.46, 0.44, 0.02), 0.075, 0.026, "glass_light", group="catch_lip")
+    s.ell((0.438, 0.36, 0.082), (0.024, 0.05, 0.018), "potion_light", group="catch_sheen")
+
+    # rising bubbles and a gold sparkle
+    bubbles = [
+        ("bubble_a", (0.06, 1.23, 0.02), 0.065, "potion_light"),
+        ("bubble_b", (0.14, 1.36, 0.0), 0.045, "potion_light"),
+        ("bubble_c", (-0.02, 1.41, 0.04), 0.032, "potion_light"),
+        ("bubble_d", (0.24, 1.25, 0.10), 0.036, "potion"),
+        ("bubble_e", (0.31, 1.37, 0.02), 0.022, "potion_light"),
+    ]
+    for name, (bx, by, bz), br, mat in bubbles:
+        s.ell((bx, by, bz), (br, br, br), mat, group=name)
+    s.star((0.35, 1.20, 0.12), 0.06, 0.024, 0.012, "gold_light", points=4, phase=math.pi / 2, group="sparkle")
+    return s
+
+
+def make_banner() -> Scene:
+    s = Scene("prop_banner")
+    _common_accents(s)
+    s.mat("cloth", "#8B5CF6", "#A78BFA", "#6D3FD4")
+    s.mat("cloth_dark", "#5B2EA8", "#7C4CD0", "#3B1D73")
+    s.mat("rod", "#B4640A", "#D98A1E", "#7A3F06")
+
+    # hanging rod with gold finials and collar rings
+    s.cyl((0, 1.80, 0), 0.045, 0.40, "rod", rot=(0, 0, 90), group="rod")
+    for suffix, xs in (("l", -0.46), ("r", 0.46)):
+        s.ell((xs, 1.80, 0), (0.075, 0.075, 0.075), "gold", group=f"finial_{suffix}")
+    for suffix, xs in (("l", -0.37), ("r", 0.37)):
+        s.torus((xs, 1.80, 0), 0.06, 0.02, "gold_light", rot=(0, 0, 90), group=f"rod_collar_{suffix}")
+    for suffix, xs in (("l", -0.22), ("r", 0.22)):
+        s.torus((xs, 1.80, 0), 0.075, 0.022, "gold", rot=(0, 0, 90), group=f"hanger_{suffix}")
+
+    # gold outer swallowtail silhouette (reads as the gold border frame)
+    outer_cy = 0.945
+    outer = [(-0.40, 1.79 - outer_cy), (0.40, 1.79 - outer_cy), (0.40, 0.10 - outer_cy),
+             (0.0, 0.36 - outer_cy), (-0.40, 0.10 - outer_cy)]
+    s.extrude((0, outer_cy, 0.02), outer, 0.03, "gold", group="border_gold")
+
+    # purple cloth drape inset over the gold frame
+    cloth_cy = 0.975
+    cloth = [(-0.345, 1.765 - cloth_cy), (0.345, 1.765 - cloth_cy), (0.345, 0.185 - cloth_cy),
+             (0.0, 0.425 - cloth_cy), (-0.345, 0.185 - cloth_cy)]
+    s.extrude((0, cloth_cy, 0.02), cloth, 0.05, "cloth", group="cloth")
+    # wrap-over sleeve at the top around the rod
+    s.cyl((0, 1.735, 0.0), 0.06, 0.345, "cloth_dark", rot=(0, 0, 90), group="sleeve")
+
+    # drape folds (raised darker and lighter vertical ribs for real cloth relief)
+    s.box((-0.20, 1.02, 0.085), (0.03, 0.60, 0.022), "cloth_dark", radius=0.02, group="fold_l")
+    s.box((0.20, 1.02, 0.085), (0.03, 0.60, 0.022), "cloth_dark", radius=0.02, group="fold_r")
+    s.box((0.0, 1.03, 0.085), (0.04, 0.60, 0.022), "cloth", radius=0.02, group="fold_c")
+
+    # thin gold inner border line (sides all the way down into the swallowtail V)
+    s.box((-0.27, 0.971, 0.085), (0.013, 0.734, 0.014), "gold", radius=0.008, group="inner_trim_l")
+    s.box((0.27, 0.971, 0.085), (0.013, 0.734, 0.014), "gold", radius=0.008, group="inner_trim_r")
+    s.box((0.0, 1.695, 0.085), (0.275, 0.013, 0.014), "gold", radius=0.008, group="inner_trim_top")
+    s.box((-0.135, 0.3265, 0.085), (0.162, 0.014, 0.014), "gold", radius=0.008, rot=(0, 0, 33.5), group="inner_trim_bl")
+    s.box((0.135, 0.3265, 0.085), (0.162, 0.014, 0.014), "gold", radius=0.008, rot=(0, 0, -33.5), group="inner_trim_br")
+
+    # circular mop emblem: gold ring, darker disc, crescent, diagonal mop + 3 strands
+    s.torus((0, 1.20, 0.115), 0.20, 0.036, "gold", rot=(90, 0, 0), group="emblem_ring")
+    s.cyl((0, 1.20, 0.09), 0.165, 0.022, "cloth_dark", rot=(90, 0, 0), group="emblem_disc")
+    s.torus((0, 1.20, 0.135), 0.11, 0.03, "gold_light", rot=(90, 0, 0), group="emblem_crescent")
+    s.cap((0.05, 1.055, 0.15), 0.03, 0.175, "gold", rot=(0, 0, 22), group="mop_handle")
+    s.box((0.115, 0.925, 0.15), (0.055, 0.022, 0.022), "gold_light", radius=0.012, rot=(0, 0, 22), group="mop_collar")
+    for suffix, (sx, sy, sz, rx) in (
+        ("a", (0.105, 0.835, 0.15, 20)),
+        ("b", (0.155, 0.825, 0.15, 10)),
+        ("c", (0.205, 0.84, 0.15, -2)),
+    ):
+        s.box((sx, sy, sz), (0.024, 0.085, 0.02), "gold", radius=0.016, rot=(0, 0, rx), group=f"mop_strand_{suffix}")
+
+    # gold four-point star below the emblem
+    s.star((0, 0.66, 0.105), 0.10, 0.035, 0.026, "gold_light", points=4, phase=math.pi / 2, group="star")
+    return s
+
+
+def _bone(s: Scene, center, length: float, radius: float, rz: float, ry: float, mat: str, group: str, shade: str) -> None:
+    cx, cy, cz = center
+    s.cap(center, radius, length * 0.43, mat, rot=(0, ry, rz), group=group)
+    R = rot_matrix(0, ry, rz)
+    for end_index, sy in enumerate((-1.0, 1.0)):
+        base = R @ (sy * length * 0.46 * _UNIT_Y)
+        s.ell(
+            (cx + base[0], cy + base[1], cz + base[2]),
+            (radius * 1.02, radius * 1.34, radius * 1.02),
+            mat,
+            rot=(0, ry, rz),
+            group=group,
+        )
+        for bump_index, sx in enumerate((-1.0, 1.0)):
+            off = R @ (sy * length * 0.47 * _UNIT_Y + sx * radius * 0.70 * _UNIT_X)
+            s.ell(
+                (cx + off[0], cy + off[1], cz + off[2]),
+                (radius * 0.74, radius * 0.86, radius * 0.74),
+                shade,
+                rot=(0, ry, rz),
+                group=group,
+            )
+
+
+def make_bones() -> Scene:
+    s = Scene("prop_bones")
+    _common_accents(s)
+    s.mat("bone", "#EBDEBE", "#FFF6DC", "#C7B58E")
+    s.mat("bone_light", "#FFF6DC", "#FFFDF2", "#E0D2B0")
+    s.mat("bone_shade", "#D6C7A2", "#EADDBD", "#AD9C78")
+    s.mat("bone_dark", "#B7A680", "#CDBD98", "#8C7C5A")
+    s.mat("cyan", "#5BC8E8", "#9BE8FF", "#2A8FB0")
+
+    # back rubble layer for pile depth (visible in Top / Side / Back views)
+    s.ell((-0.34, 0.14, -0.20), (0.16, 0.11, 0.15), "bone_shade", group="rubble_l")
+    s.ell((0.34, 0.13, -0.18), (0.15, 0.10, 0.14), "bone_dark", group="rubble_r")
+    s.ell((0.02, 0.11, -0.26), (0.22, 0.09, 0.14), "bone", group="rubble_mid")
+    s.ell((-0.20, 0.10, 0.02), (0.14, 0.08, 0.16), "bone_dark", group="rubble_fl")
+    s.ell((0.26, 0.09, 0.04), (0.13, 0.08, 0.15), "bone_shade", group="rubble_fr")
+
+    # crossed long bones (front + back) and a smaller front rib bone
+    _bone(s, (-0.05, 0.36, 0.11), 1.12, 0.075, -112.0, 0.0, "bone", "bone_front_a", "bone_shade")
+    _bone(s, (0.04, 0.31, -0.07), 1.10, 0.075, -70.0, 0.0, "bone", "bone_back_b", "bone_shade")
+    _bone(s, (0.02, 0.15, 0.24), 0.70, 0.052, -96.0, 0.0, "bone_shade", "bone_front_c", "bone_dark")
+
+    # skull (pushed forward so the face reads clearly in the iso view)
+    s.ell((0, 0.99, 0.16), (0.29, 0.28, 0.26), "bone", group="cranium")
+    s.ell((-0.09, 1.08, 0.365), (0.10, 0.075, 0.045), "bone_light", rot=(0, 0, 28), group="cranium_sheen")
+    s.ell((0, 0.755, 0.24), (0.21, 0.17, 0.18), "bone", group="face")
+    for suffix, xs in (("l", -0.20), ("r", 0.20)):
+        s.ell((xs, 0.84, 0.295), (0.078, 0.06, 0.07), "bone", group=f"cheek_{suffix}")
+    s.box((0, 0.615, 0.28), (0.15, 0.078, 0.10), "bone", radius=0.05, group="jaw")
+    s.box((0, 0.68, 0.378), (0.115, 0.018, 0.02), "ink", radius=0.008, group="mouth_line")
+
+    # eye sockets with glowing cyan pupils
+    for suffix, xs in (("l", -0.115), ("r", 0.115)):
+        s.ell((xs, 0.855, 0.395), (0.087, 0.097, 0.045), "ink", group=f"socket_{suffix}")
+        s.ell((xs, 0.848, 0.426), (0.048, 0.053, 0.026), "cyan", group=f"eye_{suffix}")
+        s.ell((xs + 0.016, 0.866, 0.445), (0.017, 0.019, 0.01), "bone_light", group=f"eye_glint_{suffix}")
+
+    # inverted-triangle nose cavity and three tooth grooves
+    nose = [(-0.055, 0.052), (0.055, 0.052), (0.0, -0.055)]
+    s.extrude((0, 0.735, 0.40), nose, 0.03, "ink", group="nose")
+    for tx in (-0.06, 0.0, 0.06):
+        s.box((tx, 0.625, 0.375), (0.012, 0.055, 0.02), "ink", radius=0.006, group=f"tooth_{tx}")
+    return s
+
+
+def make_crate() -> Scene:
+    s = Scene("prop_crate")
+    _common_accents(s)
+    s.mat("wood", "#8E5C34", "#AA7242", "#5E3A24")
+    s.mat("wood_light", "#AA7242", "#C68E58", "#7A4A28")
+    s.mat("wood_top", "#B07A4A", "#C99160", "#805430")
+    s.mat("wood_dark", "#684028", "#8A5A35", "#45281A")
+    s.mat("wood_deep", "#4A2C1C", "#633D27", "#321C10")
+    s.mat("steel", "#9CA6BA", "#C6CEDC", "#6D768A")
+
+    # main crate body + raised plank seams on all four sides
+    s.box((0, 0.46, 0), (0.42, 0.42, 0.42), "wood", radius=0.04, group="body")
+    for gy in (0.31, 0.61):
+        for gz in (0.422, -0.422):
+            s.box((0, gy, gz), (0.40, 0.013, 0.012), "wood_deep", radius=0.006, group="seam_front_back")
+        for gx in (0.422, -0.422):
+            s.box((gx, gy, 0), (0.012, 0.013, 0.40), "wood_deep", radius=0.006, group="seam_sides")
+
+    # corner posts and top/bottom rails on all four sides
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            s.box((0.40 * sx, 0.46, 0.40 * sz), (0.055, 0.43, 0.055), "wood_dark", radius=0.022, group=f"corner_{sx}_{sz}")
+    for sy in (0.06, 0.86):
+        for sz in (-1, 1):
+            s.box((0, sy, 0.40 * sz), (0.40, 0.052, 0.045), "wood_dark", radius=0.02, group=f"rail_fb_{sy}_{sz}")
+        for sx in (-1, 1):
+            s.box((0.40 * sx, sy, 0), (0.045, 0.052, 0.40), "wood_dark", radius=0.02, group=f"rail_lr_{sy}_{sx}")
+
+    # raised lid with dark edge trim and purple corner caps
+    s.box((0, 0.895, 0), (0.445, 0.05, 0.445), "wood_top", radius=0.035, group="lid")
+    s.box((0, 0.95, 0), (0.36, 0.02, 0.36), "wood_light", radius=0.025, group="lid_inset")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            s.box((0.40 * sx, 0.90, 0.40 * sz), (0.07, 0.06, 0.07), "purple", radius=0.02, group=f"lid_corner_{sx}_{sz}")
+
+    # diagonal X braces on front, back, right and left faces
+    for gz in (0.437, -0.437):
+        for ang in (45, -45):
+            s.box((0, 0.46, gz), (0.40, 0.05, 0.026), "wood_light", radius=0.022, rot=(0, 0, ang), group=f"brace_fb_{gz}_{ang}")
+    for gx in (0.437, -0.437):
+        for ang in (45, -45):
+            s.box((gx, 0.46, 0), (0.026, 0.052, 0.40), "wood_light", radius=0.022, rot=(ang, 0, 0), group=f"brace_lr_{gx}_{ang}")
+
+    # silver nails on brace ends, corners and lid
+    front_nails = [(-0.34, 0.12), (0.34, 0.12), (-0.34, 0.80), (0.34, 0.80), (-0.16, 0.46), (0.16, 0.46)]
+    for i, (nx, ny) in enumerate(front_nails):
+        s.ell((nx, ny, 0.466), (0.03, 0.03, 0.022), "steel", group=f"nail_f_{i}")
+        s.ell((nx, ny, -0.466), (0.03, 0.03, 0.022), "steel", group=f"nail_b_{i}")
+    for i, (nz, ny) in enumerate(front_nails):
+        s.ell((0.466, ny, nz), (0.022, 0.03, 0.03), "steel", group=f"nail_r_{i}")
+        s.ell((-0.466, ny, nz), (0.022, 0.03, 0.03), "steel", group=f"nail_l_{i}")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            s.ell((0.34 * sx, 0.972, 0.34 * sz), (0.028, 0.02, 0.028), "steel", group=f"nail_top_{sx}_{sz}")
+
+    # gold shipping label plate stuck over the right-face braces
+    s.box((0.466, 0.60, 0.02), (0.035, 0.12, 0.125), "gold", radius=0.055, group="label_plate")
+    s.box((0.492, 0.60, 0.02), (0.02, 0.085, 0.088), "gold_light", radius=0.04, group="label_inner")
+    s.star((0.514, 0.60, 0.02), 0.055, 0.023, 0.012, "ink", points=4, phase=math.pi / 2, rot=(0, 90, 0), group="label_star")
+    # small purple brand stripe on the front top rail
+    s.box((0, 0.86, 0.448), (0.16, 0.028, 0.012), "purple", radius=0.01, group="front_stripe")
+    return s
+
+
+def make_gargoyle() -> Scene:
+    s = Scene("prop_gargoyle")
+    _common_accents(s)
+    s.mat("stone", "#8C90A8", "#B0B4CC", "#6A6E88")
+    s.mat("stone_light", "#B0B4CC", "#D2D6EA", "#8C90A8")
+    s.mat("stone_dark", "#5D6078", "#787C96", "#444760")
+    s.mat("eye", "#F5A623", "#FFD166", "#C97C0A")
+    s.mat("eye_light", "#FFE6A8", "#FFF7DC", "#FFD166")
+    s.mat("fang", "#E8E2D0", "#FFFDF0", "#BDB59C")
+    s.mat("moss", "#5E8C52", "#7CB06A", "#3F6638")
+    s.mat("moss_light", "#7CB06A", "#9FD089", "#5E8C52")
+
+    # stepped stone pedestal with purple rune plaque + gold star
+    s.box((0, 0.10, 0), (0.50, 0.10, 0.36), "stone_dark", radius=0.05, group="pedestal_base")
+    s.box((0, 0.265, 0), (0.42, 0.08, 0.30), "stone", radius=0.04, group="pedestal_mid")
+    s.box((0, 0.365, 0), (0.38, 0.035, 0.27), "stone_light", radius=0.03, group="pedestal_top")
+    s.box((0, 0.265, 0.305), (0.105, 0.075, 0.025), "purple_deep", radius=0.02, group="plaque")
+    s.star((0, 0.265, 0.335), 0.06, 0.026, 0.016, "gold_light", points=4, phase=math.pi / 2, group="plaque_star")
+    for suffix, xs in (("l", -0.38), ("r", 0.38)):
+        s.ell((xs, 0.10, 0.362), (0.04, 0.04, 0.03), "gold", group=f"pedestal_stud_{suffix}")
+
+    # crouching torso
+    s.ell((0, 0.70, 0), (0.36, 0.34, 0.28), "stone", group="torso")
+    s.ell((0, 0.82, 0.13), (0.26, 0.20, 0.18), "stone_light", group="chest")
+    s.ell((0, 0.55, 0.05), (0.32, 0.19, 0.26), "stone", group="belly")
+
+    # planted front limbs with paws and dark claws
+    for suffix, xs in (("l", -0.30), ("r", 0.30)):
+        s.ell((xs, 0.55, 0.17), (0.125, 0.20, 0.145), "stone_dark", group=f"leg_{suffix}")
+        s.ell((xs, 0.43, 0.24), (0.145, 0.075, 0.17), "stone_light", group=f"paw_{suffix}")
+        for ci, cx in enumerate((-0.065, 0.0, 0.065)):
+            s.ell((xs + cx, 0.405, 0.375), (0.028, 0.035, 0.035), "stone_dark", group=f"claw_{suffix}_{ci}")
+
+    # folded wings: dark outer extrude, stone main wing, light inner panel + ribs
+    wing_main = [(-0.16, -0.28), (0.08, -0.14), (0.23, 0.10), (0.15, 0.36), (-0.04, 0.28), (-0.20, 0.05), (-0.23, -0.14)]
+    wing_big = [(x * 1.14, y * 1.10) for (x, y) in wing_main]
+    wing_inner = [(x * 0.62, y * 0.62) for (x, y) in wing_main]
+    for suffix, side in (("r", 1.0), ("l", -1.0)):
+        def mx(verts):
+            return [(x * side, y) for (x, y) in verts]
+        cx = 0.42 * side
+        ry = 18.0 * side
+        s.extrude((cx, 0.76, -0.185), mx(wing_big), 0.055, "stone_dark", rot=(0, ry, 0), group=f"wing_back_{suffix}")
+        s.extrude((cx, 0.76, -0.11), mx(wing_main), 0.075, "stone", rot=(0, ry, 0), group=f"wing_{suffix}")
+        s.extrude((cx + 0.02 * side, 0.78, -0.045), mx(wing_inner), 0.035, "stone_light", rot=(0, ry, 0), group=f"wing_panel_{suffix}")
+        s.box((0.44 * side, 0.80, 0.005), (0.022, 0.19, 0.03), "stone_dark", radius=0.015, rot=(0, 0, -24 * side), group=f"wing_rib_{suffix}")
+
+    # curled tail behind for side/back depth
+    tail = [((0.26, 0.48, -0.24), 0.09), ((0.36, 0.46, -0.34), 0.078), ((0.47, 0.44, -0.30), 0.068), ((0.53, 0.43, -0.16), 0.06), ((0.50, 0.43, -0.02), 0.052)]
+    for i, (tc, tr) in enumerate(tail):
+        s.ell(tc, (tr, tr, tr), "stone_dark" if i < 2 else "stone", group=f"tail_{i}")
+    s.cone((0.44, 0.44, 0.06), 0.07, 0.012, 0.09, "stone_dark", rot=(90, 0, 0), group="tail_tip")
+
+    # big round head with brow ridges, glowing eyes, snout, fanged mouth
+    s.ell((0, 1.42, 0.05), (0.28, 0.26, 0.26), "stone", group="head")
+    for suffix, xs in (("l", -0.115), ("r", 0.115)):
+        s.ell((xs, 1.56, 0.20), (0.115, 0.04, 0.06), "stone_dark", rot=(0, 0, 18 if xs < 0 else -18), group=f"brow_{suffix}")
+        s.ell((xs, 1.455, 0.265), (0.10, 0.09, 0.04), "ink", group=f"socket_{suffix}")
+        s.ell((xs, 1.45, 0.295), (0.074, 0.07, 0.028), "eye", group=f"eye_{suffix}")
+        s.ell((xs + 0.02, 1.468, 0.315), (0.022, 0.024, 0.011), "eye_light", group=f"eye_glint_{suffix}")
+    s.ell((0, 1.355, 0.30), (0.088, 0.065, 0.075), "stone_light", group="snout")
+    for suffix, xs in (("l", -0.038), ("r", 0.038)):
+        s.ell((xs, 1.34, 0.368), (0.02, 0.017, 0.014), "stone_dark", group=f"nostril_{suffix}")
+    s.ell((0, 1.225, 0.27), (0.148, 0.075, 0.05), "ink", group="mouth")
+    s.ell((0, 1.285, 0.26), (0.18, 0.048, 0.065), "stone", group="lip")
+    for suffix, (fx, fy, fh, rt) in (
+        ("ul", (-0.085, 1.205, 0.055, 180)),
+        ("ur", (0.085, 1.205, 0.055, 180)),
+        ("ll", (-0.042, 1.188, 0.036, 0)),
+        ("lr", (0.042, 1.188, 0.036, 0)),
+    ):
+        s.cone((fx, fy, 0.305), 0.036 if fh > 0.04 else 0.026, 0.006, fh, "fang", rot=(0, 0, rt), group=f"fang_{suffix}")
+
+    # horns / pointed ears
+    for suffix, side in (("l", -1.0), ("r", 1.0)):
+        s.cone((0.24 * side, 1.76, 0.0), 0.115, 0.012, 0.20, "stone_dark", rot=(0, 0, -28 * side), group=f"horn_{suffix}")
+        s.cone((0.235 * side, 1.75, 0.075), 0.06, 0.008, 0.13, "stone", rot=(0, 0, -28 * side), group=f"horn_inner_{suffix}")
+
+    # green moss patch on the lower-left hip + a clump on the pedestal
+    s.ell((-0.27, 0.575, 0.22), (0.14, 0.085, 0.10), "moss", rot=(0, 0, -18), group="moss_a")
+    s.ell((-0.18, 0.53, 0.27), (0.07, 0.05, 0.06), "moss_light", group="moss_b")
+    s.ell((-0.36, 0.60, 0.15), (0.06, 0.048, 0.055), "moss", group="moss_c")
+    s.ell((-0.33, 0.398, 0.14), (0.07, 0.03, 0.06), "moss", group="moss_pedestal")
+    return s
+
+
 BUILDERS = {
     "barrel": make_barrel,
     "cauldron": make_cauldron,
@@ -393,6 +772,11 @@ BUILDERS = {
     "bookshelf": make_bookshelf,
     "treasure_chest": make_chest,
     "throne": make_throne,
+    "alembic": make_alembic,
+    "banner": make_banner,
+    "bones": make_bones,
+    "crate": make_crate,
+    "gargoyle": make_gargoyle,
 }
 
 
@@ -410,6 +794,11 @@ def get_scene(key: str) -> Scene:
         "alchemy_cauldron": "cauldron",
         "ceo_throne": "throne",
         "treasure": "treasure_chest",
+        "alchemy_alembic": "alembic",
+        "wall_banner": "banner",
+        "bone_pile": "bones",
+        "wooden_crate": "crate",
+        "gargoyle_statue": "gargoyle",
     }
     key = aliases.get(key, key)
     if key not in BUILDERS:

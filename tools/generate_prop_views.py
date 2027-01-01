@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render true 3D sculpted orthographic 4-view sheets for the 6 props.
+"""Render true 3D sculpted orthographic 4-view sheets for the props.
 
 Output: art_src/props_views/<prop_name>_views.png (1024x1024, 2x2 grid)
 
@@ -36,6 +36,11 @@ PROPS = [
     ("prop_stack_alchemy_cauldron", "cauldron"),
     ("prop_stack_ceo_throne", "throne"),
     ("prop_stack_treasure_chest", "treasure_chest"),
+    ("prop_stack_alchemy_alembic", "alembic"),
+    ("prop_stack_wall_banner", "banner"),
+    ("prop_stack_bone_pile", "bones"),
+    ("prop_stack_wooden_crate", "crate"),
+    ("prop_stack_gargoyle_statue", "gargoyle"),
 ]
 
 VIEW_ORDER = ["top", "side", "front", "back"]
