@@ -44,9 +44,9 @@ def add(path: str, title: str, desc: str, tip: str = "", tags: str = ""):
     INFO[path] = {"title": title, "desc": desc, "tip": tip, "tags": tags}
 
 # --- Sprites: player ---
-add("sprites/janitor.png", "Janitor (Player)",
-    "The night-shift castle janitor: dented cooking-pot helmet with a gold rivet badge, purple tunic, leather apron, tired eyes, band-aid, bucket shield and a glowing lavender mop. This is the player sprite rendered on the 3D diorama at 2.92 m visual height.",
-    "Keep the full body in frame with feet at bottom-center; transparent background. 512 px is the current source size.", "player hero character mop purple")
+add("sprites/janitor.png", "Janitor (Player) — Maintenance Unit",
+    "Reworked night-shift maintenance unit from the new character sheet: olive ball cap and grey radio headset with boom mic, safety-yellow / slate-navy jumpsuit with 0xTREAM and JANITOR chest patches plus clipped STAFF ID badge, hazard bands on arms and calves, silver elbow cuffs, brown tool belt with pouches and tools, grey-olive knee pads and brown work boots and gloves. Carries a flat grey mop with a subtle violet clean-wash glow and the grey mop bucket tote. This is the player sprite rendered on the 3D diorama at 2.92 m visual height.",
+    "Keep the full body in frame with feet at bottom-center; transparent background. Current source is 492×640 RGBA (approved rework, iter-01 of review janitor_rework).", "player hero character mop maintenance jumpsuit purple")
 
 # --- Sprites: enemies ---
 ENEMY_INFO = [
@@ -122,20 +122,20 @@ add("textures/rug_infinite.png", "Mode 08 Infinite rug", "Violet futuristic runn
 # --- Props ---
 PROPS = [
     ("prop_alembic", "Alchemy alembic prop", "Round glass flask of bubbling green potion, a smaller purple flask, brass stand, connecting tube and glow. Room 4 prop; reusable lab decoration in Mode 8.", "lab alchemy flask potion"),
-    ("prop_anvil", "Anvil prop (placeholder)", "Placeholder 256x256 card: violet outlined square with a solid violet bar on a dark background. Used as the 'before' baseline for the sprite-stacked anvil upgrade review.", "anvil prop stack review placeholder"),
+    ("prop_anvil", "Anvil prop", "Sculpted 3D anvil prop: stepped plinth, waisted neck with purple rune plaques and gold stars front and back, purple side gems in gold bezels, polished top plate with an inlaid gold star and purple gem, curved horn with gold collar and heel. Approved 3D isometric render (512×512) replacing the placeholder baseline.", "anvil prop stack review 3d sculpted"),
     ("prop_banner", "0xTREAM wall banner", "Purple hanging banner with gold trim, tassels, a gold-circle mop emblem and a star. Default wall decoration: three hung along the back wall in every arena, with boss name text handled separately by the HUD.", "banner wall flag emblem"),
-    ("prop_barrel", "Wooden barrel prop", "Banded oak barrel with metal hoops, wood grain, a gold-rimmed bung and a light highlight. Side/back clutter in Courtyard, Great Hall, Armory, Alchemy Lab, Cellar and Mode 8.", "barrel wood prop"),
+    ("prop_barrel", "Wooden barrel prop", "Sculpted 3D barrel prop: bulging staved oak body, raised rim and recessed lid rings, two iron hoops, plank seams, gold-rimmed purple bung with gold sparkle and gold rim studs. Approved 3D isometric render (512×512); side/back clutter in Courtyard, Great Hall, Armory, Alchemy Lab, Cellar and Mode 8.", "barrel wood prop 3d sculpted"),
     ("prop_bones", "Bone pile prop", "Skull with cyan eyes resting over crossed long bones. Cellar prop; also used as library/back-row clutter.", "bones skull cellar prop"),
-    ("prop_bookshelf", "Bookshelf prop", "Stand-alone wooden bookcase filled with multicolored books, gold bands and a small skull topper. Prop for Royal Library, Alchemy Lab (weight 3) and Mode 8's default prop line-up.", "bookshelf books library prop"),
-    ("prop_cauldron", "Skull cauldron prop", "Iron cauldron on three legs filled with bubbling neon-green brew, skull emblem on the pot and glowing bubbles above. Prop for Alchemy Lab, Cellar and Mode 8.", "cauldron alchemy skull green prop"),
+    ("prop_bookshelf", "Bookshelf prop", "Sculpted 3D bookshelf prop: wooden carcass with side panels, plinth, cornice and two shelves; 18 colour-coded books in three rows with gold spine bands and a star-marked purple tome; ornate archive crest on top with a gothic arch tablet, purple inlay, gold star, scroll volutes, purple gems and ball finials. Approved 3D isometric render (512×512); prop for Royal Library, Alchemy Lab (weight 3) and Mode 8's default prop line-up.", "bookshelf books library prop 3d sculpted"),
+    ("prop_cauldron", "Skull cauldron prop", "Sculpted 3D cauldron prop: deep round pot on three chunky legs with gold hooves, double rim with gold studs, glowing green brew with swirl rings, two floating bubbles, curling pale alchemical gas wisps and detached puffs, skull emblem on the front and a gold belt ring with a purple gem. Approved 3D isometric render (512×512); prop for Alchemy Lab, Cellar and Mode 8.", "cauldron alchemy skull green gas bubbles prop 3d sculpted"),
     ("prop_crate", "Wooden crate prop", "Strapped brown shipping crate with diagonal braces, nails and a gold label plate. Common side prop across rooms.", "crate box wood prop"),
     ("prop_gargoyle", "Gargoyle statue prop", "Grey stone gargoyle with folded wings, horns, glowing amber eyes and a pedestal. Decorative prop in Courtyard, Cellar, Throne Room and Mode 8.", "gargoyle statue stone prop"),
     ("prop_gold_pile", "Treasure pile prop", "Open wooden chest with gems and a spilling pile of gold coins and sparkles. Throne Room prop and a bonus prop in Mode 8.", "gold treasure chest coins prop"),
     ("prop_pillar", "Stone pillar prop", "Classical grey stone column with capital, fluting, base, cracks, moss and gold studs. Two tall pillars frame the left and right corners of every arena (in addition to the 3D pilasters along the back wall).", "pillar column stone prop"),
     ("prop_table", "Banquet table prop", "Wooden feast table with red-and-gold runner, roast turkey, candles with flames, goblets, pie and bread. Theme prop for the Great Hall.", "table feast food hall prop"),
-    ("prop_throne", "Throne prop", "High-backed crimson and gold royal throne with gold star finials, gold armrests and a circular mop emblem. Hero prop for the Throne Room.", "throne chair gold red prop"),
+    ("prop_throne", "Throne prop", "Sculpted 3D gothic throne prop: tall layered backrest with outer dark-red arch and raised crimson inner arch, sculpted shoulder bulges, gold crown star finial and shoulder stars, purple/gold rosette emblem, recessed tufted cushion, thick armrests with gold pads and purple inlays, and a stepped wooden base with purple/gold inlays. Approved 3D isometric render (512×512); hero prop for the Throne Room.", "throne chair gold red prop 3d sculpted"),
     ("prop_torch", "Standing torch prop", "Wooden post with iron collar and a cartoon orange/yellow flame plus soft glow. Four are placed along the back wall in every arena, each matched to a glow sprite and an OmniLight3D.", "torch flame light prop"),
-    ("prop_treasure_chest", "Treasure chest prop (placeholder)", "Placeholder 256x256 card: gold outlined square with violet and amber blocks on a dark background. Used as the 'before' baseline for the sprite-stacked treasure chest upgrade review.", "treasure chest prop stack review placeholder"),
+    ("prop_treasure_chest", "Treasure chest prop", "Sculpted 3D treasure chest prop: wooden body with purple painted panels front, sides and back, gold feet and corner studs, thick gold lip band, barrel-vault lid with four wrap-around gold hoops, gold star badge with purple gem, gold lock plate with purple inlay and ink keyhole, and side carrying handles. Approved 3D isometric render (512×512) replacing the placeholder baseline.", "treasure chest prop stack review 3d sculpted"),
     ("prop_weapons_rack", "Weapons rack prop", "Wooden rack holding a spear, sword, axe and round purple/gold shield. Hero prop for the Armory.", "weapons rack armory prop"),
 ]
 for name, title, desc, tags in PROPS:
@@ -163,7 +163,7 @@ FX_INFO = [
     ("fx_glow", "Glow sprite", "White radial glow sprite used additively and colour-tinted for torch halos, projectile halos, boss phase auras, impacts, ambient motes and menu background glows.", "Keep white and soft so modulate/colour tinting works everywhere."),
     ("fx_ring", "Shockwave / shield ring", "White soft-edged ring used additively for the Bucket Slam shockwave, Mop Spin pulse, boss spawn/phase burst, shield bubble and impact rings.", "Keep it circular and centred; transparency is animated per instance."),
     ("fx_telegraph", "Telegraph disc", "White warning disc with a bright rim and translucent body (256 px), tinted red/gold/purple for all ground attack warnings: boss slams, falling anvils, flask rain, lava vents and summons.", "Any colour works because it is tinted in code; keep the rim stronger than the interior."),
-    ("fx_slash", "Mop slash arc", "Layered crescent slash (dark violet, lavender, white core, sparkle) used for the janitor's auto-mop swing and Mop Spin effects.", "Billboard additive sprite. Keep an arc shape with a bright leading tip."),
+    ("fx_slash", "Mop slash arc", "Layered crescent slash (dark violet, lavender, white core, sparkle) used for the janitor's Mop Combo swings, Bucket Combo bash/shockwave (gold tint) and Mop Spin effects.", "Billboard additive sprite. Keep an arc shape with a bright leading tip."),
     ("fx_bubble", "Soap bubble", "Soap bubble with translucent fill, highlight arc and violet glint. Used by Soap Dash trails, cleaning feedback bubbles and Alchemy Lab ambient particles.", "Keep it translucent with a crisp white highlight."),
     ("fx_spark", "Spark / projectile core", "Four-point white sparkle with a warm outline. Used as the bright core of hostile projectiles and for impact sparks in bursts.", "Tinted per projectile/effect colour in code."),
     ("fx_flame", "Cartoon flame", "Orange/yellow/white cartoon flame sprite (128×160) with dark outline. Embedded into the prop_torch illustration during generation; also available as a standalone flame FX.", "Keep the cartoon outline style. Not loaded directly at runtime except as part of the torch source art."),
@@ -175,9 +175,9 @@ for name, title, desc, tip in FX_INFO:
 # --- UI ---
 UI_ICONS = [
     ("icon_spin", "Mop Spin icon", "Purple swirling ring with a wooden mop and lavender/white strands. Ability button for Mop Spin (`Q`), and icon for Quick Wrists, Wide Spin, Mop Frenzy and Wide Spin chat offers.", "ability cooldown mop spin purple"),
-    ("icon_bucket", "Bucket Slam icon", "Tilted silver bucket with a gold star crest, impact motion lines and glow. Ability button for Bucket Slam (`E`); icon for Heavy Bucket, Thick Bucket and Rustproof Bucket.", "ability cooldown bucket slam gold"),
+    ("icon_bucket", "Bucket Slam icon", "Tilted silver bucket with a gold star crest, impact motion lines and glow. HUD slot for the right-click Bucket Combo and the Bucket Slam ability (`E`); icon for Heavy Bucket, Thick Bucket and Rustproof Bucket.", "ability cooldown bucket slam combo gold"),
     ("icon_soap", "Soap Dash icon", "Tilted cyan soap bar with embossed bubbles, speed streaks and floating bubbles. Ability button for Soap Dash (`Space`); icon for Extra Suds, Slippery When Clean and Turbo Soap.", "ability cooldown soap dash cyan"),
-    ("icon_mop", "Mop icon", "Diagonal wooden mop with lavender strands. Icon for Heavy Mop, Long Handle, Big Bonk and CEO Severance Package.", "upgrade mop weapon icon"),
+    ("icon_mop", "Mop icon", "Diagonal wooden mop with lavender strands. HUD slot for the left-click Mop Combo; icon for Heavy Mop, Long Handle, Big Bonk and CEO Severance Package.", "upgrade mop weapon combo icon"),
     ("icon_coin", "Coin icon", "Gold coin with a star emboss and sparkle. Gold counter, coin pickups, Overtime Pay modifier and Golden Spatula perk.", "currency gold coin icon"),
     ("icon_heart", "Heart icon", "Red heart with a pink highlight. Health bar icon, heal pickups, Healing Suds modifier and Union Health Plan upgrade.", "health heart icon"),
     ("icon_xp", "XP gem icon", "Faceted purple crystal gem with a white sparkle. XP bar icon, XP pickups and Speed Reader perk.", "xp gem level icon"),
@@ -210,7 +210,7 @@ AUDIO_INFO = {
     "shift_loop": ("Shift music loop", "104 BPM, D minor, 16 bars (~36.9 s) dungeon-shift groove: saw bass eighth notes, square arpeggio, pad chords, kick/snare/clap/hat and a simple lead motif. Plays throughout campaign shifts and Short Shift previews.", "music loop shift campaign"),
     "boss_loop": ("Boss Overtime music loop", "136 BPM, 16 bars (~28.2 s) urgent arcade loop: four-on-the-floor kick, driving saw bass, dense 16th arpeggios, snare/clap, hats and motif over Dm–Bb–Gm–A. Plays during Boss Overtime.", "music loop boss urgent"),
     "infinite_loop": ("Mode 08 Infinite music loop", "118 BPM, 16-bar (~32.5 s) synthwave loop over Am–F–C–G with pulsing square arps, kick/clap/hats, pads and echo. Plays in 0xTREAM Infinite.", "music loop infinite synthwave"),
-    "sfx_swing": ("Mop swing SFX", "Short filtered-noise whoosh with a rising whistle; played with slight random pitch on every auto-mop swing.", "sfx whoosh mop"),
+    "sfx_swing": ("Mop swing SFX", "Short filtered-noise whoosh with a rising whistle; played with slight random pitch on every Mop Combo swing.", "sfx whoosh mop"),
     "sfx_hit": ("Hit SFX", "Punchy low thump plus click noise; plays when mop/spin/slam/dash damage connects.", "sfx hit impact"),
     "sfx_hurt": ("Player hurt SFX", "Descending buzzy saw growl with a noise transient; plays when the janitor takes non-DoT damage.", "sfx hurt damage"),
     "sfx_dash": ("Soap Dash SFX", "Airy noise sweep with a rising sine whoosh; plays when Soap Dash activates.", "sfx dash soap movement"),
@@ -440,6 +440,149 @@ def public_asset(e: dict) -> dict:
     }
 
 
+def _fmt_stamp(ts: str) -> str:
+    """Turn an ISO timestamp like 2027-01-01T18:52:30Z into a short readable date."""
+    txt = str(ts or "").strip()
+    if not txt:
+        return ""
+    try:
+        dt = datetime.fromisoformat(txt.replace("Z", "+00:00"))
+        return dt.strftime("%b %d, %Y · %H:%M UTC")
+    except Exception:
+        return txt
+
+
+def build_shipped_cards(reviews_payload: dict) -> str:
+    """Cards for reviews that are already applied to the live game (newest first)."""
+    applied = [r for r in reviews_payload.get("reviews", []) if r.get("status") == "applied"]
+    applied.sort(key=lambda r: str(r.get("applied_at") or r.get("updated_at") or ""), reverse=True)
+    if not applied:
+        return '<div class="coming-empty"><strong>No applied upgrades yet.</strong>Approved review passes will show up here as soon as they are copied into the game.</div>'
+    cards = []
+    for r in applied:
+        title = html.escape(str(r.get("title") or r["id"]), quote=True)
+        gp = html.escape(str(r.get("game_path") or ""), quote=True)
+        href = html.escape(str(r.get("comparison_url") or "#"), quote=True)
+        preview = str(r.get("preview_url") or "")
+        if preview:
+            thumb = f'<img loading="lazy" src="{html.escape(preview, quote=True)}" alt="After image for {title}" draggable="false">'
+        else:
+            glyph = "♪" if r.get("kind") == "audio" else "◈"
+            thumb = f'<span class="ship-glyph" aria-hidden="true">{glyph}</span>'
+        when = _fmt_stamp(str(r.get("applied_at") or r.get("updated_at") or ""))
+        meta_bits = [f"Iter {int(r.get('latest_iteration') or 1):02d}", "review " + str(r.get("id") or "")]
+        if when:
+            meta_bits.append("applied " + when)
+        cards.append(
+            f'<a class="ship-card" href="{href}" target="_blank" rel="noopener" title="Open the applied comparison for {title}">'
+            f'<span class="ship-thumb">{thumb}</span>'
+            f'<span class="ship-body"><span class="ship-tag">Applied</span>'
+            f'<strong class="ship-title">{title}</strong>'
+            f'<code class="ship-path">{gp}</code>'
+            f'<span class="ship-meta">{html.escape(" · ".join(meta_bits))}</span></span></a>'
+        )
+    return "\n".join(cards)
+
+
+def build_pending_cards(reviews_payload: dict) -> str:
+    """Compact queue of reviews still waiting on a decision or on being applied."""
+    active = [r for r in reviews_payload.get("reviews", []) if r.get("status") in ("awaiting-approval", "improve", "approved")]
+    active.sort(key=lambda r: str(r.get("updated_at") or r.get("created_at") or ""), reverse=True)
+    if not active:
+        return ('<div class="coming-empty"><strong>Nothing waiting in the review queue right now.</strong>'
+                'When a new candidate is prepared, it lands here and in <a href="asset_overview.html#approvals">Pending approvals</a> — '
+                'where you can open the comparison or vote Approve / Improve right from the card.</div>')
+    cards = []
+    for r in active:
+        title = html.escape(str(r.get("title") or r["id"]), quote=True)
+        status = html.escape(str(r.get("status") or ""), quote=True)
+        label = html.escape(str(r.get("status_label") or r.get("status") or ""), quote=True)
+        href = html.escape(str(r.get("comparison_url") or "asset_overview.html#approvals"), quote=True)
+        preview = str(r.get("preview_url") or "")
+        thumb = (f'<img loading="lazy" src="{html.escape(preview, quote=True)}" alt="Candidate for {title}" draggable="false">'
+                 if preview else '<span class="ship-glyph" aria-hidden="true">◈</span>')
+        cards.append(
+            f'<a class="ship-card pending-card" data-status="{status}" href="{href}" target="_blank" rel="noopener">'
+            f'<span class="ship-thumb">{thumb}</span>'
+            f'<span class="ship-body"><span class="ship-tag status">{label}</span>'
+            f'<strong class="ship-title">{title}</strong>'
+            f'<span class="ship-meta">review {html.escape(str(r.get("id") or ""))} · iter {int(r.get("latest_iteration") or 1):02d}</span></span></a>'
+        )
+    return "\n".join(cards)
+
+
+def build_build_status_html() -> str:
+    """Short factual build status for the project overview page."""
+    checks = [
+        ("Web export", ROOT / "builds" / "web" / "index.html", "builds/web/index.html"),
+        ("Windows export", ROOT / "builds" / "windows" / "DungeonCorp.exe", "builds/windows/DungeonCorp.exe"),
+        ("Web ZIP", ROOT / "builds" / "0xtream_DungeonCorp_web.zip", "builds/0xtream_DungeonCorp_web.zip"),
+        ("Windows ZIP", ROOT / "builds" / "0xtream_DungeonCorp_windows.zip", "builds/0xtream_DungeonCorp_windows.zip"),
+    ]
+    rows = []
+    for label, path, rel in checks:
+        if path.is_file():
+            when = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%b %d, %Y · %H:%M UTC")
+            size = fmt_size(path.stat().st_size)
+            rows.append(
+                f'<li class="build-row"><span class="build-dot ready"></span><span class="build-name">{html.escape(label)}</span>'
+                f'<span class="build-meta">{html.escape(size)} · built {html.escape(when)}</span>'
+                f'<code>{html.escape(rel)}</code></li>'
+            )
+        else:
+            rows.append(
+                f'<li class="build-row"><span class="build-dot"></span><span class="build-name">{html.escape(label)}</span>'
+                f'<span class="build-meta">not built yet</span><code>{html.escape(rel)}</code></li>'
+            )
+    return '<ul class="build-list">' + "".join(rows) + '</ul>'
+
+
+def build_remaining_props_html(reviews_payload: dict) -> str:
+    """Props that have not received an approved 3D-sculpt pass yet."""
+    upgraded = {str(r.get("game_path") or "") for r in reviews_payload.get("reviews", []) if r.get("status") == "applied"}
+    remaining = []
+    for name, title, _desc, _tags in PROPS:
+        if f"textures/{name}.png" not in upgraded:
+            remaining.append(title.replace(" prop", ""))
+    if not remaining:
+        return '<span class="prop-chip done">Every prop has an approved 3D pass.</span>'
+    return "".join(f'<span class="prop-chip">{html.escape(t)}</span>' for t in remaining)
+
+
+def build_project_overview(entries: list[dict], total_logs: int, total_size: int, reviews_payload: dict, generated: str) -> None:
+    """Write art_src/project_overview.html — what we have and what's coming soon."""
+    template_fp = ROOT / "tools" / "project_overview_template.html"
+    if not template_fp.exists():
+        return
+    counts = reviews_payload.get("counts", {})
+    pending_count = int(counts.get("pending", 0))
+    applied_count = int(counts.get("applied", 0))
+    cat_bits = []
+    for c in CATEGORIES:
+        n = sum(1 for e in entries if e["cat"] == c)
+        cat_bits.append(f'<span class="cat-pill"><strong>{n}</strong> {html.escape(c)}</span>')
+    replacements = {
+        "__GENERATED__": generated,
+        "__TOTAL__": str(len(entries)),
+        "__TOTAL_SIZE__": fmt_size(total_size),
+        "__TOTAL_LOGS__": str(total_logs),
+        "__APPLIED_COUNT__": str(applied_count),
+        "__PENDING_COUNT__": str(pending_count),
+        "__PENDING_HIDDEN__": "" if pending_count else " hidden",
+        "__CATEGORY_BREAKDOWN__": "".join(cat_bits),
+        "__SHIPPED_CARDS__": build_shipped_cards(reviews_payload),
+        "__PENDING_CARDS__": build_pending_cards(reviews_payload),
+        "__BUILD_STATUS_HTML__": build_build_status_html(),
+        "__REMAINING_PROPS_HTML__": build_remaining_props_html(reviews_payload),
+    }
+    page = template_fp.read_text(encoding="utf-8")
+    for k, v in replacements.items():
+        page = page.replace(k, v)
+    out = ASSETS.parent / "project_overview.html"
+    out.write_text(page, encoding="utf-8")
+    print(f"Wrote {out} ({out.stat().st_size / 1024:.1f} KB) — project overview ({applied_count} applied, {pending_count} pending).")
+
+
 def main():
     if not ASSETS.exists():
         raise SystemExit(f"Asset copy not found at {ASSETS}. Copy assets/ to art_src/game_assets first.")
@@ -493,6 +636,7 @@ def main():
         row = {k: e[k] for k in ("rel", "cat", "group", "title", "desc", "tip", "size", "dims", "kind", "log_count")}
         index.append(row)
     (ASSETS.parent / "asset_index.json").write_text(json.dumps(index, indent=2, ensure_ascii=False), encoding="utf-8")
+    build_project_overview(entries, total_logs, total_size, reviews_payload, generated)
 
 
 if __name__ == "__main__":

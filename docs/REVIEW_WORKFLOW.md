@@ -86,6 +86,8 @@ python tools/review_server.py --port 8770 --root art_src
 - **Presentation link:** `http://127.0.0.1:8770/` (or `/overview`) serves the Asset Overview directly. Its **Pending approvals** page (`/#approvals`) is generated from `art_src/reviews/` and refreshes live from `GET /api/reviews`; offline it falls back to the snapshot embedded at page build (including the Magic wand recommendations).
 - **Demo link:** the overview's **▶ Launch demo test** button opens `http://127.0.0.1:8770/demo/`, which serves the exported playable web build from `builds/web/` (override with `--demo-root`). `GET /api/demo` reports availability and any missing build files.
 - **Review links:** `http://127.0.0.1:8770/reviews/<id>/` redirects to the latest `comparison.html`; `.../iter-NN/comparison.html` opens a specific pass.
+- **Project overview & navigation:** `http://127.0.0.1:8770/project` (alias `/roadmap`) serves the generated Project Overview — what we have (shipped content, builds, applied upgrades) and what's coming soon (live review queue + roadmap). `GET /assets` aliases the Asset Overview and `GET /approvals` redirects to its Pending approvals view. Every page has a **← Back** button plus links to Overview, Assets and Pending approvals.
+- **Vote from here:** pending approvals cards on the overview have **✓ Approve** / **✎ Improve…** controls, so a decision can be cast without opening the comparison page. When the review server is running, the vote saves directly to `decision.json` (also from the published static overview via `http://127.0.0.1:8770`); when it is unreachable the vote is kept in the browser with Download / Copy decision fallbacks. `GET /api/reviews`, `GET /api/recommendations`, `GET /api/demo` and `POST /api/decision` are CORS-enabled for that external use.
 - Writes decisions to `art_src/reviews/<id>/iter-NN/decision.json`.
 - Health check: `curl http://127.0.0.1:8770/api/health`
 - While working in this session the server is kept running persistently.
@@ -108,6 +110,7 @@ python tools/build_review.py `
 - `--kind` is `auto | image | audio | other`; images get side-by-side + wipe compare, audio gets before/after players.
 - `--agent` is the signature written into the asset's signed work log; use your real agent name/model.
 - The script prints `REVIEW_READY`, the file path and the browser URL, appends a `proposal` entry to `art_src/logs/<game-path>.md`, and rebuilds the Asset Overview. It never edits `assets/`.
+- `python tools/build_review.py --refresh-existing` re-renders every existing `comparison.html` with the current `tools/review_template.html` (keeping candidates, notes, history and decisions) — use it after changing the review page layout or navigation.
 
 ### Magic wand — recommended improvements
 

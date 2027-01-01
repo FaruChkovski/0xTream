@@ -198,19 +198,152 @@ def history_html(review_root: Path, current_iter: int) -> str:
     return '<ol class="history-list">' + "".join(items) + "</ol>"
 
 
+def human_from_iso(iso: str) -> str:
+    txt = str(iso or "").strip()
+    if not txt:
+        return human_time()
+    try:
+        dt = datetime.fromisoformat(txt.replace("Z", "+00:00"))
+        return dt.strftime("%Y-%m-%d %H:%M UTC")
+    except Exception:
+        return txt
+
+
+def _candidate_file(folder: Path, prefix: str) -> Path | None:
+    if not folder.is_dir():
+        return None
+    for p in sorted(folder.iterdir(), key=lambda x: x.name):
+        if p.is_file() and p.name.startswith(prefix):
+            return p
+    return None
+
+
+def render_review_page(review_root: Path, iter_dir: Path, pass_data: dict, brief_text: str = "") -> Path:
+    """Render iter-NN/comparison.html from pass.json + the current review_template.html."""
+    rid = str(pass_data.get("review_id") or review_root.name)
+    iteration = int(pass_data.get("iteration") or int(iter_dir.name.split("-")[1]))
+    title = str(pass_data.get("title") or pass_data.get("review_id") or rid.replace("_", " ").title())
+    game_path = str(pass_data.get("game_path") or "").replace("\\", "/").lstrip("/")
+    kind = str(pass_data.get("kind") or "image")
+    notes = str(pass_data.get("notes") or "")
+    created = str(pass_data.get("created_at") or "")
+    before_file = _candidate_file(iter_dir / "before", "before")
+    after_file = _candidate_file(iter_dir / "after", "after")
+    if not before_file or not after_file:
+        raise FileNotFoundError(f"missing before/after candidate in {iter_dir}")
+    before_name = str(pass_data.get("before_original") or before_file.name)
+    after_name = str(pass_data.get("after_original") or after_file.name)
+    before_desc = str(pass_data.get("before_desc") or describe_media(before_file))
+    after_desc = str(pass_data.get("after_desc") or describe_media(after_file))
+    before_rel = f"before/{before_file.name}"
+    after_rel = f"after/{after_file.name}"
+    config = {
+        "review_id": rid, "iteration": iteration, "title": title, "game_path": game_path, "kind": kind,
+        "api_fallback": f"http://127.0.0.1:{REVIEW_PORT}",
+    }
+    notes_html = esc(notes).replace("\n", "<br>") if notes else '<span class="muted">No change notes were provided for this pass.</span>'
+    brief_block = ""
+    if brief_text.strip():
+        brief_block = (
+            '<section class="side-card brief-card"><h2>Original brief</h2>'
+            f'<pre class="brief-text">{esc(brief_text.strip())}</pre></section>'
+        )
+    template = (ROOT / "tools" / "review_template.html").read_text(encoding="utf-8")
+    tokens = {
+        "__PAGE_TITLE__": esc(f"{title} · Iteration {iteration:02d} — 0xTREAM Asset Review"),
+        "__TITLE__": esc(title),
+        "__REVIEW_ID__": esc(rid),
+        "__ITERATION__": str(iteration),
+        "__ITERATION_PAD__": f"{iteration:02d}",
+        "__GAME_PATH__": esc(game_path),
+        "__CREATED__": esc(human_from_iso(created)),
+        "__KIND__": esc(kind),
+        "__BEFORE_ORIGINAL__": esc(before_name),
+        "__AFTER_ORIGINAL__": esc(after_name),
+        "__NOTES_HTML__": notes_html,
+        "__BRIEF_BLOCK__": brief_block,
+        "__IMAGE_UI__": image_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc),
+        "__AUDIO_UI__": audio_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc),
+        "__OTHER_UI__": other_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc),
+        "__HISTORY_HTML__": history_html(review_root, iteration),
+        "__CONFIG_JSON__": json.dumps(config).replace("</", "<\\/"),
+    }
+    for k, v in tokens.items():
+        template = template.replace(k, v)
+    out_fp = iter_dir / "comparison.html"
+    out_fp.write_text(template, encoding="utf-8")
+    return out_fp
+
+
+def refresh_existing_pages() -> int:
+    """Re-render every existing comparison.html with the current review_template.html."""
+    reviews_root = ROOT / "art_src" / "reviews"
+    refreshed = 0
+    if not reviews_root.is_dir():
+        return 0
+    for review_root in sorted(p for p in reviews_root.iterdir() if p.is_dir()):
+        brief_fp = review_root / "brief.md"
+        brief_text = brief_fp.read_text(encoding="utf-8", errors="replace") if brief_fp.exists() else ""
+        meta = {}
+        meta_fp = review_root / "meta.json"
+        if meta_fp.exists():
+            try:
+                meta = json.loads(meta_fp.read_text(encoding="utf-8"))
+            except Exception:
+                meta = {}
+        for iter_dir in sorted(p for p in review_root.glob("iter-*") if p.is_dir()):
+            pass_fp = iter_dir / "pass.json"
+            if not pass_fp.exists():
+                continue
+            try:
+                pass_data = json.loads(pass_fp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            # Fill gaps from meta.json for older passes.
+            pass_data.setdefault("review_id", review_root.name)
+            pass_data.setdefault("iteration", int(iter_dir.name.split("-")[1]))
+            if not pass_data.get("title"):
+                pass_data["title"] = meta.get("title") or review_root.name.replace("_", " ").title()
+            if not pass_data.get("game_path"):
+                pass_data["game_path"] = meta.get("game_path") or ""
+            if not pass_data.get("kind"):
+                pass_data["kind"] = meta.get("kind") or "image"
+            try:
+                render_review_page(review_root, iter_dir, pass_data, brief_text)
+                refreshed += 1
+            except Exception as exc:
+                print(f"WARNING: could not refresh {iter_dir}: {exc}", file=sys.stderr)
+    return refreshed
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build an asset before/after review page")
-    ap.add_argument("--id", required=True, help="Review id, lowercase letters/numbers/_/- (e.g. janitor_mop)")
+    ap.add_argument("--id", default=None, help="Review id, lowercase letters/numbers/_/- (e.g. janitor_mop)")
     ap.add_argument("--title", default=None, help="Human title of this review")
-    ap.add_argument("--game-path", required=True, help="Asset path inside assets/, e.g. sprites/janitor.png")
+    ap.add_argument("--game-path", default=None, help="Asset path inside assets/, e.g. sprites/janitor.png")
     ap.add_argument("--before", default=None, help="Before file (defaults to live asset at assets/<game-path>)")
-    ap.add_argument("--after", required=True, help="Candidate upgrade file for this iteration")
+    ap.add_argument("--after", default=None, help="Candidate upgrade file for this iteration")
     ap.add_argument("--notes", default="", help="What changed in this pass")
     ap.add_argument("--brief-file", default=None, help="Optional markdown/text brief attached to the review")
     ap.add_argument("--kind", choices=["auto", "image", "audio", "other"], default="auto")
     ap.add_argument("--iteration", type=int, default=None, help="Iteration number (default: next available)")
     ap.add_argument("--agent", default="OpenCode agent", help="Agent signature recorded in the asset's signed work log (e.g. \"OpenCode · DeepSeek V4.1 Flash\")")
+    ap.add_argument("--refresh-existing", action="store_true", help="Re-render all existing comparison.html pages from the current review_template.html (keeps candidates, notes and decisions)")
     args = ap.parse_args(argv)
+
+    if args.refresh_existing:
+        count = refresh_existing_pages()
+        print(f"REFRESHED {count} comparison page(s) with tools/review_template.html")
+        return 0
+    if not args.id:
+        print("ERROR: --id is required (or use --refresh-existing)", file=sys.stderr)
+        return 2
+    if not args.game_path:
+        print("ERROR: --game-path is required", file=sys.stderr)
+        return 2
+    if not args.after:
+        print("ERROR: --after is required", file=sys.stderr)
+        return 2
 
     if not REVIEW_ID_RE.match(args.id):
         print("ERROR: --id must match ^[a-z0-9][a-z0-9_-]{0,63}$", file=sys.stderr)
@@ -302,43 +435,7 @@ def main(argv=None) -> int:
     }
     meta_fp.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    before_rel = f"before/{before_name}"
-    after_rel = f"after/{after_name}"
-    config = {
-        "review_id": args.id, "iteration": iteration, "title": title, "game_path": game_path, "kind": kind,
-        "api_fallback": f"http://127.0.0.1:{REVIEW_PORT}",
-    }
-    notes_html = esc(notes).replace("\n", "<br>") if notes else '<span class="muted">No change notes were provided for this pass.</span>'
-    brief_block = ""
-    if brief_text:
-        brief_block = (
-            '<section class="side-card brief-card"><h2>Original brief</h2>'
-            f'<pre class="brief-text">{esc(brief_text)}</pre></section>'
-        )
-    template = (ROOT / "tools" / "review_template.html").read_text(encoding="utf-8")
-    tokens = {
-        "__PAGE_TITLE__": esc(f"{title} · Iteration {iteration:02d} — 0xTREAM Asset Review"),
-        "__TITLE__": esc(title),
-        "__REVIEW_ID__": esc(args.id),
-        "__ITERATION__": str(iteration),
-        "__ITERATION_PAD__": f"{iteration:02d}",
-        "__GAME_PATH__": esc(game_path),
-        "__CREATED__": esc(human),
-        "__KIND__": kind,
-        "__BEFORE_ORIGINAL__": esc(before_src.name),
-        "__AFTER_ORIGINAL__": esc(after_src.name),
-        "__NOTES_HTML__": notes_html,
-        "__BRIEF_BLOCK__": brief_block,
-        "__IMAGE_UI__": image_ui(kind, before_rel, after_rel, before_src.name, after_src.name, pass_data["before_desc"], pass_data["after_desc"]),
-        "__AUDIO_UI__": audio_ui(kind, before_rel, after_rel, before_src.name, after_src.name, pass_data["before_desc"], pass_data["after_desc"]),
-        "__OTHER_UI__": other_ui(kind, before_rel, after_rel, before_src.name, after_src.name, pass_data["before_desc"], pass_data["after_desc"]),
-        "__HISTORY_HTML__": history_html(review_root, iteration),
-        "__CONFIG_JSON__": json.dumps(config).replace("</", "<\\/"),
-    }
-    for k, v in tokens.items():
-        template = template.replace(k, v)
-    out_fp = iter_dir / "comparison.html"
-    out_fp.write_text(template, encoding="utf-8")
+    out_fp = render_review_page(review_root, iter_dir, pass_data, brief_text)
 
     local_rel = out_fp.relative_to(ROOT / "art_src").as_posix()
     url = f"http://127.0.0.1:{REVIEW_PORT}/{local_rel}"

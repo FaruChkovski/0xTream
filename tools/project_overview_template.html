@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0xTREAM — Project Overview — What we have &amp; what's coming soon</title>
+<link rel="icon" type="image/png" href="game_assets/ui/icon.png">
+<style>
+@font-face { font-family: 'Lilita One'; src: url('game_assets/fonts/LilitaOne-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('game_assets/fonts/Nunito-Variable.ttf') format('truetype'); font-weight: 100 1000; font-display: swap; }
+:root {
+  --bg: #0d0a18; --bg-soft: #131022; --panel: #181329; --panel-2: #1f1934; --panel-3: #27203f;
+  --line: #302753; --line-2: #43376c; --text: #f4f0fb; --muted: #b9afd0; --dim: #8d82a8;
+  --gold: #f5b53b; --gold-soft: #ffe2a1; --purple: #a78bfa; --purple-soft: #d5c8ff;
+  --green: #86e5ae; --blue: #8fd7f5; --red: #ff9c9c; --orange: #fbbf6e;
+  --checker: repeating-conic-gradient(#1b1530 0% 25%, #120e22 0% 50%) 50% / 22px 22px;
+  --shadow: 0 12px 32px rgba(0, 0, 0, .32); --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text);
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.55;
+  background:
+    radial-gradient(1000px 520px at 88% -12%, rgba(139, 92, 246, .16), transparent 65%),
+    radial-gradient(800px 480px at -8% 108%, rgba(245, 158, 11, .07), transparent 62%),
+    var(--bg);
+}
+::selection { background: rgba(245, 181, 59, .32); }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: #0b0816; }
+::-webkit-scrollbar-thumb { background: #3b2f5e; border-radius: 99px; border: 2px solid #0b0816; }
+::-webkit-scrollbar-thumb:hover { background: #534284; }
+button, input, select, textarea { font: inherit; color: inherit; }
+code { font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; }
+a { color: var(--gold-soft); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Top bar (matches the Asset Overview) ---------- */
+.topbar { position: sticky; top: 0; z-index: 30; background: rgba(13, 10, 24, .85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.topbar-inner { max-width: 1320px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; border-radius: 12px; }
+.brand img { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name { font-family: 'Lilita One', sans-serif; font-size: 19px; letter-spacing: .7px; color: var(--gold-soft); }
+.brand-sub { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.page-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: #0e0a1c; }
+.view-tab { display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 800; font-size: 13.5px; padding: 6px 13px; border-radius: 9px; cursor: pointer; white-space: nowrap; text-decoration: none; transition: all .14s ease; }
+.view-tab:hover { color: var(--text); }
+.view-tab.active { color: var(--gold-soft); background: #36266b; border-color: var(--gold); }
+.count-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 99px; background: var(--gold); color: #1b122b; font: 800 12px 'Nunito', sans-serif; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; user-select: none;
+  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); text-decoration: none;
+  border-radius: 11px; padding: 8px 13px; font-weight: 800; font-size: 13.5px; transition: background .14s ease, border-color .14s ease, transform .1s ease;
+}
+.btn:hover { background: var(--panel-3); border-color: var(--purple); }
+.btn:active { transform: translateY(1px); }
+.btn-ghost { background: transparent; border-color: var(--line); }
+.btn-primary { border-color: var(--gold); background: linear-gradient(180deg, #7a4fdd, #542ead); color: #fff; }
+.btn-primary:hover { background: linear-gradient(180deg, #8b60ec, #6338c2); }
+.btn-demo { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 181, 59, .12); }
+.btn-demo.btn-unavailable { opacity: .55; border-style: dashed; box-shadow: none; }
+.btn-back { white-space: nowrap; }
+
+/* ---------- Layout ---------- */
+.wrap { max-width: 1320px; margin: 0 auto; padding: 32px 24px 56px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 26px; align-items: end; margin-bottom: 30px; }
+.eyebrow { margin: 0 0 6px; text-transform: uppercase; letter-spacing: 1.1px; font-size: 12px; font-weight: 800; color: var(--purple-soft); }
+.hero h1 { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.02; margin: 0 0 12px; color: var(--gold-soft); letter-spacing: .3px; }
+.hero h1 span { color: var(--purple-soft); }
+.lead { margin: 0 0 18px; color: var(--muted); font-size: 16.5px; line-height: 1.58; max-width: 68ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 15px; min-width: 112px; }
+.stat strong { display: block; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--gold-soft); white-space: nowrap; }
+.stat span { font-size: 11.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--dim); font-weight: 800; }
+.section { margin-top: 34px; }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.section-head h2 { margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: clamp(27px, 3.2vw, 38px); line-height: 1.05; color: var(--text); }
+.section-head h2 em { font-style: normal; color: var(--gold-soft); }
+.section-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 84ch; }
+.section-tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 4px 11px; font-size: 12px; font-weight: 800; border: 1px solid var(--line-2); background: var(--panel); color: var(--muted); white-space: nowrap; }
+.section-tag.have { color: var(--green); border-color: rgba(134, 229, 174, .4); background: rgba(134, 229, 174, .08); }
+.section-tag.next { color: var(--purple-soft); border-color: rgba(167, 139, 250, .4); background: rgba(167, 139, 250, .1); }
+.card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 17px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); min-width: 0; }
+.card.wide { grid-column: span 2; }
+.card.full { grid-column: 1 / -1; }
+.card h3 { margin: 0 0 4px; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 21px; line-height: 1.12; color: #fff; }
+.card-kicker { margin: 0 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--purple-soft); }
+.card p { margin: 0 0 10px; color: var(--muted); font-size: 13.8px; line-height: 1.55; }
+.card p:last-child { margin-bottom: 0; }
+.fact-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; }
+.fact-list li { position: relative; padding-left: 18px; color: #e4dcf5; font-size: 13.8px; line-height: 1.48; }
+.fact-list li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(245, 181, 59, .5); }
+.fact-list li strong { color: var(--gold-soft); }
+.fact-list li.next::before { background: var(--purple); box-shadow: 0 0 8px rgba(167, 139, 250, .5); }
+.cat-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.cat-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.cat-pill strong { color: var(--gold-soft); font-weight: 900; }
+.link-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+
+/* Shipped upgrade gallery */
+.ship-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 12px; }
+.ship-card { display: flex; gap: 11px; align-items: center; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); text-decoration: none; color: inherit; transition: transform .14s ease, border-color .14s ease; min-width: 0; }
+.ship-card:hover { transform: translateY(-2px); border-color: var(--purple); }
+.ship-thumb { flex: 0 0 auto; width: 86px; height: 86px; border-radius: 11px; border: 1px solid var(--line); background: var(--checker); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ship-thumb img { max-width: 88%; max-height: 82px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .45)); }
+.ship-glyph { font-family: 'Lilita One', sans-serif; font-size: 32px; color: var(--purple-soft); }
+.ship-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ship-tag { align-self: flex-start; display: inline-flex; border-radius: 99px; padding: 1px 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; color: var(--green); border: 1px solid rgba(134, 229, 174, .4); background: rgba(134, 229, 174, .09); }
+.ship-tag.status { color: var(--gold-soft); border-color: rgba(245, 181, 59, .45); background: rgba(245, 181, 59, .1); }
+.ship-title { font-size: 14px; line-height: 1.25; color: #fff; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ship-path { font-size: 11px; color: var(--blue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ship-meta { font-size: 11.5px; color: var(--dim); line-height: 1.35; }
+.coming-empty { grid-column: 1 / -1; padding: 18px; border-radius: 14px; border: 1px dashed var(--line-2); background: rgba(24, 19, 41, .55); color: var(--muted); font-size: 13.8px; line-height: 1.55; }
+.coming-empty strong { display: block; color: var(--gold-soft); font-size: 15px; margin-bottom: 3px; }
+.coming-empty a { font-weight: 800; }
+
+/* Coming soon roadmap */
+.roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.roadmap-card { position: relative; background: linear-gradient(180deg, #1b1533, #151026); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 17px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); }
+.roadmap-card.next-up { border-color: rgba(167, 139, 250, .55); }
+.roadmap-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.roadmap-status { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 2px 9px; font-size: 11px; font-weight: 800; letter-spacing: .25px; text-transform: uppercase; border: 1px solid var(--line-2); color: var(--muted); background: rgba(255, 255, 255, .03); white-space: nowrap; }
+.roadmap-status.status-next { color: var(--purple-soft); border-color: rgba(167, 139, 250, .45); background: rgba(167, 139, 250, .1); }
+.roadmap-status.status-planned { color: var(--gold-soft); border-color: rgba(245, 181, 59, .45); background: rgba(245, 181, 59, .1); }
+.roadmap-status.status-qa { color: var(--blue); border-color: rgba(143, 215, 245, .4); background: rgba(143, 215, 245, .08); }
+.roadmap-status.status-optional { color: var(--muted); border-style: dashed; }
+.roadmap-eta { margin-left: auto; font-size: 11.5px; color: var(--dim); font-weight: 700; white-space: nowrap; }
+.roadmap-card h3 { margin: 0; }
+.roadmap-card p { margin: 0; }
+.prop-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.prop-chip { display: inline-flex; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font-size: 12px; font-weight: 700; }
+.prop-chip.done { color: var(--green); border-color: rgba(134, 229, 174, .4); }
+
+/* Build status */
+.build-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.build-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(14, 10, 28, .5); font-size: 12.5px; }
+.build-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: 0 0 auto; }
+.build-dot.ready { background: var(--green); box-shadow: 0 0 8px rgba(134, 229, 174, .7); }
+.build-name { font-weight: 800; color: var(--text); }
+.build-meta { color: var(--muted); }
+.build-row code { margin-left: auto; color: var(--blue); font-size: 11px; overflow-wrap: anywhere; }
+
+.footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; color: var(--dim); font-size: 12.5px; }
+.footer code { color: var(--muted); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.footer-links a { color: var(--muted); font-weight: 700; text-decoration: none; }
+.footer-links a:hover { color: var(--gold-soft); text-decoration: underline; }
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(12px); z-index: 99; padding: 9px 16px; border-radius: 99px; background: #2a2047; border: 1px solid var(--gold); color: var(--gold-soft); font-weight: 800; font-size: 13.5px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; }
+  .card-grid { grid-template-columns: 1fr 1fr; }
+  .card.wide { grid-column: 1 / -1; }
+  .topbar-inner { flex-wrap: wrap; }
+  .page-nav { order: 3; width: 100%; justify-content: center; }
+}
+@media (max-width: 680px) {
+  .topbar-inner { padding: 10px 16px; }
+  .wrap { padding: 24px 16px 46px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .build-row code { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="project_overview.html" aria-label="0xTREAM Project Overview — back to top">
+      <img src="game_assets/ui/icon.png" alt="" width="40" height="40">
+      <span class="brand-text"><span class="brand-name">0xTREAM</span><span class="brand-sub">Project Overview</span></span>
+    </a>
+    <nav class="page-nav" aria-label="Site pages">
+      <a class="view-tab active" href="project_overview.html" aria-current="page">Overview</a>
+      <a class="view-tab" href="asset_overview.html">Assets</a>
+      <a class="view-tab" href="asset_overview.html#approvals">Pending approvals <span class="count-pill" id="navApprovalsCount"__PENDING_HIDDEN__>__PENDING_COUNT__</span></a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-back" id="btnBack" type="button" title="Go back to the previous page">← Back</button>
+      <button class="btn btn-demo" id="btnLaunchDemo" type="button" title="Open the playable web demo in a new tab">▶ Launch demo test</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Chat vs. Streamer: Dungeon Corp · 0xTREAM</p>
+      <h1>What we have, <span>and what's coming soon.</span></h1>
+      <p class="lead">A live snapshot of the build: everything that already ships in the jam version of <strong>Chat vs. Streamer: Dungeon Corp</strong>, the upgrades already approved and applied, and the work queued next.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="asset_overview.html">Browse all assets →</a>
+        <a class="btn" href="asset_overview.html#approvals">🗳 Pending approvals &amp; voting</a>
+        <a class="btn btn-ghost" href="#coming-soon">What's coming soon ↓</a>
+      </div>
+    </div>
+    <div class="stats" aria-label="Project stats">
+      <div class="stat"><strong>__TOTAL__</strong><span>art, audio &amp; font assets</span></div>
+      <div class="stat"><strong>__TOTAL_LOGS__</strong><span>signed work log entries</span></div>
+      <div class="stat"><strong>__APPLIED_COUNT__</strong><span>approved upgrades shipped</span></div>
+      <div class="stat"><strong>7 × 10</strong><span>rooms × minutes of campaign</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="what-we-have" aria-labelledby="haveTitle">
+    <div class="section-head">
+      <div>
+        <h2 id="haveTitle">✅ What we have</h2>
+        <p>Everything below is already in the project, generated from the shipping files and the signed work logs.</p>
+      </div>
+      <span class="section-tag have">Shipped in the build</span>
+    </div>
+
+    <div class="card-grid">
+      <article class="card">
+        <p class="card-kicker">The game</p>
+        <h3>Chat vs. Streamer: Dungeon Corp</h3>
+        <p>A 2.5D action-roguelike arena survivor for Asmongold's AI Game Jam 2027. Clean seven cursed rooms while a simulated Live Chat votes on buffs, swarms and pranks.</p>
+        <ul class="fact-list">
+          <li><strong>7 rooms × 10 minutes</strong> (8:00 shift + 2:00 Boss Overtime)</li>
+          <li><strong>7 unique bosses</strong> with two phases and telegraphed attacks</li>
+          <li><strong>20 enemies</strong> across 5 AI archetypes + elite variants</li>
+          <li><strong>17 chat modifiers</strong>, 15 upgrades, 7 permanent perks</li>
+          <li><strong>Mode 08: 0xTREAM Infinite</strong> + 3:00 Short Shift previews</li>
+          <li><strong>Manual mouse combos</strong> (3-hit Mop Combo, 2-hit Bucket Combo), aim marker, three abilities</li>
+          <li>Keyboard + gamepad, simulated chat with 35 chatters, no network needed</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <p class="card-kicker">Art, audio &amp; fonts</p>
+        <h3>__TOTAL__ original assets · __TOTAL_SIZE__</h3>
+        <p>Every sprite, texture, icon, sound effect, music loop and font license ships in the project and is documented in the Asset Overview with a signed work log.</p>
+        <div class="cat-row" aria-label="Asset categories">__CATEGORY_BREAKDOWN__</div>
+        <div class="link-row">
+          <a class="btn btn-sm btn-primary" href="asset_overview.html">Open Asset Overview →</a>
+          <a class="btn btn-sm btn-ghost" href="asset_overview.html#asset=sprites%2Fjanitor.png">Janitor sprite</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="card-kicker">Builds &amp; QA</p>
+        <h3>Ready for Web, Windows &amp; gamepad</h3>
+        <p>Both exports are built from the same Godot 4.8 project. Data validation and the quick headless bot smoke suite pass on every change.</p>
+        __BUILD_STATUS_HTML__
+        <ul class="fact-list" style="margin-top:10px">
+          <li><strong>verify_data.gd</strong>: 8 rooms, 20 enemies, 7 bosses, 17 modifiers, 15 upgrades, 7 perks</li>
+          <li><strong>Bot smoke tests</strong>: quick suite (Room 1 Short Shift victory + Mode 08 Infinite) passes</li>
+        </ul>
+      </article>
+
+      <article class="card full">
+        <p class="card-kicker">Already approved &amp; applied</p>
+        <h3>Upgrades shipped from the review loop</h3>
+        <p>Each card opens its Before / After comparison page. These passes were approved and copied into the live game; older reviews stay in the history list.</p>
+        <div class="ship-grid">__SHIPPED_CARDS__</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="coming-soon" aria-labelledby="soonTitle">
+    <div class="section-head">
+      <div>
+        <h2 id="soonTitle">🚧 What's coming soon</h2>
+        <p>The live review queue and the next planned passes. Nothing in the live game changes until a pass is approved; use the Pending approvals page to open a comparison or vote directly on a card.</p>
+      </div>
+      <span class="section-tag next">In the pipeline</span>
+    </div>
+
+    <div class="card-grid" style="margin-bottom:14px">
+      <article class="card full">
+        <p class="card-kicker">Live review queue</p>
+        <h3>Waiting for a vote or for apply</h3>
+        <div class="ship-grid">__PENDING_CARDS__</div>
+        <div class="link-row">
+          <a class="btn btn-sm btn-primary" href="asset_overview.html#approvals">Open Pending approvals &amp; vote →</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="roadmap-grid">
+      <article class="roadmap-card next-up">
+        <div class="roadmap-top">
+          <span class="roadmap-status status-next">Next up</span>
+          <span class="roadmap-eta">prop-stack pipeline</span>
+        </div>
+        <h3>3D-sculpt passes for the remaining props</h3>
+        <p>The sculpted 3D prop pipeline is in place and six props are already approved (cauldron, bookshelf, anvil, barrel, throne, treasure chest). The rest of the procedural props are queued for the same four-view → 32-slice treatment — each one goes through a Before/After review first.</p>
+        <div class="prop-chips" aria-label="Props still waiting for a 3D sculpt pass">__REMAINING_PROPS_HTML__</div>
+      </article>
+
+      <article class="roadmap-card">
+        <div class="roadmap-top">
+          <span class="roadmap-status status-planned">Proposed</span>
+          <span class="roadmap-eta">companion asset</span>
+        </div>
+        <h3>Companion 3D janitor model</h3>
+        <p>A rigged Blender model of the new Maintenance Unit janitor — Idle, Walk and MopSwing actions, GLB + .blend + turnaround sheets — is prepared as a companion asset. It is not wired into gameplay yet; the 2D reworked sprite ships today.</p>
+      </article>
+
+      <article class="roadmap-card">
+        <div class="roadmap-top">
+          <span class="roadmap-status status-planned">Planned</span>
+          <span class="roadmap-eta">UI art</span>
+        </div>
+        <h3>Janitor HUD portrait refresh</h3>
+        <p>The top-left HUD portrait and victory-screen portrait still show the old pot-helmet janitor. They will be redrawn to match the approved Maintenance Unit look (olive cap, headset, yellow/navy jumpsuit).</p>
+      </article>
+
+      <article class="roadmap-card">
+        <div class="roadmap-top">
+          <span class="roadmap-status status-qa">To record</span>
+          <span class="roadmap-eta">jam requirement</span>
+        </div>
+        <h3>Submission trailer (60–70 s)</h3>
+        <p>A 1080p H.264 trailer with at least 30 seconds of unedited continuous gameplay, following the shot plan in <code>docs/SUBMISSION_CHECKLIST.md</code>. Capture and edit are still to do before the jam deadline.</p>
+      </article>
+
+      <article class="roadmap-card">
+        <div class="roadmap-top">
+          <span class="roadmap-status status-qa">QA to do</span>
+          <span class="roadmap-eta">final check</span>
+        </div>
+        <h3>Full 70-minute human playthrough</h3>
+        <p>The bot has cleared every room and Mode 08, but a complete uninterrupted human campaign run is still on the checklist as the final balance and feel check before submission.</p>
+      </article>
+
+      <article class="roadmap-card">
+        <div class="roadmap-top">
+          <span class="roadmap-status status-optional">Optional</span>
+          <span class="roadmap-eta">future art swaps</span>
+        </div>
+        <h3>Gemini green-screen art swaps</h3>
+        <p>The green-screen pipeline in <code>tools/process_sprites.py</code> and the prompt pack in <code>docs/GEMINI_PROMPTS.md</code> are ready if any procedural sprite is swapped for a generated illustration later. Not required for submission — everything already ships as original generated art.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Generated __GENERATED__ · snapshot of the build, work logs and review queue</span>
+    <span class="footer-links">
+      <a href="project_overview.html">Overview</a>
+      <a href="asset_overview.html">Assets</a>
+      <a href="asset_overview.html#approvals">Pending approvals</a>
+      <a href="asset_overview.html#asset=sprites%2Fjanitor.png">Janitor</a>
+    </span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (sel) { return document.querySelector(sel); };
+  var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '');
+  var API_BASE = ((location.protocol === 'http:' || location.protocol === 'https:') && isLocal) ? '' : 'http://127.0.0.1:8770';
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  // Back button: use browser history when there is somewhere to go back to,
+  // otherwise fall back to the Asset Overview.
+  var btnBack = $('#btnBack');
+  if (btnBack) btnBack.addEventListener('click', function () {
+    if (window.history.length > 1) { window.history.back(); return; }
+    location.href = 'asset_overview.html';
+  });
+
+  // Launch the web demo via the local review server (same helper as the Asset Overview).
+  var demoInfo = null;
+  function applyDemoUi(info) {
+    var btn = $('#btnLaunchDemo');
+    if (!btn) return;
+    if (info && info.available) {
+      btn.classList.remove('btn-unavailable');
+      btn.title = 'Open the playable web demo in a new tab' + (info.built_at ? ' · exported ' + info.built_at : '');
+    } else {
+      btn.classList.add('btn-unavailable');
+      btn.title = 'Web demo needs the local review server — run python tools/review_server.py --port 8770 --root art_src';
+    }
+  }
+  function demoUrl(info) {
+    var u = (info && info.url) || '/demo/';
+    if (API_BASE && u.charAt(0) === '/') return API_BASE + u;
+    return u;
+  }
+  function launchDemo(info) {
+    if (info && info.available) { window.open(demoUrl(info), '_blank', 'noopener'); showToast('Launching web demo test…'); return; }
+    showToast('Web demo needs the local review server: python tools/review_server.py --port 8770 --root art_src');
+  }
+  function checkDemo() {
+    if (!/^https?:$/.test(location.protocol) && !isLocal) { applyDemoUi({ available: false }); return Promise.resolve(null); }
+    return fetch(API_BASE + '/api/demo', { cache: 'no-store' }).then(function (res) {
+      return res.ok ? res.json() : null;
+    }).then(function (data) {
+      demoInfo = (data && typeof data === 'object') ? data : { available: false };
+      applyDemoUi(demoInfo);
+      return demoInfo;
+    }).catch(function () {
+      demoInfo = { available: false };
+      applyDemoUi(demoInfo);
+      return demoInfo;
+    });
+  }
+  var demoBtn = $('#btnLaunchDemo');
+  if (demoBtn) demoBtn.addEventListener('click', function () {
+    if (demoInfo) { launchDemo(demoInfo); return; }
+    var win = window.open('about:blank', '_blank');
+    if (win) { try { win.opener = null; } catch (err) {} }
+    fetch(API_BASE + '/api/demo', { cache: 'no-store' }).then(function (res) {
+      return res.ok ? res.json() : null;
+    }).then(function (data) {
+      demoInfo = (data && typeof data === 'object') ? data : { available: false };
+      if (demoInfo.available) {
+        var url = demoUrl(demoInfo);
+        if (win) win.location.href = url; else window.open(url, '_blank', 'noopener');
+        showToast('Launching web demo test…');
+      } else {
+        if (win) { try { win.close(); } catch (err) {} }
+        launchDemo(demoInfo);
+      }
+      applyDemoUi(demoInfo);
+    }).catch(function () {
+      if (win) { try { win.close(); } catch (err) {} }
+      demoInfo = { available: false };
+      launchDemo(demoInfo);
+      applyDemoUi(demoInfo);
+    });
+  });
+  checkDemo();
+})();
+</script>
+</body>
+</html>

@@ -248,7 +248,7 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
 
 /* ---------- Page nav & pending approvals ---------- */
 .page-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: #0e0a1c; }
-.view-tab { display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 800; font-size: 13.5px; padding: 6px 13px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: all .14s ease; }
+.view-tab { display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 800; font-size: 13.5px; padding: 6px 13px; border-radius: 9px; cursor: pointer; white-space: nowrap; text-decoration: none; transition: all .14s ease; }
 .view-tab:hover { color: var(--text); }
 .view-tab.active { color: var(--gold-soft); background: #36266b; border-color: var(--gold); }
 .view-tab .count-pill { background: var(--gold); color: #1b122b; }
@@ -300,6 +300,30 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
 .hist-chip.done-improve { color: var(--purple-soft); border-color: rgba(167, 139, 250, .4); }
 .hist-chip.done-pending { color: var(--gold-soft); border-color: rgba(245, 181, 59, .45); }
 .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+/* Quick vote right on the card — vote without opening the comparison page */
+.quick-vote { margin-top: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: linear-gradient(180deg, rgba(54, 38, 107, .35), rgba(18, 13, 32, .55)); }
+.quick-vote-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; margin-bottom: 7px; }
+.qv-title { font-family: 'Lilita One', sans-serif; font-size: 16px; letter-spacing: .3px; color: var(--gold-soft); }
+.qv-hint { font-size: 12px; color: var(--dim); }
+.quick-vote-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.qv-btn { font-weight: 800; }
+.qv-approve { border-color: rgba(134, 229, 174, .5); background: linear-gradient(180deg, #2c8a5c, #1b5e3d); color: #f2fff7; }
+.qv-approve:hover { background: linear-gradient(180deg, #34a06c, #216f47); border-color: #86e5ae; }
+.qv-improve { border-color: rgba(167, 139, 250, .55); background: linear-gradient(180deg, #5b3ea7, #3b2676); color: #fff8e6; }
+.qv-improve:hover { background: linear-gradient(180deg, #6a4bc0, #472e8e); border-color: var(--gold); }
+.qv-approve:disabled, .qv-improve:disabled { opacity: .55; cursor: wait; transform: none; }
+.qv-note-wrap { margin-top: 9px; display: flex; flex-direction: column; gap: 7px; }
+.qv-note { width: 100%; resize: vertical; min-height: 68px; background: #0c0818; color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; font: 13.5px/1.5 'Nunito', sans-serif; padding: 8px 10px; outline: none; }
+.qv-note:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 181, 59, .15); }
+.qv-note-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.qv-result { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.qv-result:empty { display: none; }
+.qv-result.ok { color: var(--green); }
+.qv-result.warn { color: var(--gold-soft); }
+.qv-result.err { color: var(--red); }
+.qv-local { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.qv-local-note { width: 100%; color: var(--gold-soft); font-size: 12.5px; }
+.btn-back { white-space: nowrap; }
 /* Magic wand — recommended improvements generated from the current-result analysis */
 .review-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .btn-wand { border-color: var(--gold); background: linear-gradient(180deg, #3a2769, #241847); color: var(--gold-soft); box-shadow: 0 0 0 3px rgba(245, 181, 59, .10); }
@@ -381,11 +405,13 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       <img src="game_assets/ui/icon.png" alt="" width="40" height="40">
       <span class="brand-text"><span class="brand-name">0xTREAM</span><span class="brand-sub">Asset Overview</span></span>
     </a>
-    <nav class="page-nav" aria-label="Asset Overview pages">
+    <nav class="page-nav" aria-label="Site pages">
+      <a class="view-tab" href="project_overview.html">Overview</a>
       <button class="view-tab active" type="button" data-view="assets" aria-current="page">Assets</button>
       <button class="view-tab" type="button" data-view="approvals">Pending approvals <span class="count-pill" id="navApprovalsCount"__PENDING_HIDDEN__>__PENDING_COUNT__</span></button>
     </nav>
     <div class="top-actions">
+      <button class="btn btn-ghost btn-back" id="btnBack" type="button" title="Go back to the previous page">← Back</button>
       <button class="btn btn-demo" id="btnLaunchDemo" type="button" title="Open the playable web demo in a new tab">▶ Launch demo test</button>
       <button class="btn btn-ghost" id="btnHelp" type="button">How it works</button>
       <button class="btn btn-ghost" id="btnExport" type="button">Notes &amp; export <span class="count-pill" id="exportCount" hidden>0</span></button>
@@ -436,7 +462,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       <div class="intro-text">
         <p class="eyebrow">Review queue</p>
         <h1>Pending <span>approvals</span></h1>
-        <p class="lead">Every review candidate from <code>art_src/reviews/</code> waiting on your decision. Open a comparison page, inspect Before vs After, then click <strong>Approve</strong> or <strong>Improve</strong>. Nothing in the live game changes until an approved pass is applied. Use the <strong>Magic wand</strong> to analyze every pending result and generate a recommended improvement you can send back as the Improve note.</p>
+        <p class="lead">Every review candidate from <code>art_src/reviews/</code> waiting on your decision. Open a comparison page, inspect Before vs After, then click <strong>Approve</strong> or <strong>Improve</strong> — or vote right on a card below with <strong>Vote from here</strong>, even without opening the comparison. Nothing in the live game changes until an approved pass is applied. Use the <strong>Magic wand</strong> to analyze every pending result and generate a recommended improvement you can send back as the Improve note.</p>
       </div>
       <div class="stats" aria-label="Review queue stats">
         <div class="stat"><strong id="statPending">__PENDING_COUNT__</strong><span>pending approval</span></div>
@@ -570,6 +596,8 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         <li><strong>One card per asset.</strong> This page is generated from <code>art_src/game_assets/</code>, so every asset appears exactly once.</li>
         <li><strong>Click a card</strong> to open its detail view: big preview, plain-English description, signed work log, and your notes.</li>
         <li><strong>Pending approvals</strong> (top bar) lists every review candidate from <code>art_src/reviews/</code> waiting for your <em>Approve</em> or <em>Improve</em> click, with links to each Before/After comparison. It refreshes live while the review server is running and falls back to the snapshot from the last page build when offline.</li>
+        <li><strong>Vote from here</strong> on a pending card lets you <em>Approve</em> or <em>Improve</em> without opening the comparison page. When the review server is running (also from the published overview site, via <code>http://127.0.0.1:8770</code>) the vote saves straight to the review folder; offline it is kept in this browser with buttons to download or copy the decision JSON so you can hand it back.</li>
+        <li><strong>← Back</strong> (top bar) returns to the previous page, and the <strong>Overview</strong> tab opens the Project Overview showing what we have and what's coming soon. On the review comparison pages the same Back button and navigation links are always visible.</li>
         <li><strong>🪄 Magic wand</strong> (Pending approvals) analyzes each pending candidate — duplicate frames, baked bars, edge clipping, tile fill, centring, baseline drift, palette, shared source sheets, audio peaks — and writes a ready-to-use <em>recommended improvement</em> with findings you can copy or send back as the Improve note.</li>
         <li><strong>Launch demo test</strong> (top bar) opens the exported playable web build from <code>builds/web/</code> in a new tab via the review server (<code>/demo/</code>). Requires the review server to be running.</li>
         <li><strong>Your notes</strong> (status + next edit instructions) save in this browser. Use <em>Notes &amp; export</em> to download a Markdown brief or back up your notes as JSON.</li>
@@ -627,6 +655,11 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
   var wandOn = false;
   var wandBusy = false;
   var lastDecisionAt = 0;
+  // Same-origin API when served by the local review server; otherwise (published
+  // GitHub Pages overview, file://) vote against the local review server instead.
+  var API_BASE = ((location.protocol === 'http:' || location.protocol === 'https:') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '')) ? '' : 'http://127.0.0.1:8770';
+  var LOCAL_VOTES_KEY = '0xtream_pending_votes_v1';
+  var localVotes = {};
 
   // ---------- Storage ----------
   function loadState() {
@@ -938,7 +971,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     }
     wandBusy = true;
     updateWandUi();
-    fetch('/api/recommendations?refresh=1', { cache: 'no-store' }).then(function (res) {
+    fetch(API_BASE + '/api/recommendations?refresh=1', { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (data) {
@@ -961,26 +994,158 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     if (!r || !r.analysis || !r.analysis.recommendation) { showToast('No recommendation to send for this review'); return; }
     var rec = String(r.analysis.recommendation);
     var fallbackCopy = function (prefix) { copyRecommendation(rid, prefix); };
-    if (!/^https?:$/.test(location.protocol)) { fallbackCopy('Review server offline'); return; }
     var it = r.latest_iteration || (r.analysis && r.analysis.iteration) || 1;
-    fetch('/api/decision', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ review_id: r.id, iteration: it, decision: 'improve', comment: rec })
-    }).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) {
-      if (!data || !data.ok) { fallbackCopy('Could not save to the review server'); return; }
+    postDecision({ review_id: r.id, iteration: it, decision: 'improve', comment: rec, source: 'magic-wand' }).then(function (data) {
       var d = data.decision || { decision: 'improve', comment: rec, created_at: new Date().toISOString(), source: 'magic-wand' };
+      applyDecisionToReview(r, 'improve', rec, d);
+      clearLocalVote(r);
       lastDecisionAt = Date.now();
-      r.status = 'improve';
-      r.status_label = 'Improve requested';
-      r.decision = { decision: 'improve', comment: d.comment || rec, created_at: d.created_at || '', source: d.source || 'magic-wand' };
-      if (r.iterations && r.iterations.length) {
-        var last = r.iterations[r.iterations.length - 1];
-        if (last && last.n === it) { last.decision = 'improve'; last.decision_comment = d.comment || rec; }
-      }
       renderReviews();
       showToast('Improve requested for "' + (r.title || r.id) + '" — the recommendation was saved as the Improve note');
       setTimeout(function () { refreshReviews(false); }, 250);
     }).catch(function () { fallbackCopy('Review server unreachable'); });
+  }
+
+  // ---------- Quick vote from an overview card (no comparison page needed) ----------
+  function loadLocalVotes() {
+    try {
+      var raw = localStorage.getItem(LOCAL_VOTES_KEY);
+      var parsed = raw ? JSON.parse(raw) : {};
+      localVotes = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch (err) { localVotes = {}; }
+  }
+  function saveLocalVotes() {
+    try { localStorage.setItem(LOCAL_VOTES_KEY, JSON.stringify(localVotes)); } catch (err) { /* ignore */ }
+  }
+  function localVoteKey(r) { return String(r.id) + '_iter-' + pad2(r.latest_iteration || 1); }
+  function getLocalVote(r) { return r ? (localVotes[localVoteKey(r)] || null) : null; }
+  function clearLocalVote(r) { if (!r) return; delete localVotes[localVoteKey(r)]; saveLocalVotes(); }
+  function postDecision(payload) {
+    return fetch(API_BASE + '/api/decision', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Could not save decision');
+      return data;
+    });
+  }
+  function applyDecisionToReview(r, kind, comment, d) {
+    var it = r.latest_iteration || 1;
+    r.status = kind === 'approved' ? 'approved' : 'improve';
+    r.status_label = kind === 'approved' ? 'Approved — ready to apply' : 'Improve requested';
+    r.decision = {
+      decision: kind, comment: comment,
+      created_at: (d && d.created_at) || new Date().toISOString(),
+      source: (d && d.source) || 'overview-quick-vote'
+    };
+    r.updated_at = r.decision.created_at;
+    if (r.iterations && r.iterations.length) {
+      var last = r.iterations[r.iterations.length - 1];
+      if (last && last.n === it) { last.decision = kind; last.decision_comment = comment; }
+    }
+  }
+  function decisionTextFor(r, dec) {
+    var it = pad2((dec && dec.iteration) || r.latest_iteration || 1);
+    var comment = String((dec && dec.comment) || '').trim();
+    if ((dec && dec.decision) === 'approved') return 'APPROVE ' + r.id + ' iter-' + it + (comment ? ' — note: ' + comment : '');
+    return 'IMPROVE ' + r.id + ' iter-' + it + ': ' + (comment || '(no notes)');
+  }
+  function decisionRecord(r, rec) {
+    return Object.assign({
+      review_id: r.id, iteration: r.latest_iteration || 1, title: r.title || r.id,
+      game_path: r.game_path || '', exported_at: new Date().toISOString()
+    }, rec || {});
+  }
+  function downloadLocalDecision(r, rec) {
+    if (!r) return;
+    var data = rec || (r.decision ? Object.assign({ review_id: r.id, iteration: r.latest_iteration || 1 }, r.decision) : null);
+    if (!data) { showToast('No decision to download for this review yet'); return; }
+    download(String(r.id) + '_iter-' + pad2(r.latest_iteration || 1) + '_decision.json', JSON.stringify(decisionRecord(r, data), null, 2), 'application/json');
+    showToast('Decision file downloaded — send it with your next message to apply it');
+  }
+  function copyLocalDecision(r, rec) {
+    if (!r) return;
+    var data = rec || r.decision || null;
+    if (!data) { showToast('No decision to copy for this review yet'); return; }
+    copyToClipboard(decisionTextFor(r, data)).then(function (ok) {
+      showToast(ok ? 'Decision text copied — paste it in chat' : 'Clipboard blocked — download the decision file instead');
+    });
+  }
+  function setQuickVoteResult(rid, cls, msg) {
+    var el = document.querySelector('[data-qv-result="' + rid + '"]');
+    if (!el) return;
+    el.className = 'qv-result' + (cls ? ' ' + cls : '');
+    el.textContent = msg || '';
+  }
+  function setQuickVoteBusy(rid, busy) {
+    var card = document.querySelector('.quick-vote[data-qv="' + rid + '"]');
+    if (!card) return;
+    var btns = card.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].disabled = !!busy;
+  }
+  function submitQuickVote(rid, kind, comment) {
+    var r = findReview(rid);
+    if (!r || r.status === 'applied') return;
+    comment = String(comment == null ? '' : comment).trim();
+    if (kind === 'improve' && !comment) {
+      setQuickVoteResult(rid, 'err', 'Write what the next pass should improve before sending Improve.');
+      var ta = document.querySelector('[data-qv-note="' + rid + '"]');
+      if (ta) ta.focus();
+      return;
+    }
+    var it = r.latest_iteration || 1;
+    setQuickVoteBusy(rid, true);
+    setQuickVoteResult(rid, '', 'Saving decision…');
+    postDecision({ review_id: rid, iteration: it, decision: kind, comment: comment, source: 'overview-quick-vote' }).then(function (data) {
+      var d = data.decision || { decision: kind, comment: comment, created_at: new Date().toISOString(), source: 'overview-quick-vote' };
+      applyDecisionToReview(r, kind, comment, d);
+      clearLocalVote(r);
+      lastDecisionAt = Date.now();
+      renderReviews();
+      showToast((kind === 'approved' ? 'Approved' : 'Improve requested for') + ' "' + (r.title || r.id) + '" — saved to the review folder');
+      setTimeout(function () { refreshReviews(false); }, 250);
+    }).catch(function () {
+      var rec = {
+        review_id: rid, iteration: it, decision: kind, comment: comment,
+        created_at: new Date().toISOString(), source: 'overview-local-fallback'
+      };
+      localVotes[localVoteKey(r)] = rec;
+      saveLocalVotes();
+      renderReviews();
+      setQuickVoteResult(rid, 'warn', 'Review server unreachable — this vote is saved in this browser only. Use Download decision or Copy decision text to hand it back, or click Send now once the server is running.');
+      showToast('Review server unreachable — vote kept in this browser');
+    });
+  }
+  function quickVoteHtml(r) {
+    if (!r || r.status === 'applied') return '';
+    var id = esc(r.id);
+    var local = getLocalVote(r);
+    var out = '';
+    if (local) {
+      var what = local.decision === 'approved' ? 'Approve' : 'Improve';
+      out += '<div class="qv-local"><span class="qv-local-note">Local vote saved in this browser: <strong>' + what + '</strong>' +
+        (local.comment ? ' — ' + esc(local.comment) : '') + ' (not sent to the review folder yet).</span>' +
+        '<button class="btn btn-sm" type="button" data-qv-download="' + id + '">Download decision (.json)</button>' +
+        '<button class="btn btn-sm" type="button" data-qv-copy="' + id + '">Copy decision text</button>' +
+        '<button class="btn btn-sm" type="button" data-qv-retry="' + id + '">Send now</button></div>';
+    }
+    out += '<div class="quick-vote" data-qv="' + id + '">' +
+      '<div class="quick-vote-head"><span class="qv-title">Vote from here</span><span class="qv-hint">No need to open the comparison — or open it for the full Before/After view.</span></div>' +
+      '<div class="quick-vote-actions">' +
+        '<button class="btn btn-sm qv-btn qv-approve" type="button" data-qv-approve="' + id + '" title="Approve iteration ' + pad2(r.latest_iteration) + '">✓ Approve</button>' +
+        '<button class="btn btn-sm qv-btn qv-improve" type="button" data-qv-improve="' + id + '" title="Ask for another pass using improvement notes">✎ Improve…</button>' +
+      '</div>' +
+      '<div class="qv-note-wrap" data-qv-note-wrap="' + id + '" hidden>' +
+        '<textarea class="qv-note" data-qv-note="' + id + '" rows="2" placeholder="What should the next pass improve? (required)"></textarea>' +
+        '<div class="qv-note-actions"><button class="btn btn-sm btn-primary" type="button" data-qv-send-improve="' + id + '">Send Improve request</button>' +
+        '<button class="btn btn-sm btn-ghost" type="button" data-qv-cancel="' + id + '">Cancel</button></div>' +
+      '</div>' +
+      '<div class="qv-result" data-qv-result="' + id + '" aria-live="polite"></div>' +
+    '</div>';
+    return out;
   }
   function reviewCardHtml(r) {
     var reviewHref = r.comparison_url ? encodePath(r.comparison_url) : '';
@@ -1017,6 +1182,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         reviewDecisionHtml(r) +
         reviewHistoryHtml(r) +
         (actions.length ? '<div class="review-actions">' + actions.join('') + '</div>' : '') +
+        quickVoteHtml(r) +
         reviewAnalysisHtml(r) +
       '</div>' +
     '</article>';
@@ -1091,7 +1257,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     }
     reviewsFetching = true;
     var startedAt = Date.now();
-    return fetch('/api/reviews', { cache: 'no-store' }).then(function (res) {
+    return fetch(API_BASE + '/api/reviews', { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (data) {
@@ -1102,6 +1268,11 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         return;
       }
       REVIEW_DATA = data;
+      // If the server already has the same decision we stored locally, drop the stale local copy.
+      (data.reviews || []).forEach(function (r) {
+        var lv = getLocalVote(r);
+        if (lv && r && r.decision && r.decision.decision === lv.decision && r.decision.comment === lv.comment) clearLocalVote(r);
+      });
       renderReviews();
       setReviewConn('live');
       if (manual) showToast('Pending approvals refreshed');
@@ -1126,9 +1297,14 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       btn.title = 'Launch demo test needs the local review server — run python tools/review_server.py --port 8770 --root art_src';
     }
   }
+  function demoUrl(info) {
+    var u = (info && info.url) || '/demo/';
+    if (API_BASE && u.charAt(0) === '/') return API_BASE + u;
+    return u;
+  }
   function checkDemo() {
     if (!/^https?:$/.test(location.protocol)) return Promise.resolve(null);
-    return fetch('/api/demo', { cache: 'no-store' }).then(function (res) {
+    return fetch(API_BASE + '/api/demo', { cache: 'no-store' }).then(function (res) {
       return res.ok ? res.json() : null;
     }).then(function (data) {
       demoInfo = (data && typeof data === 'object') ? data : { available: false, unreachable: true };
@@ -1142,7 +1318,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
   }
   function launchDemo(info) {
     if (info && info.available) {
-      window.open(info.url || '/demo/', '_blank', 'noopener');
+      window.open(demoUrl(info), '_blank', 'noopener');
       showToast('Launching web demo test…');
       return;
     }
@@ -1161,12 +1337,12 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     // Open the tab synchronously on the click, then point it at the demo once the server confirms availability.
     var win = window.open('about:blank', '_blank');
     if (win) { try { win.opener = null; } catch (err) { /* ignore */ } }
-    fetch('/api/demo', { cache: 'no-store' }).then(function (res) {
+    fetch(API_BASE + '/api/demo', { cache: 'no-store' }).then(function (res) {
       return res.ok ? res.json() : null;
     }).then(function (data) {
       demoInfo = (data && typeof data === 'object') ? data : { available: false, unreachable: true };
       if (demoInfo.available) {
-        var url = demoInfo.url || '/demo/';
+        var url = demoUrl(demoInfo);
         if (win) win.location.href = url; else window.open(url, '_blank', 'noopener');
         showToast('Launching web demo test…');
       } else {
@@ -1464,7 +1640,66 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     var copyBtn = closest('[data-copy-rec]');
     if (copyBtn) { copyRecommendation(copyBtn.getAttribute('data-copy-rec'), ''); return; }
     var useBtn = closest('[data-use-improve]');
-    if (useBtn) useImproveNote(useBtn.getAttribute('data-use-improve'));
+    if (useBtn) { useImproveNote(useBtn.getAttribute('data-use-improve')); return; }
+
+    // Quick vote controls on review cards
+    var approveBtn = closest('[data-qv-approve]');
+    if (approveBtn) {
+      var aid = approveBtn.getAttribute('data-qv-approve');
+      var aqv = approveBtn.closest('.quick-vote');
+      var anote = aqv ? aqv.querySelector('.qv-note') : null;
+      submitQuickVote(aid, 'approved', anote ? anote.value : '');
+      return;
+    }
+    var improveBtn = closest('[data-qv-improve]');
+    if (improveBtn) {
+      var iid = improveBtn.getAttribute('data-qv-improve');
+      var wrap = document.querySelector('[data-qv-note-wrap="' + iid + '"]');
+      var r = findReview(iid);
+      var note = document.querySelector('[data-qv-note="' + iid + '"]');
+      if (wrap) {
+        wrap.hidden = false;
+        if (note && !note.value && r && r.decision && r.decision.comment) note.value = r.decision.comment;
+        if (note) note.focus();
+      }
+      return;
+    }
+    var sendBtn = closest('[data-qv-send-improve]');
+    if (sendBtn) {
+      var sid = sendBtn.getAttribute('data-qv-send-improve');
+      var snote = document.querySelector('[data-qv-note="' + sid + '"]');
+      submitQuickVote(sid, 'improve', snote ? snote.value : '');
+      return;
+    }
+    var cancelBtn = closest('[data-qv-cancel]');
+    if (cancelBtn) {
+      var cid = cancelBtn.getAttribute('data-qv-cancel');
+      var cwrap = document.querySelector('[data-qv-note-wrap="' + cid + '"]');
+      if (cwrap) cwrap.hidden = true;
+      return;
+    }
+    var dlBtn = closest('[data-qv-download]');
+    if (dlBtn) {
+      var did = dlBtn.getAttribute('data-qv-download');
+      var dr = findReview(did);
+      downloadLocalDecision(dr, dr ? getLocalVote(dr) : null);
+      return;
+    }
+    var cpBtn = closest('[data-qv-copy]');
+    if (cpBtn) {
+      var cpid = cpBtn.getAttribute('data-qv-copy');
+      var cr = findReview(cpid);
+      copyLocalDecision(cr, cr ? getLocalVote(cr) : null);
+      return;
+    }
+    var retryBtn = closest('[data-qv-retry]');
+    if (retryBtn) {
+      var rid2 = retryBtn.getAttribute('data-qv-retry');
+      var rr = findReview(rid2);
+      var rec = rr ? getLocalVote(rr) : null;
+      if (rec) submitQuickVote(rid2, rec.decision, rec.comment || '');
+      return;
+    }
   });
   setInterval(function () {
     if (!document.hidden) refreshReviews(false);
@@ -1476,6 +1711,14 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     ev.preventDefault();
     if (activeView !== 'assets') showView('assets');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#btnBack').addEventListener('click', function () {
+    if (window.history.length > 1 && document.referrer && document.referrer !== location.href) {
+      window.history.back();
+      return;
+    }
+    if (activeView === 'approvals') { showView('assets'); return; }
+    location.href = 'project_overview.html';
   });
 
   // ---------- Export / import ----------
@@ -1605,6 +1848,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
 
   // ---------- Init ----------
   loadState();
+  loadLocalVotes();
   refreshStats();
   applyFilters();
   renderReviews();

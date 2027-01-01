@@ -4,6 +4,10 @@
 Human-friendly entry points:
     GET  /                       -> serves art_src/asset_overview.html (the Asset Overview)
     GET  /overview               -> same Asset Overview
+    GET  /assets                 -> same Asset Overview
+    GET  /approvals              -> redirects to the Asset Overview Pending approvals view
+    GET  /project                -> serves art_src/project_overview.html (what we have & what's coming soon)
+    GET  /roadmap                -> alias of /project
     GET  /reviews/<id>/          -> redirects to the latest comparison.html for that review
     GET  /reviews/<id>/iter-NN/comparison.html  -> the review page itself
     GET  /demo/                  -> serves the exported playable web build from builds/web/
@@ -121,6 +125,8 @@ class ReviewHandler(SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            # Allow a published HTTPS page (GitHub Pages) to vote via this local server.
+            self.send_header("Access-Control-Allow-Private-Network", "true")
         super().end_headers()
 
     def send_json(self, obj, status: int = 200):
@@ -133,6 +139,18 @@ class ReviewHandler(SimpleHTTPRequestHandler):
 
     def decision_path(self, review_id: str, iteration: int) -> Path:
         return self.review_root / "reviews" / review_id / f"iter-{iteration:02d}" / "decision.json"
+
+    def _serve_page(self, fp: Path, missing_msg: str) -> None:
+        if fp.is_file():
+            data = fp.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+            return
+        self.send_error(404, missing_msg)
 
     # -- GET -------------------------------------------------------------
     def do_OPTIONS(self):
@@ -203,19 +221,23 @@ class ReviewHandler(SimpleHTTPRequestHandler):
                 return
             super().do_GET()
             return
-        # Friendly presentation link: the root URL opens the Asset Overview directly.
-        if path in ("/", "/overview", "/overview/"):
-            overview = self.review_root / "asset_overview.html"
-            if overview.is_file():
-                data = overview.read_bytes()
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(data)))
-                self.end_headers()
-                if self.command != "HEAD":
-                    self.wfile.write(data)
-                return
-            self.send_error(404, "asset_overview.html not found - run tools/build_asset_overview.py first")
+        # Friendly presentation links: the root URL opens the Asset Overview directly.
+        if path in ("/", "/overview", "/overview/", "/assets", "/assets/"):
+            self._serve_page(self.review_root / "asset_overview.html", "asset_overview.html not found - run tools/build_asset_overview.py first")
+            return
+        if path in ("/approvals", "/approvals/"):
+            self.send_response(302)
+            self.send_header("Location", "/asset_overview.html#approvals")
+            self.end_headers()
+            return
+        if path in ("/project", "/roadmap"):
+            self._serve_page(self.review_root / "project_overview.html", "project_overview.html not found - run tools/build_asset_overview.py first")
+            return
+        if path in ("/project/", "/roadmap/"):
+            # Redirect to the no-trailing-slash URL so relative links resolve from art_src root.
+            self.send_response(302)
+            self.send_header("Location", "/project" if path.startswith("/project") else "/roadmap")
+            self.end_headers()
             return
         # Friendly review links: /reviews/<id>/ opens the newest iteration.
         m = re.match(r"^/reviews/([a-z0-9][a-z0-9_-]{0,63})/?$", path)
@@ -270,6 +292,9 @@ class ReviewHandler(SimpleHTTPRequestHandler):
             return
         if len(comment) > MAX_COMMENT:
             comment = comment[:MAX_COMMENT]
+        source = str(payload.get("source", "") or "").strip()
+        if source not in ("review-page", "overview-quick-vote", "magic-wand"):
+            source = "review-page"
         fp = self.decision_path(rid, it)
         if not fp.parent.is_dir():
             self.send_json({"ok": False, "error": f"review iteration folder does not exist: {fp.parent}"}, 404)
@@ -280,7 +305,7 @@ class ReviewHandler(SimpleHTTPRequestHandler):
             "decision": decision,
             "comment": comment,
             "created_at": now_iso(),
-            "source": "review-page",
+            "source": source,
         }
         tmp = fp.with_suffix(".json.tmp")
         try:

@@ -33,7 +33,7 @@ These rules apply to every AI agent working in this repository.
 ## Presentation link
 
 - `http://127.0.0.1:8770/` serves the Asset Overview directly (`python tools/review_server.py --port 8770 --root art_src`).
-- Overview pages: **Assets** (`/`) and **Pending approvals** (`/#approvals`) — the review queue built from `art_src/reviews/`, refreshed live from `GET /api/reviews`. Its **🪄 Magic wand** button analyzes every pending candidate and generates a recommended improvement (`tools/review_analysis.py`, live via `GET /api/recommendations`, embedded at build for offline/static use).
+- Site pages: **Project overview** (`/project`, what we have & what's coming soon), **Assets** (`/` or `/assets`) and **Pending approvals** (`/#approvals` or `/approvals`) — the review queue built from `art_src/reviews/`, refreshed live from `GET /api/reviews`. Every page has a **← Back** button and top navigation. Pending cards offer **Vote from here** (Approve / Improve) without opening the comparison page; from an external static copy the page posts to `http://127.0.0.1:8770` when the review server is running, otherwise it keeps the vote locally with Download / Copy decision fallbacks. The **🪄 Magic wand** button analyzes every pending candidate and generates a recommended improvement (`tools/review_analysis.py`, live via `GET /api/recommendations`, embedded at build for offline/static use).
 - Review pages: `http://127.0.0.1:8770/reviews/<id>/` (latest pass) and `.../iter-NN/comparison.html`.
 - Web demo launcher: the overview's **Launch demo test** button opens `http://127.0.0.1:8770/demo/`, serving `builds/web/`.
 
