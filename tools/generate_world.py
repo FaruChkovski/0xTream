@@ -10,6 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artlib import *  # noqa
 from generate_sprites import shine, soft_glow
 
+# Floors now live in their own generator (seamless tile structures from the reference sheet).
+import generate_floor_structures as floor_structs  # noqa: E402
+
 TEX = TEXTURES
 TEX.mkdir(parents=True, exist_ok=True)
 
@@ -157,31 +160,18 @@ def metal_tile(name, base, mortar, rows=4, cols=3, seed=1, rivets=True):
 
 
 def special_tiles():
-    # Courtyard
-    stone_tile("floor_courtyard", (96, 112, 102), (44, 48, 58), rows=4, cols=4, seed=11, accent=(86, 138, 88), accent_amt=0.36)
+    # Floors: 8 seamless 512 px tile structures (see tools/generate_floor_structures.py)
+    for name in floor_structs.GENERATORS:
+        floor_structs.GENERATORS[name]().save(TEX / f"{name}.png")
+    # Walls
     stone_tile("wall_courtyard", (102, 108, 114), (42, 44, 54), rows=5, cols=3, seed=12, accent=(80, 132, 84), accent_amt=0.28, gap=8)
-    # Great Hall
-    stone_tile("floor_great_hall", (124, 92, 68), (60, 42, 36), rows=4, cols=4, seed=21, accent=(176, 118, 62), accent_amt=0.16, rough=9)
     wood_tile("wall_great_hall", (132, 88, 56), (66, 40, 28), rows=9, seed=22, gold_nail=True)
-    # Armory
-    metal_tile("floor_armory", (98, 110, 130), (44, 50, 66), rows=4, cols=4, seed=31)
     metal_tile("wall_armory", (112, 124, 146), (44, 50, 68), rows=4, cols=3, seed=32)
-    # Alchemy Lab
-    stone_tile("floor_alchemy_lab", (74, 102, 108), (30, 42, 56), rows=4, cols=4, seed=41, accent=(126, 194, 92), accent_amt=0.34)
     stone_tile("wall_alchemy_lab", (80, 86, 122), (32, 34, 60), rows=5, cols=3, seed=42, accent=(150, 102, 214), accent_amt=0.25, gap=8)
-    # Royal Library (floor carpet + wooden shelves wall)
-    carpet_tile("floor_royal_library", (74, 68, 124), (44, 38, 84), (196, 164, 86), seed=51)
     bookshelf_wall("wall_royal_library", seed=52)
-    # Dungeon Cellar
-    stone_tile("floor_dungeon_cellar", (80, 78, 86), (30, 28, 38), rows=4, cols=4, seed=61, accent=(72, 118, 112), accent_amt=0.26, rough=18)
     stone_tile("wall_dungeon_cellar", (86, 82, 92), (28, 26, 38), rows=5, cols=3, seed=62, accent=(64, 110, 108), accent_amt=0.22, gap=8)
-    # Throne Room
-    stone_tile("floor_throne_room", (90, 66, 84), (38, 28, 44), rows=4, cols=4, seed=71, accent=(206, 160, 74), accent_amt=0.22, rough=9)
     stone_tile("wall_throne_room", (108, 62, 76), (42, 28, 42), rows=5, cols=3, seed=72, accent=(214, 168, 78), accent_amt=0.22, gap=8)
-    # Infinite Mode
-    neon_grid("floor_infinite", (44, 32, 76), (92, 66, 164), (72, 206, 244), seed=81)
     metal_tile("wall_infinite", (64, 52, 104), (28, 22, 54), rows=4, cols=3, seed=82)
-    # boss arena overlay? skip
     # Rugs / carpets overlays
     rug_tex("rug_throne_room", (150, 40, 58), (224, 174, 78), seed=91)
     rug_tex("rug_great_hall", (108, 66, 48), (218, 164, 84), seed=92)

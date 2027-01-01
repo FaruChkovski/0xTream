@@ -17,7 +17,6 @@ mess_quota = 32
 arena_theme = "throne_room"
 floor_texture = "floor_throne_room"
 wall_texture = "wall_throne_room"
-rug_texture = "rug_throne_room"
 background_color = Color(0.055, 0.02, 0.035, 1)
 floor_tint = Color(0.95, 0.86, 0.86, 1)
 wall_tint = Color(0.94, 0.84, 0.86, 1)
