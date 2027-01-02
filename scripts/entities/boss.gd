@@ -26,6 +26,25 @@ var rain_effect: String = "grease"
 var rain_damage: float = 12.0
 var rain_hazard: String = "slow"
 
+# 3D model support (optional GLB, Sprite3D fallback)
+var model_3d: Node3D = null
+var _model_ok: bool = false
+var _model_busy: bool = false
+var _model_busy_left: float = 0.0
+var _model_busy_priority: int = 0
+var _model_locked_loop: String = ""
+var _model_yaw: float = 0.0
+var _model_target_yaw: float = 0.0
+var _model_move_speed: float = 0.0
+var _model_prev_pos: Vector3 = Vector3.ZERO
+var _model_anim: AnimationPlayer = null
+var _model_clips: Dictionary = {}
+var _model_current_clip: String = ""
+var _model_meshes: Array[MeshInstance3D] = []
+var _model_flash_material: StandardMaterial3D = null
+var _model_flash_on: bool = false
+var _model_scale: float = 1.0
+var _model_raw_height: float = 0.0
 var sprite: Sprite3D
 var visual: Node3D
 var shadow: MeshInstance3D
@@ -75,12 +94,20 @@ func setup(arena_node, id: String, pos: Vector3, hp_override: float, dmg_mult: f
 	ability_cd_left = 1.2
 	_intro_scale = 0.55
 
-	var info := SpriteFactory.add_character(self, str(def.get("sprite", "boss_mud")), display_height, Color.WHITE, 1.5)
-	sprite = info["sprite"]
-	visual = info["visual"]
-	shadow = info["shadow"]
+	# --- 3D model support (optional GLB, Sprite3D fallback) ---
+	# A GLB in assets/models/characters/ takes over the same `visual` holder the sprite path
+	# uses (intro pop / hover / stagger tilt), with a blob shadow underneath. Without a GLB
+	# the original Sprite3D pipeline runs unchanged.
+	_model_ok = _setup_character_model(display_height)
+	if not _model_ok:
+		# Standard Sprite3D pipeline (unchanged behavior)
+		var info := SpriteFactory.add_character(self, str(def.get("sprite", "boss_mud")), display_height, Color.WHITE, 1.5)
+		sprite = info["sprite"]
+		visual = info["visual"]
+		shadow = info["shadow"]
 	visual.scale = Vector3.ONE * _intro_scale
 	shadow.scale = Vector3(0.6, 1.0, 0.6)
+	_model_prev_pos = position
 
 	phase_glow = SpriteFactory.billboard("fx_glow", Vector2(display_height * 2.1, display_height * 2.1), Color(accent.r, accent.g, accent.b, 0.22), true)
 	phase_glow.position.y = display_height * 0.45
@@ -116,6 +143,240 @@ func _pool_texture() -> String:
 	return "mess_mud"
 
 
+func _model_path_for_boss(id: String) -> String:
+	# Lookup order: assets/models/characters/<boss_id>.glb, then <def.sprite>.glb,
+	# then the shared optional boss.glb.
+	var candidates: Array[String] = [id]
+	var sprite_ref := str(def.get("sprite", ""))
+	if sprite_ref != "" and sprite_ref != id:
+		candidates.append(sprite_ref)
+	candidates.append("boss")
+	for c in candidates:
+		var path := "res://assets/models/characters/%s.glb" % c
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
+## Builds the model path under the same `visual` holder + blob shadow the sprite path uses.
+## Scale math: authored boss GLBs are in metres at the boss's real height (up to 4.05 m);
+## the game draws bosses at `display_height` = def.height * 1.45 world units (the Sprite3D
+## billboard height at visual.scale == 1.0). model_scale = display_height / raw AABB height.
+## The model is centred on XZ with feet at y = 0; the intro pop scales `visual` from 0.55.
+func _setup_character_model(target_height: float) -> bool:
+	var model_path := _model_path_for_boss(boss_id)
+	if model_path == "":
+		return false
+	var model_scene := load(model_path) as PackedScene
+	if model_scene == null:
+		push_warning("ArenaBoss(%s): could not load %s, using Sprite3D" % [boss_id, model_path])
+		return false
+	var source := model_scene.instantiate()
+	if not (source is Node3D):
+		if source != null:
+			source.free()
+		push_warning("ArenaBoss(%s): %s root is not a Node3D, using Sprite3D" % [boss_id, model_path])
+		return false
+	var source_3d := source as Node3D
+
+	shadow = SpriteFactory.make_shadow(target_height * 0.56 * 1.5, target_height * 0.32 * 1.5)
+	add_child(shadow)
+	visual = Node3D.new()
+	visual.name = "Visual"
+	add_child(visual)
+	model_3d = Node3D.new()
+	model_3d.name = "CharacterModel"
+	visual.add_child(model_3d)
+	model_3d.add_child(source_3d)
+
+	_model_meshes.clear()
+	for node in model_3d.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			_model_meshes.append(mi)
+	for mi in _model_meshes:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	var bounds := _model_bounds(model_3d)
+	_model_raw_height = bounds.size.y
+	_model_scale = target_height / _model_raw_height if _model_raw_height > 0.05 else 1.0
+	var center := bounds.position + bounds.size * 0.5
+	var fit := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * _model_scale), Vector3(-center.x * _model_scale, -bounds.position.y * _model_scale, -center.z * _model_scale))
+	source_3d.transform = fit * source_3d.transform
+
+	_model_anim = null
+	var players := source_3d.find_children("*", "AnimationPlayer", true, false)
+	if players.size() > 0:
+		_model_anim = players[0] as AnimationPlayer
+	_model_clips.clear()
+	if _model_anim != null:
+		for logical in ["Idle", "Move", "Attack", "Hit", "Intro", "Windup", "Charge", "Summon"]:
+			var clip := _resolve_model_clip(logical)
+			if clip != "":
+				_model_clips[logical] = clip
+				var anim := _model_anim.get_animation(clip)
+				if anim != null:
+					var loops: bool = logical == "Idle" or logical == "Move" or logical == "Charge"
+					anim.loop_mode = Animation.LOOP_LINEAR if loops else Animation.LOOP_NONE
+	_model_current_clip = ""
+	_model_busy = false
+	_model_busy_left = 0.0
+	_model_busy_priority = 0
+	_model_locked_loop = ""
+	_model_yaw = 0.0
+	_model_target_yaw = 0.0
+	_model_play_state("Intro")
+
+	_model_flash_material = _make_model_flash_material()
+	_model_flash_on = false
+	return true
+
+
+func _resolve_model_clip(logical: String) -> String:
+	## Maps a logical clip name (Idle / Move / Attack / Hit / Intro / Windup / Charge /
+	## Summon) to the imported clip name: exact case-insensitive first, then suffix match.
+	if _model_anim == null:
+		return ""
+	var want := logical.to_lower()
+	var fallback := ""
+	for raw in _model_anim.get_animation_list():
+		var clip_name := str(raw)
+		var tail := clip_name.get_file().to_lower()
+		var bar := tail.rfind("|")
+		if bar >= 0:
+			tail = tail.substr(bar + 1)
+		var colon := tail.rfind(":")
+		if colon >= 0:
+			tail = tail.substr(colon + 1)
+		if tail == want:
+			return clip_name
+		if fallback == "" and (tail.ends_with(want) or tail.begins_with(want)):
+			fallback = clip_name
+	return fallback
+
+
+func _model_bounds(holder: Node3D) -> AABB:
+	## Union of every mesh AABB transformed into `holder` space (includes nested rig nodes).
+	var result := AABB()
+	var has_bounds := false
+	for node in holder.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var xf := Transform3D.IDENTITY
+		var n: Node = mi
+		while n != null and n != holder:
+			if n is Node3D:
+				xf = (n as Node3D).transform * xf
+			n = n.get_parent()
+		var box: AABB = xf * mi.get_aabb()
+		if not has_bounds:
+			result = box
+			has_bounds = true
+		else:
+			result = result.merge(box)
+	return result
+
+
+func _make_model_flash_material() -> StandardMaterial3D:
+	## Additive overlay used via GeometryInstance3D.material_overlay during hit flash.
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.76, 0.68, 0.85)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.disable_receive_shadows = true
+	return mat
+
+
+func _model_set_flash(on: bool) -> void:
+	if _model_flash_on == on:
+		return
+	_model_flash_on = on
+	var overlay: Material = _model_flash_material if on else null
+	for mi in _model_meshes:
+		mi.material_overlay = overlay
+
+
+func _model_play_state(logical: String, blend: float = 0.12) -> bool:
+	## Plays a state clip once per state change (non-looping clips hold their last frame).
+	if _model_anim == null:
+		return false
+	var clip := str(_model_clips.get(logical, ""))
+	if clip == "":
+		return false
+	if _model_current_clip == clip and _model_anim.current_animation == clip:
+		return true
+	_model_current_clip = clip
+	_model_anim.play(clip, blend)
+	return true
+
+
+func _model_play_action(logical: String, priority: int = 2, speed: float = 1.0, hold: float = 0.0) -> float:
+	## One-shot (Attack / Hit / Summon). Higher priority interrupts lower; once the clip (or
+	## `hold`, whichever is longer) finishes the state machine resumes Idle/Move/ability clips.
+	if _model_anim == null:
+		return 0.0
+	var clip := str(_model_clips.get(logical, ""))
+	if clip == "":
+		return 0.0
+	if _model_busy and priority < _model_busy_priority:
+		return 0.0
+	var anim := _model_anim.get_animation(clip)
+	var length: float = anim.length if anim != null else 0.0
+	if _model_anim.current_animation == clip:
+		_model_anim.stop(true)
+	_model_current_clip = clip
+	_model_anim.speed_scale = 1.0
+	_model_anim.play(clip, 0.06, maxf(speed, 0.01))
+	_model_busy = true
+	_model_busy_priority = priority
+	_model_busy_left = maxf(length / maxf(speed, 0.01), maxf(hold, 0.05))
+	return _model_busy_left
+
+
+## State-driven boss animation: Intro on spawn, Idle/Move while idle, Windup/Summon during
+## ability windups, Charge while charging, Attack during rain, Windup during pull and Idle on
+## recover. One-shots triggered from combat code (Hit, executed slam/radial/laser Attack,
+## Summon) take priority while `_model_busy` is set.
+func _model_update_anim(delta: float) -> void:
+	if _model_anim == null:
+		return
+	if _model_busy:
+		_model_busy_left -= delta
+		if _model_busy_left > 0.0:
+			return
+		_model_busy = false
+		_model_busy_left = 0.0
+		_model_busy_priority = 0
+	var desired := ""
+	if _model_locked_loop != "":
+		desired = _model_locked_loop
+	else:
+		match action:
+			"intro": desired = "Intro"
+			"idle": desired = "Move" if _model_move_speed > 0.12 else "Idle"
+			"windup": desired = "Summon" if current_ability == "summon" else "Windup"
+			"charge": desired = "Charge"
+			"rain": desired = "Attack"
+			"pull": desired = "Windup"
+			"recover": desired = "Idle"
+	if desired == "":
+		return
+	var playing := desired
+	if not _model_play_state(desired):
+		# Graceful degradation when a clip is missing: fall back to Idle (or stay put).
+		if desired != "Idle" and _model_play_state("Idle"):
+			playing = "Idle"
+		else:
+			return
+	if playing == "Move":
+		_model_anim.speed_scale = clampf(_model_move_speed / 1.6, 0.75, 2.0)
+	else:
+		_model_anim.speed_scale = 1.0
+
+
 func _scaled(base: float) -> float:
 	return base * damage_scale * (1.15 if phase == 2 else 1.0)
 
@@ -148,22 +409,48 @@ func _process(delta: float) -> void:
 	elif action != "charge" and action != "pull":
 		visual.scale = visual.scale.lerp(Vector3.ONE, clampf(delta * 12.0, 0.0, 1.0))
 
-	# tint & bob
-	if sprite:
-		if _hit_flash > 0.0:
-			sprite.modulate = Color(1.8, 1.4, 1.4, 1.0)
-		elif phase == 2:
-			var pulse := 0.5 + 0.5 * sin(_time * 7.0)
-			sprite.modulate = Color(1.12, 0.82 + 0.08 * pulse, 0.82 + 0.08 * pulse, 1.0)
-		else:
-			sprite.modulate = Color.WHITE
-	if visual:
+	# tint & bob - model or sprite
+	if _model_ok and model_3d != null:
+		# 3D model path: `visual` stays the shared holder (intro pop / hover / stagger tilt);
+		# the model inside it yaws toward the player (or its charge lane) and plays clips.
+		var step := position - _model_prev_pos
+		_model_move_speed = Vector2(step.x, step.z).length() / maxf(delta, 0.0001)
+		_model_prev_pos = position
+		var face_dir := Vector3.ZERO
+		if action == "charge" or (action == "windup" and current_ability == "charge"):
+			face_dir = _charge_dir
+		elif is_instance_valid(arena.player):
+			face_dir = arena.player.position - position
+		if face_dir.x * face_dir.x + face_dir.z * face_dir.z > 0.0001:
+			_model_target_yaw = atan2(face_dir.x, face_dir.z)
+		_model_yaw = wrapf(lerp_angle(_model_yaw, _model_target_yaw, clampf(delta * 8.0, 0.0, 1.0)), -PI, PI)
+		model_3d.rotation.y = _model_yaw
+		# same hover offsets as the sprite path
 		var hover := 0.0
 		if action == "idle":
 			hover = sin(_time * 3.2) * 0.06
 		elif action == "windup":
 			hover = absf(sin(_time * 18.0)) * 0.05
 		visual.position.y = hover
+		# Hit flash through a per-instance additive overlay; source materials are never mutated.
+		_model_set_flash(_hit_flash > 0.0)
+		_model_update_anim(delta)
+	else:
+		if sprite:
+			if _hit_flash > 0.0:
+				sprite.modulate = Color(1.8, 1.4, 1.4, 1.0)
+			elif phase == 2:
+				var pulse := 0.5 + 0.5 * sin(_time * 7.0)
+				sprite.modulate = Color(1.12, 0.82 + 0.08 * pulse, 0.82 + 0.08 * pulse, 1.0)
+			else:
+				sprite.modulate = Color.WHITE
+		if visual:
+			var hover := 0.0
+			if action == "idle":
+				hover = sin(_time * 3.2) * 0.06
+			elif action == "windup":
+				hover = absf(sin(_time * 18.0)) * 0.05
+			visual.position.y = hover
 
 	if not arena.is_combat_active():
 		return
@@ -250,6 +537,8 @@ func _begin_ability(name: String, player: Janitor, dir_to_player: Vector3) -> vo
 			AudioManager.play_sfx("warn", 1.15, -4.0, 0.2)
 		"summon":
 			action_timer = 0.68
+			# model: Summon clip spans windup (0.68 s) + recover (0.5 s) so it is not cut at execute
+			_model_play_action("Summon", 2, 1.0, 1.18)
 			arena.spawn_telegraph(position, 2.6, 0.68, "visual", {"color": Color(1.0, 0.85, 0.4, 0.6)}, Color(1.0, 0.8, 0.35))
 			AudioManager.play_sfx("warn", 0.9, -5.0, 0.2)
 		"rain":
@@ -269,6 +558,7 @@ func _execute_ability(player: Janitor, dir_to_player: Vector3, dist: float) -> v
 		"slam":
 			action = "recover"
 			action_timer = 0.5
+			_model_play_action("Attack", 2, 1.0, 0.5)
 			arena.add_shake(0.35)
 		"charge":
 			action = "charge"
@@ -287,6 +577,7 @@ func _execute_ability(player: Janitor, dir_to_player: Vector3, dist: float) -> v
 			AudioManager.play_sfx("explosion", 1.25, -8.0, 0.1)
 			action = "recover"
 			action_timer = 0.45
+			_model_play_action("Attack", 2, 1.0, 0.45)
 		"summon":
 			var count := 4 + (2 if phase == 2 else 0)
 			for i in count:
@@ -307,6 +598,7 @@ func _execute_ability(player: Janitor, dir_to_player: Vector3, dist: float) -> v
 		"laser":
 			action = "recover"
 			action_timer = 0.58
+			_model_play_action("Attack", 2, 1.0, 0.58)
 		"pull":
 			action = "pull"
 			action_timer = 0.8
@@ -398,6 +690,7 @@ func take_damage(amount: float, source_pos: Vector3 = Vector3.ZERO, opts: Dictio
 		return 0.0
 	hp -= amount
 	_hit_flash = 0.14
+	_model_play_action("Hit", 3, 1.0, 0.14)
 	if amount >= max_hp * 0.012:
 		_stagger_left = maxf(_stagger_left, 0.16)
 	arena.spawn_damage_number(position + Vector3(0, display_height + 0.25, 0), amount, Color(1.0, 0.92, 0.65), false, 1.15)

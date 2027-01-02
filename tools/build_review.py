@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REVIEW_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"}
 AUDIO_EXT = {".wav", ".ogg", ".mp3"}
+MODEL_EXT = {".glb"}
 REVIEW_PORT = 8770
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -74,6 +75,8 @@ def describe_media(path: Path) -> str:
                 parts.append(f"{w.getframerate() // 1000} kHz")
         except Exception:
             pass
+    elif ext in MODEL_EXT:
+        parts.append("binary glTF")
     parts.append(fmt_size(path.stat().st_size))
     return " · ".join(parts)
 
@@ -142,7 +145,7 @@ def audio_ui(kind: str, before_rel: str, after_rel: str, before_name: str, after
 
 
 def other_ui(kind: str, before_rel: str, after_rel: str, before_name: str, after_name: str, before_desc: str, after_desc: str) -> str:
-    if kind in ("image", "audio"):
+    if kind in ("image", "audio", "model"):
         return ""
     b, a = quote(before_rel), quote(after_rel)
     return f'''
@@ -152,6 +155,163 @@ def other_ui(kind: str, before_rel: str, after_rel: str, before_name: str, after
           <figure class="compare-panel after-panel"><figcaption><span class="chip after-chip">AFTER</span></figcaption><div class="file-body"><strong>{esc(after_name)}</strong><span>{esc(after_desc)}</span><a class="btn ghost" href="{a}" download>Download after</a></div></figure>
         </div>
       </div>'''
+
+
+def model_ui(
+    kind: str,
+    before_rel: str,
+    preview_rel: str,
+    model_rel: str,
+    action_rel: str,
+    before_name: str,
+    preview_name: str,
+    model_name: str,
+    action_name: str,
+    before_desc: str,
+    preview_desc: str,
+    model_desc: str,
+    action_desc: str,
+) -> str:
+    if kind != "model":
+        return ""
+    b = quote(before_rel)
+    before_fig = f'''
+          <figure class="compare-panel before-panel">
+            <figcaption><span class="chip before-chip">BEFORE</span><span class="chip-sub">Live game sprite</span><a class="open-link" href="{b}" target="_blank" rel="noopener">open ↗</a></figcaption>
+            <a class="stage checker" href="{b}" target="_blank" rel="noopener" title="Open live game sprite full-size"><img src="{b}" alt="Live game sprite: {esc(before_name)}" draggable="false"></a>
+            <div class="panel-meta">{esc(before_desc)} <span>· {esc(before_name)}</span></div>
+          </figure>'''
+    if preview_rel:
+        p = quote(preview_rel)
+        after_fig = f'''
+          <figure class="compare-panel after-panel">
+            <figcaption><span class="chip after-chip">AFTER</span><span class="chip-sub">3D candidate — turnaround</span><a class="open-link" href="{p}" target="_blank" rel="noopener">open ↗</a></figcaption>
+            <a class="stage checker" href="{p}" target="_blank" rel="noopener" title="Open the 3D candidate turnaround full-size"><img src="{p}" alt="3D candidate turnaround: {esc(preview_name)}" draggable="false"></a>
+            <div class="panel-meta">{esc(preview_desc)} <span>· {esc(preview_name)}</span></div>
+          </figure>'''
+    else:
+        after_fig = f'''
+          <figure class="compare-panel after-panel">
+            <figcaption><span class="chip after-chip">AFTER</span><span class="chip-sub">3D candidate — no preview render attached</span></figcaption>
+            <div class="stage model-empty"><div><strong>GLB candidate</strong><br><span>{esc(model_desc or model_name)}</span></div></div>
+            <div class="panel-meta">No turnaround preview PNG attached — download the GLB to inspect.</div>
+          </figure>'''
+    if model_rel:
+        m = quote(model_rel)
+        model_card = f'''
+        <div class="model-file-card">
+          <div class="model-file-head">
+            <span class="chip after-chip">GLB</span>
+            <strong>{esc(model_name)}</strong>
+            <span class="model-file-desc">{esc(model_desc)}</span>
+          </div>
+          <div class="model-file-actions">
+            <a class="model-download" href="{m}" download>Download GLB</a>
+            <a class="open-link" href="{m}" target="_blank" rel="noopener">open ↗</a>
+          </div>
+        </div>'''
+    else:
+        model_card = '''
+        <div class="model-file-card model-file-missing">
+          <div class="model-file-head"><span class="chip after-chip">GLB</span><strong>No GLB candidate attached</strong></div>
+        </div>'''
+    action_html = ""
+    if action_rel:
+        a = quote(action_rel)
+        action_html = f'''
+        <figure class="action-sheet-figure">
+          <figcaption>
+            <span class="chip after-chip">ACTION SHEET</span>
+            <span class="chip-sub">{esc(action_name)}</span>
+            <span class="action-meta">{esc(action_desc)}</span>
+            <a class="open-link" href="{a}" target="_blank" rel="noopener">open ↗</a>
+          </figcaption>
+          <a class="action-sheet-stage" href="{a}" target="_blank" rel="noopener" title="Open action sheet full-size"><img src="{a}" alt="Action sheet: {esc(action_name)}" draggable="false"></a>
+        </figure>'''
+    return f'''
+      <div class="model-ui">
+        <div class="compare-toolbar">
+          <span class="toolbar-hint">3D model review — live game sprite on the left, candidate GLB turnaround on the right. The action sheet below shows the animation and boss poses.</span>
+        </div>
+        <div class="side-grid model-grid">
+          {before_fig}
+          {after_fig}
+        </div>
+        {model_card}
+        {action_html}
+      </div>'''
+
+
+def model_analysis_html(analysis: dict | None) -> str:
+    if not isinstance(analysis, dict):
+        return ""
+    verdict = str(analysis.get("verdict") or "")
+    label = esc(str(analysis.get("verdict_label") or verdict.title() or "Model checks"))
+    score = esc(str(analysis.get("score", "")))
+    summary = esc(str(analysis.get("summary") or ""))
+    findings = analysis.get("findings") if isinstance(analysis.get("findings"), list) else []
+    items = []
+    for f in findings:
+        if not isinstance(f, dict):
+            continue
+        sev = str(f.get("severity") or "low")
+        if sev not in ("high", "medium", "low"):
+            sev = "low"
+        items.append(
+            f'<li class="finding sev-{sev}">'
+            f'<div class="finding-head"><span class="sev-badge sev-{sev}">{esc(sev)}</span><strong>{esc(str(f.get("title") or f.get("code") or ""))}</strong></div>'
+            f'<p>{esc(str(f.get("detail") or ""))}</p>'
+            f'<p class="finding-fix"><b>Fix:</b> {esc(str(f.get("fix") or ""))}</p>'
+            f'</li>'
+        )
+    findings_html = f'<ul class="finding-list">{"".join(items)}</ul>' if items else '<p class="muted small">No automated model findings.</p>'
+    reco = str(analysis.get("recommendation") or "").strip()
+    reco_html = f'<div class="model-reco"><h3>Recommended next step</h3><pre class="reco-text">{esc(reco)}</pre></div>' if reco else ""
+    return f'''
+      <section class="side-card model-analysis-card" aria-label="Model checks">
+        <h2>3D model checks</h2>
+        <div class="verdict-row"><span class="verdict-pill verdict-{esc(verdict)}">{label}</span><span class="verdict-score">Score {score}/100</span></div>
+        <p class="analysis-summary">{summary}</p>
+        {findings_html}
+        {reco_html}
+      </section>'''
+
+
+def _pick_model_candidate(folder: Path, review_id: str) -> Path | None:
+    if not folder.is_dir():
+        return None
+    glbs = sorted((p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in MODEL_EXT), key=lambda p: p.name)
+    if not glbs:
+        return None
+    for p in glbs:
+        if p.name.lower() == "after.glb":
+            return p
+    for p in glbs:
+        if p.stem.lower() == review_id.lower():
+            return p
+    return glbs[0]
+
+
+def _pick_image_candidate(folder: Path, prefix: str) -> Path | None:
+    if not folder.is_dir():
+        return None
+    images = sorted(
+        (p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXT and p.name.startswith(prefix)),
+        key=lambda p: p.name,
+    )
+    for p in images:
+        if p.name.lower() == f"{prefix}.png":
+            return p
+    return images[0] if images else None
+
+
+def _pick_action_sheet_candidate(folder: Path) -> Path | None:
+    if not folder.is_dir():
+        return None
+    for p in sorted(folder.iterdir(), key=lambda p: p.name):
+        if p.is_file() and p.suffix.lower() in IMAGE_EXT and p.name.lower().startswith("action_sheet"):
+            return p
+    return None
 
 
 def decision_badge(decision: str) -> str:
@@ -224,19 +384,89 @@ def render_review_page(review_root: Path, iter_dir: Path, pass_data: dict, brief
     iteration = int(pass_data.get("iteration") or int(iter_dir.name.split("-")[1]))
     title = str(pass_data.get("title") or pass_data.get("review_id") or rid.replace("_", " ").title())
     game_path = str(pass_data.get("game_path") or "").replace("\\", "/").lstrip("/")
-    kind = str(pass_data.get("kind") or "image")
+    kind = str(pass_data.get("kind") or "image").lower()
     notes = str(pass_data.get("notes") or "")
     created = str(pass_data.get("created_at") or "")
-    before_file = _candidate_file(iter_dir / "before", "before")
-    after_file = _candidate_file(iter_dir / "after", "after")
-    if not before_file or not after_file:
-        raise FileNotFoundError(f"missing before/after candidate in {iter_dir}")
-    before_name = str(pass_data.get("before_original") or before_file.name)
-    after_name = str(pass_data.get("after_original") or after_file.name)
-    before_desc = str(pass_data.get("before_desc") or describe_media(before_file))
-    after_desc = str(pass_data.get("after_desc") or describe_media(after_file))
-    before_rel = f"before/{before_file.name}"
-    after_rel = f"after/{after_file.name}"
+    before_dir = iter_dir / "before"
+    after_dir = iter_dir / "after"
+    model_file = _pick_model_candidate(after_dir, rid)
+    is_model = kind == "model" or model_file is not None or game_path.lower().endswith(".glb")
+    model_ui_html = ""
+    analysis_html = ""
+    image_html = audio_html = other_html = ""
+    if is_model:
+        kind = "model"
+        before_file = _pick_image_candidate(before_dir, "before") or _candidate_file(before_dir, "before")
+        preview_file = _pick_image_candidate(after_dir, "after")
+        action_file = _pick_action_sheet_candidate(after_dir)
+        if not before_file:
+            raise FileNotFoundError(f"missing before candidate in {iter_dir}")
+        if model_file is None and preview_file is None:
+            raise FileNotFoundError(f"missing model/preview candidate in {iter_dir}")
+        after_original = str(pass_data.get("after_original") or "")
+        before_name = str(pass_data.get("before_original") or before_file.name)
+        model_name = after_original if (model_file is not None and after_original.lower().endswith(".glb")) else (
+            model_file.name if model_file is not None else (after_original or "model.glb")
+        )
+        if preview_file is not None:
+            if pass_data.get("preview_original"):
+                preview_name = str(pass_data.get("preview_original"))
+            elif after_original and Path(after_original).suffix.lower() in IMAGE_EXT:
+                preview_name = after_original
+            else:
+                preview_name = preview_file.name
+        else:
+            preview_name = ""
+        action_name = str(pass_data.get("action_sheet_original") or (action_file.name if action_file else ""))
+        before_desc = str(pass_data.get("before_desc") or describe_media(before_file))
+        preview_desc = str(pass_data.get("preview_desc") or (describe_media(preview_file) if preview_file else ""))
+        if pass_data.get("model_desc"):
+            model_desc = str(pass_data.get("model_desc"))
+        elif pass_data.get("after_desc") and after_original.lower().endswith(".glb"):
+            model_desc = str(pass_data.get("after_desc"))
+        else:
+            model_desc = describe_media(model_file) if model_file else ""
+        action_desc = str(pass_data.get("action_sheet_desc") or (describe_media(action_file) if action_file else ""))
+        before_rel = f"before/{before_file.name}"
+        preview_rel = f"after/{preview_file.name}" if preview_file else ""
+        model_rel = f"after/{model_file.name}" if model_file else ""
+        action_rel = f"after/{action_file.name}" if action_file else ""
+        after_name = model_name
+        after_desc = model_desc
+        after_rel = preview_rel or model_rel
+        model_ui_html = model_ui(
+            "model", before_rel, preview_rel, model_rel, action_rel,
+            before_name, preview_name, model_name, action_name,
+            before_desc, preview_desc, model_desc, action_desc,
+        )
+        try:
+            import review_analysis
+
+            review_stub = {
+                "id": rid, "title": title, "game_path": game_path, "kind": "model",
+                "status": "awaiting-approval", "latest_iteration": iteration, "notes": notes,
+                "after_url": preview_rel or model_rel, "before_url": before_rel,
+                "model_url": model_rel, "preview_url": preview_rel,
+                "action_sheet_url": action_rel, "after_original": model_name,
+            }
+            analysis = review_analysis.analyze_review(ROOT / "art_src", review_stub, use_cache=True)
+        except Exception:
+            analysis = None
+        analysis_html = model_analysis_html(analysis)
+    else:
+        before_file = _candidate_file(before_dir, "before")
+        after_file = _candidate_file(after_dir, "after")
+        if not before_file or not after_file:
+            raise FileNotFoundError(f"missing before/after candidate in {iter_dir}")
+        before_name = str(pass_data.get("before_original") or before_file.name)
+        after_name = str(pass_data.get("after_original") or after_file.name)
+        before_desc = str(pass_data.get("before_desc") or describe_media(before_file))
+        after_desc = str(pass_data.get("after_desc") or describe_media(after_file))
+        before_rel = f"before/{before_file.name}"
+        after_rel = f"after/{after_file.name}"
+        image_html = image_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc)
+        audio_html = audio_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc)
+        other_html = other_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc)
     config = {
         "review_id": rid, "iteration": iteration, "title": title, "game_path": game_path, "kind": kind,
         "api_fallback": f"http://127.0.0.1:{REVIEW_PORT}",
@@ -262,9 +492,11 @@ def render_review_page(review_root: Path, iter_dir: Path, pass_data: dict, brief
         "__AFTER_ORIGINAL__": esc(after_name),
         "__NOTES_HTML__": notes_html,
         "__BRIEF_BLOCK__": brief_block,
-        "__IMAGE_UI__": image_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc),
-        "__AUDIO_UI__": audio_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc),
-        "__OTHER_UI__": other_ui(kind, before_rel, after_rel, before_name, after_name, before_desc, after_desc),
+        "__IMAGE_UI__": image_html,
+        "__AUDIO_UI__": audio_html,
+        "__OTHER_UI__": other_html,
+        "__MODEL_UI__": model_ui_html,
+        "__MODEL_ANALYSIS__": analysis_html,
         "__HISTORY_HTML__": history_html(review_root, iteration),
         "__CONFIG_JSON__": json.dumps(config).replace("</", "<\\/"),
     }
@@ -322,10 +554,12 @@ def main(argv=None) -> int:
     ap.add_argument("--title", default=None, help="Human title of this review")
     ap.add_argument("--game-path", default=None, help="Asset path inside assets/, e.g. sprites/janitor.png")
     ap.add_argument("--before", default=None, help="Before file (defaults to live asset at assets/<game-path>)")
-    ap.add_argument("--after", default=None, help="Candidate upgrade file for this iteration")
+    ap.add_argument("--after", default=None, help="Candidate upgrade file for this iteration (.glb for model reviews)")
+    ap.add_argument("--preview", default=None, help="Model reviews: optional preview/turnaround PNG stored as after/after.png")
+    ap.add_argument("--action-sheet", default=None, help="Model reviews: optional action-sheet PNG stored as after/action_sheet.png")
     ap.add_argument("--notes", default="", help="What changed in this pass")
     ap.add_argument("--brief-file", default=None, help="Optional markdown/text brief attached to the review")
-    ap.add_argument("--kind", choices=["auto", "image", "audio", "other"], default="auto")
+    ap.add_argument("--kind", choices=["auto", "image", "audio", "model", "other"], default="auto")
     ap.add_argument("--iteration", type=int, default=None, help="Iteration number (default: next available)")
     ap.add_argument("--agent", default="OpenCode agent", help="Agent signature recorded in the asset's signed work log (e.g. \"OpenCode · DeepSeek V4.1 Flash\")")
     ap.add_argument("--refresh-existing", action="store_true", help="Re-render all existing comparison.html pages from the current review_template.html (keeps candidates, notes and decisions)")
@@ -369,7 +603,29 @@ def main(argv=None) -> int:
     kind = args.kind
     if kind == "auto":
         ext = after_src.suffix.lower()
-        kind = "image" if ext in IMAGE_EXT else ("audio" if ext in AUDIO_EXT else "other")
+        kind = "image" if ext in IMAGE_EXT else ("audio" if ext in AUDIO_EXT else ("model" if ext in MODEL_EXT else "other"))
+
+    preview_src = Path(args.preview) if args.preview else None
+    action_src = Path(args.action_sheet) if args.action_sheet else None
+    if kind == "model":
+        if after_src.suffix.lower() not in MODEL_EXT:
+            print(f"ERROR: model reviews need a .glb candidate (got {after_src.name}); pass the preview with --preview instead.", file=sys.stderr)
+            return 2
+        if before_src.suffix.lower() not in IMAGE_EXT:
+            print(f"ERROR: model reviews need --before as a sprite PNG for the live game sprite comparison (got {before_src.name}).", file=sys.stderr)
+            return 2
+    elif preview_src is not None or action_src is not None:
+        print("ERROR: --preview and --action-sheet are only supported for model reviews (.glb / --kind model).", file=sys.stderr)
+        return 2
+    for label, src in (("preview", preview_src), ("action-sheet", action_src)):
+        if src is None:
+            continue
+        if not src.exists():
+            print(f"ERROR: {label} file not found: {src}", file=sys.stderr)
+            return 2
+        if src.suffix.lower() != ".png":
+            print(f"ERROR: --{label} must be a PNG (got {src.name})", file=sys.stderr)
+            return 2
 
     review_root = ROOT / "art_src" / "reviews" / args.id
     review_root.mkdir(parents=True, exist_ok=True)
@@ -397,6 +653,15 @@ def main(argv=None) -> int:
     after_dst = iter_dir / "after" / after_name
     shutil.copy2(before_src, before_dst)
     shutil.copy2(after_src, after_dst)
+    preview_dst = None
+    action_dst = None
+    if kind == "model":
+        if preview_src is not None:
+            preview_dst = iter_dir / "after" / "after.png"
+            shutil.copy2(preview_src, preview_dst)
+        if action_src is not None:
+            action_dst = iter_dir / "after" / "action_sheet.png"
+            shutil.copy2(action_src, action_dst)
 
     # Brief handling
     brief_text = ""
@@ -427,6 +692,11 @@ def main(argv=None) -> int:
         "before_desc": describe_media(before_dst), "after_desc": describe_media(after_dst),
         "new_asset": new_asset,
     }
+    if kind == "model":
+        pass_data["preview_original"] = preview_src.name if preview_src is not None else ""
+        pass_data["preview_desc"] = describe_media(preview_dst) if preview_dst is not None else ""
+        pass_data["action_sheet_original"] = action_src.name if action_src is not None else ""
+        pass_data["action_sheet_desc"] = describe_media(action_dst) if action_dst is not None else ""
     (iter_dir / "pass.json").write_text(json.dumps(pass_data, indent=2, ensure_ascii=False), encoding="utf-8")
     meta.setdefault("review_id", args.id)
     meta["title"] = title
@@ -436,10 +706,14 @@ def main(argv=None) -> int:
     meta.setdefault("created_at", created)
     meta["updated_at"] = created
     meta.setdefault("iterations", {})
-    meta["iterations"][f"{iteration:02d}"] = {
+    iter_entry = {
         "iteration": iteration, "created_at": created, "notes": notes, "kind": kind, "agent": args.agent,
         "after": f"{iter_dir.name}/after/{after_name}", "before": f"{iter_dir.name}/before/{before_name}",
     }
+    if kind == "model":
+        iter_entry["preview"] = f"{iter_dir.name}/after/after.png" if preview_dst is not None else ""
+        iter_entry["action_sheet"] = f"{iter_dir.name}/after/action_sheet.png" if action_dst is not None else ""
+    meta["iterations"][f"{iteration:02d}"] = iter_entry
     meta_fp.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
     out_fp = render_review_page(review_root, iter_dir, pass_data, brief_text)
@@ -451,6 +725,10 @@ def main(argv=None) -> int:
     print(f"URL  {url}")
     print(f"GAME_BEFORE {before_src}")
     print(f"CANDIDATE   {after_dst}")
+    if preview_dst is not None:
+        print(f"PREVIEW     {preview_dst}")
+    if action_dst is not None:
+        print(f"ACTION_SHEET {action_dst}")
 
     # Signed work log: every review pass is recorded in the asset's own log, then the
     # overview is rebuilt so the detail view shows it. Never duplicate assets in the overview.

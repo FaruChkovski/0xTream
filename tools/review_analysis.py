@@ -18,6 +18,13 @@ Image checks (PNG/JPG/WebP via Pillow + NumPy):
 Audio checks (WAV via the standard library): duration drift, peak / clipping,
 loudness, silent tail.
 
+3D model checks (GLB parsed with the standard library + character SPECS from
+tools/characters/verify_character_glb.py, loaded lazily): missing/unreadable GLB,
+byte-identical to before.glb, missing required clips, loop seams for Idle/Move,
+clip duration drift, triangle + material budgets, joint budget, authored height,
+geometry below ground, hovering rest height, web file size, and preview /
+action-sheet sanity (never sprite-vs-sheet framing).
+
 Public API:
     enrich_payload(root, payload, use_cache=True) -> payload
         adds ``analysis`` to every review whose status is awaiting-approval or
@@ -34,6 +41,7 @@ import copy
 import hashlib
 import json
 import math
+import struct
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -64,6 +72,21 @@ COLOR_MIN = 8              # fewer unique opaque colours -> flat palette
 # Finding weights -> readiness score (100 - penalties)
 SEVERITY_WEIGHT = {"high": 22, "medium": 12, "low": 5}
 VERDICT_LABEL = {"ready": "Looks ready", "close": "Almost ready", "rework": "Needs rework"}
+
+# Model thresholds
+MODEL_EXT = {".glb"}
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"}
+TRI_BUDGET = 6000
+TRI_BUDGET_BOSS = 15000
+MAT_BUDGET = 6
+MAT_BUDGET_BOSS = 10
+MAX_GLB_BYTES = int(1.2 * 1024 * 1024)
+HORDE_IDS = {
+    "mudling", "rat", "oil_blob", "acid_slime", "moss_slime", "gold_slime",
+    "food_scrap", "cursed_book", "dust_wraith", "armor_scrap",
+}
+EXPECTED_CLIP_DURATIONS = {"Idle": 2.0, "Move": 1.0, "Attack": 0.5, "Hit": 0.333}
+BOSS_EXPECTED_CLIP_DURATIONS = {"Intro": 1.0, "Windup": 0.5, "Charge": 0.5, "Summon": 0.667}
 
 # Short, concrete silhouette hints for known assets (used when the result is
 # too abstract to read as the asset it replaces).
@@ -634,6 +657,596 @@ def _analyze_audio(after_path: Path, before_path: Path | None, review: dict) -> 
 
 
 # --------------------------------------------------------------------------- #
+# model (GLB) analysis
+# --------------------------------------------------------------------------- #
+_CT = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
+_NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+_CHAR_TOOLS: dict | None = None
+
+
+def _character_tools() -> dict:
+    """Lazily load SPECS from tools/characters/verify_character_glb.py (never at import time)."""
+    global _CHAR_TOOLS
+    if _CHAR_TOOLS is not None:
+        return _CHAR_TOOLS
+    result: dict = {"specs": {}}
+    try:
+        import importlib.util
+
+        path = Path(__file__).resolve().parent / "characters" / "verify_character_glb.py"
+        if path.is_file():
+            spec = importlib.util.spec_from_file_location("_xtream_character_verify", path)
+            if spec and spec.loader:
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                result["specs"] = dict(getattr(mod, "SPECS", {}) or {})
+    except Exception:
+        result = {"specs": {}}
+    _CHAR_TOOLS = result
+    return result
+
+
+def _glb_parse(path: Path) -> tuple[dict, bytes]:
+    data = path.read_bytes()
+    if len(data) < 20:
+        raise ValueError("file is too small to be a GLB")
+    magic, version, _total = struct.unpack_from("<4sII", data, 0)
+    if magic != b"glTF":
+        raise ValueError("missing glTF magic header")
+    if version != 2:
+        raise ValueError(f"unsupported glTF container version {version}")
+    jlen, jtype = struct.unpack_from("<I4s", data, 12)
+    if jtype != b"JSON":
+        raise ValueError("first GLB chunk is not JSON")
+    json_end = 20 + int(jlen)
+    if json_end > len(data):
+        raise ValueError("truncated JSON chunk")
+    j = json.loads(data[20:json_end].decode("utf-8"))
+    if not isinstance(j, dict):
+        raise ValueError("GLB JSON chunk is not an object")
+    binc = b""
+    if json_end + 8 <= len(data):
+        blen, btype = struct.unpack_from("<I4s", data, json_end)
+        if btype == b"BIN\x00":
+            binc = data[json_end + 8:json_end + 8 + int(blen)]
+    return j, binc
+
+
+def _glb_accessor(j: dict, binc: bytes, idx: int) -> list:
+    acc = j["accessors"][idx]
+    bv = j["bufferViews"][acc["bufferView"]]
+    fmt, size = _CT[acc["componentType"]]
+    n = _NC[acc["type"]]
+    stride = bv.get("byteStride", size * n)
+    off = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    out = []
+    for i in range(int(acc["count"])):
+        vals = struct.unpack_from("<" + fmt * n, binc, off + i * stride)
+        out.append(vals if n > 1 else vals[0])
+    return out
+
+
+def _glb_time_max(j: dict, binc: bytes, idx: int) -> float:
+    acc = j["accessors"][idx]
+    mx = acc.get("max")
+    if isinstance(mx, list) and mx:
+        try:
+            return float(mx[0])
+        except Exception:
+            pass
+    best = 0.0
+    for v in _glb_accessor(j, binc, idx):
+        try:
+            best = max(best, float(v[0] if isinstance(v, (tuple, list)) else v))
+        except Exception:
+            continue
+    return best
+
+
+def _glb_loop_bad_channels(j: dict, binc: bytes, anim: dict) -> tuple[int, float]:
+    bad = 0
+    worst = 0.0
+    samplers = anim.get("samplers") or []
+    for ch in anim.get("channels") or []:
+        try:
+            s = samplers[ch["sampler"]]
+            out_idx = s.get("output")
+            if out_idx is None:
+                continue
+            vals = _glb_accessor(j, binc, out_idx)
+            if len(vals) < 2:
+                continue
+            first, last = vals[0], vals[-1]
+            if isinstance(first, (tuple, list)):
+                diff = max(abs(float(a) - float(b)) for a, b in zip(first, last))
+                if (ch.get("target") or {}).get("path") == "rotation":
+                    # q and -q are the same rotation; accept either sign match.
+                    diff = min(diff, max(abs(float(a) + float(b)) for a, b in zip(first, last)))
+            else:
+                diff = abs(float(first) - float(last))
+        except Exception:
+            continue
+        if diff > 1e-3:
+            bad += 1
+            worst = max(worst, diff)
+    return bad, worst
+
+
+def _resolve_spec(review: dict, model_path: Path | None) -> tuple[str, dict]:
+    specs = _character_tools().get("specs") or {}
+    candidates: list[str] = []
+    rid = str(review.get("id") or "").lower()
+    if rid:
+        candidates.append(rid)
+    gp = Path(str(review.get("game_path") or "")).stem.lower()
+    if gp:
+        candidates.append(gp)
+    ao = Path(str(review.get("after_original") or "")).stem.lower()
+    if ao:
+        candidates.append(ao)
+    if model_path is not None and model_path.stem.lower() != "after":
+        candidates.append(model_path.stem.lower())
+    for c in candidates:
+        if c in specs:
+            return c, specs[c]
+    return (candidates[0] if candidates else ""), {}
+
+
+def _pick_glb(folder: Path, review_id: str = "") -> Path | None:
+    if not folder.is_dir():
+        return None
+    glbs = sorted((p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in MODEL_EXT), key=lambda p: p.name)
+    if not glbs:
+        return None
+    for p in glbs:
+        if p.name.lower() == "after.glb":
+            return p
+    for p in glbs:
+        if review_id and p.stem.lower() == review_id.lower():
+            return p
+    return glbs[0]
+
+
+def _pick_preview_image(folder: Path) -> Path | None:
+    if not folder.is_dir():
+        return None
+    images = sorted(
+        (p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif") and p.name.lower().startswith("after")),
+        key=lambda p: p.name,
+    )
+    for p in images:
+        if p.name.lower() == "after.png":
+            return p
+    return images[0] if images else None
+
+
+def _pick_action_sheet(folder: Path) -> Path | None:
+    if not folder.is_dir():
+        return None
+    for p in sorted(folder.iterdir(), key=lambda p: p.name):
+        if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif") and p.name.lower().startswith("action_sheet"):
+            return p
+    return None
+
+
+def _pick_before_glb(iter_dir: Path | None) -> Path | None:
+    if iter_dir is None:
+        return None
+    folder = iter_dir / "before"
+    if not folder.is_dir():
+        return None
+    glbs = sorted((p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in MODEL_EXT), key=lambda p: p.name)
+    if not glbs:
+        return None
+    for p in glbs:
+        if p.name.lower() == "before.glb":
+            return p
+    return glbs[0]
+
+
+def _locate_model(root: Path, review: dict, after_path: Path | None) -> Path | None:
+    rel = str(review.get("model_url") or "")
+    if rel:
+        p = root / rel
+        if p.is_file():
+            return p
+    if after_path is not None and after_path.suffix.lower() in MODEL_EXT and after_path.is_file():
+        return after_path
+    if after_path is not None:
+        found = _pick_glb(after_path.parent, str(review.get("id") or ""))
+        if found is not None:
+            return found
+    rid = str(review.get("id") or "")
+    latest = review.get("latest_iteration")
+    if rid and latest is not None:
+        try:
+            folder = root / "reviews" / rid / f"iter-{int(latest):02d}" / "after"
+        except Exception:
+            folder = None
+        if folder is not None:
+            found = _pick_glb(folder, rid)
+            if found is not None:
+                return found
+    return None
+
+
+def _sheet_metrics(path: Path | None) -> dict | None:
+    if path is None or not path.is_file():
+        return None
+    info: dict = {"name": path.name, "bytes": path.stat().st_size}
+    if Image is not None:
+        try:
+            with Image.open(path) as im:
+                info["width"] = int(im.width)
+                info["height"] = int(im.height)
+                blank = False
+                if im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info):
+                    alpha_ext = im.convert("RGBA").getchannel("A").getextrema()
+                    blank = bool(alpha_ext[1] < 8)
+                if not blank:
+                    ext = im.convert("L").getextrema()
+                    if isinstance(ext, tuple):
+                        blank = bool(ext[1] - ext[0] < 4)
+                info["blank"] = blank
+        except Exception as exc:
+            info["error"] = str(exc)
+    return info
+
+
+def _analyze_model(
+    model_path: Path | None,
+    before_glb: Path | None,
+    review: dict,
+    preview_path: Path | None,
+    action_path: Path | None,
+) -> tuple[list[dict], dict]:
+    findings: list[dict] = []
+    metrics: dict = {"format": "GLB"}
+    if model_path is None or not model_path.is_file():
+        _add(
+            findings, "no-candidate", "high", "No candidate GLB",
+            f"Iteration {review.get('latest_iteration')} has no .glb model file in after/.",
+            "Build the GLB candidate and store it as after/after.glb (or after/<id>.glb) before running the Magic wand.",
+        )
+        return findings, metrics
+
+    try:
+        model_bytes = model_path.stat().st_size
+    except OSError as exc:
+        _add(
+            findings, "unreadable", "high", "Candidate GLB cannot be read",
+            f"Could not stat {model_path.name}: {exc}.",
+            "Re-export the GLB and run the Magic wand again.",
+        )
+        return findings, metrics
+    metrics.update({"model_file": model_path.name, "bytes": model_bytes, "size_mb": round(model_bytes / (1024 * 1024), 2)})
+
+    try:
+        j, binc = _glb_parse(model_path)
+    except Exception as exc:
+        _add(
+            findings, "unreadable", "high", "Candidate GLB cannot be read",
+            f"Could not parse {model_path.name}: {exc}.",
+            "Re-export a valid binary glTF (.glb) from Blender and run the Magic wand again.",
+        )
+        return findings, metrics
+
+    if before_glb is not None and before_glb.is_file():
+        metrics["before_glb"] = before_glb.name
+        bd, ad = _file_digest(before_glb), _file_digest(model_path)
+        if bd and bd == ad:
+            _add(
+                findings, "same-as-before", "high", "Candidate GLB identical to Before",
+                f"{model_path.name} is byte-identical to before/{before_glb.name} — nothing changed.",
+                "Produce a changed GLB candidate; the after model must differ from the live before model.",
+            )
+
+    accessors = j.get("accessors") or []
+    meshes = j.get("meshes") or []
+    tris = 0
+    verts = 0
+    prim_count = 0
+    lo_y, hi_y = 1e9, -1e9
+    bounds_ok = False
+    mesh_names: list[str] = []
+    for m in meshes:
+        if m.get("name"):
+            mesh_names.append(str(m.get("name")))
+        for p in m.get("primitives") or []:
+            prim_count += 1
+            attrs = p.get("attributes") or {}
+            pos_idx = attrs.get("POSITION")
+            pos_count = 0
+            if pos_idx is not None and 0 <= pos_idx < len(accessors):
+                pos_acc = accessors[pos_idx]
+                pos_count = int(pos_acc.get("count") or 0)
+                verts += pos_count
+                mn = pos_acc.get("min")
+                mx = pos_acc.get("max")
+                if isinstance(mn, list) and isinstance(mx, list) and len(mn) >= 2 and len(mx) >= 2:
+                    lo_y = min(lo_y, float(mn[1]))
+                    hi_y = max(hi_y, float(mx[1]))
+                    bounds_ok = True
+                else:
+                    try:
+                        vals = _glb_accessor(j, binc, pos_idx)
+                        ys = [float(v[1]) for v in vals if isinstance(v, (tuple, list)) and len(v) >= 2]
+                        if ys:
+                            lo_y = min(lo_y, min(ys))
+                            hi_y = max(hi_y, max(ys))
+                            bounds_ok = True
+                    except Exception:
+                        pass
+            idx_idx = p.get("indices")
+            if idx_idx is not None and 0 <= idx_idx < len(accessors):
+                tris += int(accessors[idx_idx].get("count") or 0) // 3
+            else:
+                tris += pos_count // 3
+
+    materials = len(j.get("materials") or [])
+    skins = j.get("skins") or []
+    joints = len(skins[0].get("joints") or []) if skins else 0
+    anims = {str(a.get("name")): a for a in (j.get("animations") or []) if a.get("name")}
+    durations: dict[str, float] = {}
+    for an, a in anims.items():
+        dur = 0.0
+        for s in a.get("samplers") or []:
+            inp = s.get("input")
+            if inp is not None and 0 <= inp < len(accessors):
+                try:
+                    dur = max(dur, _glb_time_max(j, binc, inp))
+                except Exception:
+                    continue
+        durations[an] = round(dur, 3)
+
+    spec_name, spec = _resolve_spec(review, model_path)
+    metrics.update({
+        "spec": spec_name if spec else "",
+        "meshes": mesh_names,
+        "mesh_count": len(meshes),
+        "primitives": prim_count,
+        "tris": tris,
+        "verts": verts,
+        "materials": materials,
+        "joints": joints,
+        "skins": len(skins),
+        "animations": durations,
+        "bounds_y": [round(lo_y, 3), round(hi_y, 3)] if bounds_ok else None,
+    })
+
+    if not meshes or tris == 0:
+        _add(
+            findings, "empty-mesh", "high", "GLB has no geometry",
+            f"{model_path.name} contains {len(meshes)} mesh(es) and {tris} triangles.",
+            "Re-export the candidate with its skinned meshes included.",
+        )
+
+    rid = str(review.get("id") or "").lower()
+    game_stem = Path(str(review.get("game_path") or "")).stem.lower()
+    subject_key = rid or game_stem or spec_name.lower()
+    is_boss = any(x.startswith("boss_") for x in (rid, game_stem, spec_name.lower()) if x)
+    is_horde = any(x in HORDE_IDS for x in (subject_key, game_stem, spec_name.lower()) if x)
+
+    # --- spec checks (clips, loops, joints) ---------------------------------
+    if spec:
+        want_anims = list(spec.get("anims") or [])
+        missing = [a for a in want_anims if a not in anims]
+        if missing:
+            _add(
+                findings, "missing-animations", "high", "Missing required animation clips",
+                f"Missing {', '.join(missing)} — {spec_name} expects {', '.join(want_anims)} (found: {', '.join(anims) or 'none'}).",
+                f"Export the required clip{'s' if len(missing) != 1 else ''} ({', '.join(missing)}) in the GLB.",
+            )
+        for loop in spec.get("loops") or []:
+            a = anims.get(loop)
+            if not a:
+                continue
+            try:
+                bad, worst = _glb_loop_bad_channels(j, binc, a)
+            except Exception:
+                bad, worst = 0, 0.0
+            if bad:
+                _add(
+                    findings, "loop-seam", "medium", f"{loop} loop does not close",
+                    f"{bad} channel{'s' if bad != 1 else ''} in the {loop} clip end on a different pose than they start "
+                    f"(largest first/last keyframe gap {worst:.3f}); the animation will pop when it loops.",
+                    f"Make the first and last {loop} keyframes identical on every channel (currently {bad} channel{'s' if bad != 1 else ''} differ).",
+                )
+        max_joints = spec.get("max_joints")
+        if max_joints:
+            if not skins or joints == 0:
+                _add(
+                    findings, "not-rigged", "medium", "Model has no skin / rig",
+                    f"{spec_name} expects a skinned rig with up to {max_joints} joints, but the GLB has {len(skins)} skin(s).",
+                    f"Export the armature as one skin with ≤ {max_joints} joints and skin the meshes to it.",
+                )
+            elif joints > int(max_joints):
+                _add(
+                    findings, "joints-over-budget", "medium", "Joint count over budget",
+                    f"{joints} joints vs the {spec_name} budget of {max_joints} joints.",
+                    f"Reduce the skin to ≤ {max_joints} joints (currently {joints}).",
+                )
+    elif len(skins) > 1:
+        _add(
+            findings, "multiple-skins", "low", "Multiple skins in one GLB",
+            f"The GLB contains {len(skins)} skins; one skin per character is expected.",
+            "Merge the rig into a single skin before export.",
+        )
+
+    # --- clip durations -----------------------------------------------------
+    expected = dict(EXPECTED_CLIP_DURATIONS)
+    if is_boss:
+        expected.update(BOSS_EXPECTED_CLIP_DURATIONS)
+    off: list[str] = []
+    for clip, exp in expected.items():
+        if clip not in durations:
+            continue
+        actual = durations[clip]
+        if exp > 0 and abs(actual - exp) / exp > 0.15:
+            off.append(f"{clip} {actual:.2f}s (expected ~{exp:.2f}s)")
+    if off:
+        _add(
+            findings, "clip-duration", "low", "Clip durations drift from expected",
+            "Clip length is off by more than 15%: " + "; ".join(off) + ".",
+            "Retime clips to the expected lengths: " + ", ".join(f"{c} {e:g}s" for c, e in expected.items()) + ".",
+        )
+
+    # --- triangles / materials / size budgets -------------------------------
+    tri_limit = TRI_BUDGET_BOSS if is_boss else TRI_BUDGET
+    if tris > tri_limit:
+        if is_horde:
+            detail = (
+                f"{tris:,} triangles including outline shells, over the {tri_limit:,}-triangle budget for regular characters. "
+                f"As a horde/swarm enemy with up to 85 active, that is ~{tris * 85 / 1_000_000:.2f}M triangles on screen."
+            )
+            fix = f"Cut geometry to ≤ {tri_limit:,} triangles (now {tris:,}) — horde enemies can have up to 85 active at once."
+        else:
+            scope = "for bosses" if is_boss else "for regular characters"
+            detail = f"{tris:,} triangles including outline shells, over the {tri_limit:,}-triangle budget {scope}."
+            fix = f"Cut geometry to ≤ {tri_limit:,} triangles (now {tris:,}) — reduce outline shells, bevels and segment counts."
+        _add(findings, "triangle-budget", "medium", "Triangle budget exceeded", detail, fix)
+
+    mat_limit = MAT_BUDGET_BOSS if is_boss else MAT_BUDGET
+    if materials > mat_limit:
+        extra = f" As a horde enemy with up to 85 active, that is ~{materials * 85} draw calls." if is_horde else ""
+        _add(
+            findings, "material-count", "medium", "Too many materials (draw calls)",
+            f"{materials} materials/surfaces, over the {mat_limit}-material budget. Each material is a separate surface "
+            f"and costs one draw call per mesh.{extra}",
+            f"Merge materials down to ≤ {mat_limit} (now {materials}) — share palette swatches via vertex colours or one atlas.",
+        )
+
+    if model_bytes > MAX_GLB_BYTES:
+        sev = "medium" if model_bytes > 2.5 * 1024 * 1024 else "low"
+        _add(
+            findings, "file-size", sev, "GLB is large for web delivery",
+            f"{model_path.name} is {model_bytes / (1024 * 1024):.2f} MB ({model_bytes:,} bytes), above the 1.2 MB web budget.",
+            f"Trim the GLB under 1.2 MB for web delivery (now {model_bytes / (1024 * 1024):.2f} MB) — cut geometry/materials, strip unused data or use mesh compression.",
+        )
+
+    # --- geometry / proportions --------------------------------------------
+    if bounds_ok:
+        metrics["authored_height"] = round(hi_y, 3)
+        metrics["min_y"] = round(lo_y, 3)
+        target = spec.get("height") if spec else None
+        if target:
+            target = float(target)
+            pct = abs(hi_y - target) / target * 100.0
+            if pct > 6.0:
+                _add(
+                    findings, "height-drift", "medium", "Authored height drifts from target",
+                    f"Model is {hi_y:.2f} m tall (max Y) vs the {spec_name} target of {target:.2f} m — {pct:.1f}% off (limit 6%).",
+                    f"Scale the model to {target:.2f} m tall (currently {hi_y:.2f} m, {pct:.1f}% off).",
+                )
+        if lo_y < -0.03:
+            _add(
+                findings, "below-ground", "medium", "Geometry below ground",
+                f"Lowest vertex is at Y={lo_y:.3f} m, {abs(lo_y) * 100:.1f} cm below the ground plane (limit -0.03 m).",
+                f"Raise the feet/geometry so minY is ≥ 0 (currently {lo_y:.3f} m).",
+            )
+        if lo_y > 0.05:
+            cm = lo_y * 100.0
+            navis = "medium" if lo_y > 0.30 else "low"
+            _add(
+                findings, "hovering", navis, "Resting height hovers above ground",
+                f"Lowest vertex sits {cm:.1f} cm above Y=0 (minY={lo_y:.3f} m) — in game the character floats unless intended.",
+                f"Hovers {cm:.0f} cm — confirm the hover is intentional (flying enemy) or ground the feet at Y=0.",
+            )
+
+    # --- preview / action-sheet sanity only (never sprite-vs-sheet framing) --
+    after_dir = model_path.parent
+    if preview_path is None:
+        preview_path = _pick_preview_image(after_dir)
+    if action_path is None:
+        action_path = _pick_action_sheet(after_dir)
+
+    preview_info = _sheet_metrics(preview_path)
+    metrics["preview"] = preview_info or {}
+    if preview_info is None:
+        _add(
+            findings, "preview-missing", "low", "No turnaround preview attached",
+            "No preview PNG (after/after.png) was found, so reviewers cannot see the candidate turnaround on the review page.",
+            "Render a turnaround sheet and attach it with --preview <png> so the review page shows the 3D candidate.",
+        )
+    elif preview_info.get("error"):
+        _add(
+            findings, "preview-unreadable", "low", "Preview image cannot be read",
+            f"Could not decode the turnaround preview {preview_info.get('name')}: {preview_info.get('error')}.",
+            "Re-render the turnaround sheet as a valid PNG and attach it with --preview <png>.",
+        )
+    elif preview_info.get("blank"):
+        _add(
+            findings, "preview-blank", "medium", "Turnaround preview looks blank",
+            f"{preview_info.get('name')} ({preview_info.get('width')}×{preview_info.get('height')}) is a flat/empty image with no visible character.",
+            "Re-render the turnaround sheet with the character visible and attach it with --preview <png>.",
+        )
+
+    action_info = _sheet_metrics(action_path)
+    metrics["action_sheet"] = action_info or {}
+    if action_info is None:
+        _add(
+            findings, "action-sheet-missing", "low", "No action sheet attached",
+            "No action_sheet.png was found for this model review, so the animation poses cannot be checked at a glance.",
+            "Render the action contact sheet and attach it with --action-sheet <png>.",
+        )
+    elif action_info.get("error"):
+        _add(
+            findings, "action-sheet-unreadable", "low", "Action sheet cannot be read",
+            f"Could not decode the action sheet {action_info.get('name')}: {action_info.get('error')}.",
+            "Re-render the action contact sheet as a valid PNG and attach it with --action-sheet <png>.",
+        )
+    elif action_info.get("blank"):
+        _add(
+            findings, "action-sheet-blank", "medium", "Action sheet looks blank",
+            f"{action_info.get('name')} ({action_info.get('width')}×{action_info.get('height')}) is a flat/empty image with no visible poses.",
+            "Re-render the action sheet with the animation poses visible and attach it with --action-sheet <png>.",
+        )
+
+    return findings, metrics
+
+
+def _model_summary_and_recommendation(verdict: str, findings: list[dict]) -> tuple[str, str]:
+    if not findings:
+        return (
+            "Passes the automated 3D model checks — no blocking or polish issues found.",
+            "Ready to approve — the GLB passes the automated model checks.",
+        )
+    order = {"high": 0, "medium": 1, "low": 2}
+    ordered = sorted(findings, key=lambda f: order.get(f.get("severity", "low"), 3))
+    highs = [f for f in ordered if f["severity"] == "high"]
+    mediums = [f for f in ordered if f["severity"] == "medium"]
+    if verdict == "ready":
+        summary = f"Looks ready — only {len(findings)} minor polish point{'s' if len(findings) != 1 else ''}."
+        lines = ["Ready to approve — no blocking 3D model issues."]
+        optional = [f["fix"] for f in ordered if f["severity"] == "low"]
+        if optional:
+            lines.append("Optional polish: " + " ".join(optional))
+        recommendation = "\n".join(lines)
+    else:
+        if verdict == "rework":
+            lead = f"Not ready to approve: {highs[0]['detail']}" if highs else f"Not ready to approve: {ordered[0]['detail']}"
+            if len(highs) > 1:
+                lead += f" {highs[1]['detail']}"
+            summary = (
+                f"Rework this pass — {len(highs)} blocking issue{'s' if len(highs) != 1 else ''} "
+                f"and {len(mediums)} polish point{'s' if len(mediums) != 1 else ''} to fix."
+            )
+            headline = "Rework this 3D model:"
+        else:
+            lead = f"Almost ready: {ordered[0]['detail']}"
+            summary = f"Almost ready — fix {len(findings)} point{'s' if len(findings) != 1 else ''} before approving the GLB."
+            headline = "Fix these points in the 3D model before approving:"
+        lines = [headline, ""]
+        for f in ordered:
+            lines.append("• " + str(f.get("fix") or f.get("title") or ""))
+        recommendation = "\n".join(lines).rstrip()
+    words = recommendation.split()
+    if len(words) > 120:
+        recommendation = " ".join(words[:118]).rstrip(",;:") + " …"
+    return summary, recommendation
+
+
+# --------------------------------------------------------------------------- #
 # verdict / recommendation
 # --------------------------------------------------------------------------- #
 def _verdict(findings: list[dict]) -> tuple[str, int]:
@@ -681,7 +1294,7 @@ def _summary_and_recommendation(verdict: str, findings: list[dict], review: dict
 # --------------------------------------------------------------------------- #
 # review-level analysis
 # --------------------------------------------------------------------------- #
-def _cache_key(root: Path, review: dict, after_path: Path | None, before_path: Path | None, dup_of: list[str], sheet_info: dict) -> tuple:
+def _cache_key(root: Path, review: dict, after_path: Path | None, before_path: Path | None, dup_of: list[str], sheet_info: dict, extra: tuple = ()) -> tuple:
     def sig(p: Path | None):
         if p is None:
             return None
@@ -697,6 +1310,7 @@ def _cache_key(root: Path, review: dict, after_path: Path | None, before_path: P
         hashlib.md5(str(review.get("notes") or "").encode("utf-8", "replace")).hexdigest(),
         sig(after_path), sig(before_path), tuple(dup_of),
         str(sheet_info.get("name") or ""), tuple(sheet_info.get("identical_to") or []),
+        extra,
     )
 
 
@@ -719,20 +1333,67 @@ def analyze_review(
         before_path = None
 
     rid = str(review.get("id") or "")
-    dup_of: list[str] = []
-    if after_path is not None and peers is not None:
-        mine = _file_digest(after_path)
-        if mine:
-            dup_of = sorted(p for p in peers.get(mine, []) if p != rid)
-    sheet_info = _match_sheet(root, review, sheets) if sheets is not None else {}
+    kind_hint = str(review.get("kind") or "").lower()
+    game_path = str(review.get("game_path") or "")
+    is_model = (
+        kind_hint == "model"
+        or bool(review.get("model_url"))
+        or game_path.lower().endswith(".glb")
+        or (after_path is not None and after_path.suffix.lower() in MODEL_EXT)
+    )
 
-    key = _cache_key(root, review, after_path, before_path, dup_of, sheet_info)
+    def _path_sig(p: Path | None):
+        if p is None:
+            return None
+        try:
+            st = p.stat()
+            return (str(p), st.st_mtime_ns, st.st_size)
+        except OSError:
+            return (str(p), 0, 0)
+
+    dup_of: list[str] = []
+    sheet_info: dict = {}
+    model_path: Path | None = None
+    preview_path: Path | None = None
+    action_path: Path | None = None
+    before_glb: Path | None = None
+    extra_key: tuple = ()
+    if is_model:
+        model_path = _locate_model(root, review, after_path)
+        anchor = model_path or after_path
+        if anchor is not None and anchor.parent.name == "after":
+            after_dir = anchor.parent
+            iter_dir = after_dir.parent
+            preview_path = _pick_preview_image(after_dir)
+            if preview_path is None and after_path is not None and after_path.suffix.lower() in IMAGE_EXT and after_path.parent == after_dir:
+                preview_path = after_path
+            action_rel = str(review.get("action_sheet_url") or "")
+            if action_rel:
+                p = root / action_rel
+                if p.is_file():
+                    action_path = p
+            if action_path is None:
+                action_path = _pick_action_sheet(after_dir)
+            before_glb = _pick_before_glb(iter_dir)
+        elif after_path is not None and after_path.suffix.lower() in IMAGE_EXT:
+            preview_path = after_path
+        extra_key = (_path_sig(model_path), _path_sig(preview_path), _path_sig(action_path), _path_sig(before_glb))
+        cache_after, cache_before = model_path, before_glb
+    else:
+        if after_path is not None and peers is not None:
+            mine = _file_digest(after_path)
+            if mine:
+                dup_of = sorted(p for p in peers.get(mine, []) if p != rid)
+        sheet_info = _match_sheet(root, review, sheets) if sheets is not None else {}
+        cache_after, cache_before = after_path, before_path
+
+    key = _cache_key(root, review, cache_after, cache_before, dup_of, sheet_info, extra_key)
     if use_cache and key in _CACHE:
         return copy.deepcopy(_CACHE[key])
 
     findings: list[dict] = []
     metrics: dict = {}
-    kind = str(review.get("kind") or "").lower()
+    kind = kind_hint
     if not review.get("notes"):
         _add(
             findings, "notes-missing", "low", "No change notes",
@@ -740,7 +1401,11 @@ def analyze_review(
             "Record pass notes describing what changed (or what should change next).",
         )
 
-    if after_path is None:
+    if is_model:
+        findings_a, metrics = _analyze_model(model_path, before_glb, review, preview_path, action_path)
+        findings = findings + findings_a
+        kind = "model"
+    elif after_path is None:
         _add(
             findings, "no-candidate", "high", "No candidate file",
             f"Iteration {review.get('latest_iteration')} has no after/ file to inspect.",
@@ -760,13 +1425,16 @@ def analyze_review(
             metrics["format"] = ext.lstrip(".").upper()
             _add(
                 findings, "manual-review", "low", "Needs a manual check",
-                f"Automated checks cover images and WAV audio; this {ext.upper() or 'unknown'} candidate was not inspected.",
+                f"Automated checks cover images, WAV audio and GLB models; this {ext.upper() or 'unknown'} candidate was not inspected.",
                 "Compare the before/after files manually and note what to improve.",
             )
             kind = "other"
 
     verdict, score = _verdict(findings)
-    summary, recommendation = _summary_and_recommendation(verdict, findings, review)
+    if kind == "model":
+        summary, recommendation = _model_summary_and_recommendation(verdict, findings)
+    else:
+        summary, recommendation = _summary_and_recommendation(verdict, findings, review)
     analysis = {
         "review_id": rid,
         "iteration": review.get("latest_iteration"),

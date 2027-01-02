@@ -18,7 +18,9 @@ GET /api/reviews endpoint both read the same structure from this module:
           "created_at": "...", "updated_at": "...", "applied_at": "",
           "decision": { ... } | null,
           "comparison_url": "reviews/<id>/iter-02/comparison.html",
-          "preview_url": "reviews/<id>/iter-02/after/after.png",   # image candidates only
+          "preview_url": "reviews/<id>/iter-02/after/after.png",   # preview / image candidates
+          "model_url": "reviews/<id>/iter-02/after/after.glb",     # GLB candidates (kind = "model")
+          "action_sheet_url": "...",                               # optional action-sheet strip
           "before_url": "...", "after_url": "...", "after_original": "...",
           "iterations": [ { "n": 1, "decision": "approved", ... }, ... ]
         }
@@ -42,6 +44,7 @@ REVIEW_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 ITER_RE = re.compile(r"^iter-(\d+)$")
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"}
 AUDIO_EXT = {".wav", ".ogg", ".mp3"}
+MODEL_EXT = {".glb"}
 
 STATUS_ORDER = ("awaiting-approval", "approved", "improve", "applied")
 STATUS_LABELS = {
@@ -74,6 +77,39 @@ def _pick_candidate(folder: Path, prefix: str) -> Path | None:
     return None
 
 
+def _pick_model_file(files: list[Path], review_id: str) -> Path | None:
+    """Pick the candidate GLB: prefer after.glb, then <id>.glb, else any *.glb."""
+    glbs = sorted((p for p in files if p.suffix.lower() in MODEL_EXT), key=lambda p: p.name)
+    if not glbs:
+        return None
+    for p in glbs:
+        if p.name.lower() == "after.glb":
+            return p
+    for p in glbs:
+        if p.stem.lower() == review_id.lower():
+            return p
+    return glbs[0]
+
+
+def _pick_preview_image(files: list[Path], folder_prefix: str = "after") -> Path | None:
+    """Pick the preview PNG: prefer after.png, then any other image starting with after."""
+    images = sorted(
+        (p for p in files if p.suffix.lower() in IMAGE_EXT and p.name.startswith(folder_prefix)),
+        key=lambda p: p.name,
+    )
+    for p in images:
+        if p.name.lower() == f"{folder_prefix}.png":
+            return p
+    return images[0] if images else None
+
+
+def _pick_action_sheet(files: list[Path]) -> Path | None:
+    for p in sorted(files, key=lambda x: x.name):
+        if p.suffix.lower() in IMAGE_EXT and p.name.lower().startswith("action_sheet"):
+            return p
+    return None
+
+
 def _iter_summary(review_id: str, iter_dir: Path, n: int) -> dict:
     pass_fp = iter_dir / "pass.json"
     pass_data = _load_json(pass_fp) if pass_fp.is_file() else {}
@@ -84,23 +120,41 @@ def _iter_summary(review_id: str, iter_dir: Path, n: int) -> dict:
         decision = ""
     comparison = iter_dir / "comparison.html"
     before_file = _pick_candidate(iter_dir / "before", "before")
-    after_file = _pick_candidate(iter_dir / "after", "after")
+    after_dir = iter_dir / "after"
+    after_files = sorted((p for p in after_dir.iterdir() if p.is_file()), key=lambda x: x.name) if after_dir.is_dir() else []
+    glb_files = [p for p in after_files if p.suffix.lower() in MODEL_EXT]
+    game_path = str(pass_data.get("game_path") or "")
+    is_model = bool(glb_files) or game_path.lower().endswith(".glb") or str(pass_data.get("kind") or "").lower() == "model"
     base = f"reviews/{review_id}/iter-{n:02d}"
     before_url = f"{base}/before/{before_file.name}" if before_file else ""
-    after_url = f"{base}/after/{after_file.name}" if after_file else ""
-    preview_url = after_url if after_file and after_file.suffix.lower() in IMAGE_EXT else ""
-    if after_file:
-        ext = after_file.suffix.lower()
-        kind = "image" if ext in IMAGE_EXT else ("audio" if ext in AUDIO_EXT else "other")
+    model_file = None
+    action_file = None
+    if is_model:
+        model_file = _pick_model_file(after_files, review_id)
+        preview_file = _pick_preview_image(after_files)
+        action_file = _pick_action_sheet(after_files)
+        kind = "model"
+        preview_url = f"{base}/after/{preview_file.name}" if preview_file else ""
+        model_url = f"{base}/after/{model_file.name}" if model_file else ""
+        after_url = preview_url or model_url
     else:
-        kind = str(pass_data.get("kind") or "")
+        after_file = next((p for p in after_files if p.name.startswith("after")), None)
+        after_url = f"{base}/after/{after_file.name}" if after_file else ""
+        preview_url = after_url if after_file and after_file.suffix.lower() in IMAGE_EXT else ""
+        model_url = ""
+        if after_file:
+            ext = after_file.suffix.lower()
+            kind = "image" if ext in IMAGE_EXT else ("audio" if ext in AUDIO_EXT else "other")
+        else:
+            kind = str(pass_data.get("kind") or "")
+    action_sheet_url = f"{base}/after/{action_file.name}" if action_file else ""
     return {
         "n": n,
         "created_at": str(pass_data.get("created_at") or ""),
         "notes": str(pass_data.get("notes") or ""),
         "agent": str(pass_data.get("agent") or ""),
         "kind": kind,
-        "game_path": str(pass_data.get("game_path") or ""),
+        "game_path": game_path,
         "after_original": str(pass_data.get("after_original") or ""),
         "before_desc": str(pass_data.get("before_desc") or ""),
         "after_desc": str(pass_data.get("after_desc") or ""),
@@ -112,6 +166,8 @@ def _iter_summary(review_id: str, iter_dir: Path, n: int) -> dict:
         "before_url": before_url,
         "after_url": after_url,
         "preview_url": preview_url,
+        "model_url": model_url,
+        "action_sheet_url": action_sheet_url,
     }
 
 
@@ -183,6 +239,8 @@ def _summarize_review(review_root: Path, entry: Path) -> dict | None:
         "before_url": latest["before_url"],
         "after_url": latest["after_url"],
         "preview_url": latest["preview_url"],
+        "model_url": latest["model_url"],
+        "action_sheet_url": latest["action_sheet_url"],
         "after_original": latest["after_original"],
         "iterations": [
             {

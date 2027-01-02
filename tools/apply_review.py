@@ -7,8 +7,9 @@
 What it does:
   1. Reads art_src/reviews/<id>/meta.json and the chosen iter-NN/decision.json.
   2. Refuses unless that decision is "approved" (Improve requests never touch the game).
-  3. Copies iter-NN/after/after.<ext> over assets/<game_path>, backing up the old file under
-     the review folder as iter-NN/before/ (already present) and appending an "applied" log.
+  3. Copies the iter-NN/after/ deliverable matching the target extension (prefers after.<ext>,
+     then <id>.<ext>) over assets/<game_path>, backing up the old file under the review folder
+     as iter-NN/before/ (already present) and appending an "applied" log.
   4. Syncs the inspection copy art_src/game_assets/<game_path>.
   5. Regenerates art_src/asset_overview.html + asset_index.json.
   6. Updates meta.json (status=applied, approved_iteration=N).
@@ -35,6 +36,36 @@ import asset_log  # noqa: E402
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def select_candidate(after_dir: Path, target_suffix: str, review_id: str = "") -> Path | None:
+    """Pick the after/ file that matches the game target's extension.
+
+    Preference order: after.<ext>, <review_id>.<ext>, any after* file with that
+    extension, then any other non-preview file with that extension (so GLB
+    reviews never pick the turnaround PNG preview, and image reviews never pick
+    an action sheet). Returns None when no candidate matches the target.
+    """
+    suffix = target_suffix.lower()
+    if not after_dir.is_dir():
+        return None
+    files = sorted((p for p in after_dir.iterdir() if p.is_file()), key=lambda p: p.name)
+    matching = [p for p in files if p.suffix.lower() == suffix]
+    if not matching:
+        return None
+    for p in matching:
+        if p.name.lower() == f"after{suffix}":
+            return p
+    if review_id:
+        for p in matching:
+            if p.stem.lower() == review_id.lower():
+                return p
+    afterish = [p for p in matching if p.name.lower().startswith("after")]
+    if afterish:
+        return afterish[0]
+    ignored = ("action_sheet", "preview", "turnaround", "sheet")
+    remaining = [p for p in matching if not p.name.lower().startswith(ignored)]
+    return remaining[0] if remaining else None
 
 
 def main(argv=None) -> int:
@@ -110,13 +141,17 @@ def main(argv=None) -> int:
         print(f"ERROR: iter-{chosen:02d} decision is '{dec.get('decision')}' — only approved iterations can be applied.", file=sys.stderr)
         return 3
     after_dir = iter_dir / "after"
-    candidates = sorted([p for p in after_dir.iterdir() if p.is_file() and p.name.startswith("after")])
-    if not candidates:
-        print(f"ERROR: no after/ candidate found in {after_dir}", file=sys.stderr)
-        return 2
-    candidate = candidates[0]
-    if candidate.suffix.lower() != target.suffix.lower():
-        print(f"ERROR: candidate extension {candidate.suffix} does not match target {target.suffix}; convert it before applying.", file=sys.stderr)
+    candidate = select_candidate(after_dir, target.suffix, args.id)
+    if candidate is None:
+        present = sorted(p.name for p in after_dir.iterdir() if p.is_file()) if after_dir.is_dir() else []
+        if present:
+            print(
+                f"ERROR: no after/ candidate in {after_dir} matches target extension {target.suffix} "
+                f"(found: {', '.join(present)}); convert it before applying.",
+                file=sys.stderr,
+            )
+        else:
+            print(f"ERROR: no after/ candidate found in {after_dir}", file=sys.stderr)
         return 2
 
     backup = iter_dir / "before" / ("applied_backup" + target.suffix.lower())
