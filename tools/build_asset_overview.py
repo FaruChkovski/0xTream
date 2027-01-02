@@ -14,17 +14,20 @@ NEVER edit art_src/asset_overview.html or art_src/game_assets directly for repor
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
+import math
 import re
 import struct
 import wave
-from collections import OrderedDict
+from collections import OrderedDict, defaultdict
 from datetime import datetime, timezone
 import sys
 from pathlib import Path
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "art_src" / "game_assets"
@@ -534,6 +537,587 @@ def natural_key(text: str):
 
 
 PREVIEW_ROOT = ROOT / "art_src" / "previews"
+GENERATED_ROOT = PREVIEW_ROOT / "generated"
+ART_SRC = ROOT / "art_src"
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+JANITOR_RENDER_DIR = ART_SRC / "blender_renders" / "night_shift_janitor"
+
+RELATED = {
+    "models/characters/janitor.glb": ["sprites/janitor.png", "sprites/janitor_anim.png"],
+    "sprites/janitor.png": ["models/characters/janitor.glb", "sprites/janitor_anim.png"],
+    "sprites/janitor_anim.png": ["models/characters/janitor.glb", "sprites/janitor.png"],
+}
+
+_HASH_CACHE: dict[str, str] = {}
+
+
+def file_hash(path: Path) -> str:
+    key = str(path)
+    if key not in _HASH_CACHE:
+        try:
+            _HASH_CACHE[key] = hashlib.sha1(path.read_bytes()).hexdigest()
+        except Exception:
+            _HASH_CACHE[key] = "unreadable:" + key
+    return _HASH_CACHE[key]
+
+
+def _art_rel(path: Path) -> str:
+    return path.resolve().relative_to(ART_SRC.resolve()).as_posix()
+
+
+def _cache_ok(target: Path, deps: list[Path]) -> bool:
+    if not target.is_file():
+        return False
+    try:
+        t = target.stat().st_mtime
+        return all(t >= d.stat().st_mtime for d in deps if d.is_file())
+    except Exception:
+        return False
+
+
+def _pil_font(size: int, body: bool = False, bold: bool = False):
+    fp = ROOT / "assets" / "fonts" / ("Nunito-Variable.ttf" if body else "LilitaOne-Regular.ttf")
+    try:
+        font = ImageFont.truetype(str(fp), size)
+        if bold:
+            try:
+                font.set_variation_by_axes([800])
+            except Exception:
+                pass
+        return font
+    except Exception:
+        return ImageFont.load_default()
+
+
+# ---------------------------------------------------------------------------
+# Generated pictures (audio waveform/spectrogram, font specimens, license pages, janitor renders)
+# ---------------------------------------------------------------------------
+
+def ensure_audio_images(rel: str, path: Path) -> list[str]:
+    outdir = GENERATED_ROOT / "audio"
+    slug = rel.replace("/", "_").rsplit(".", 1)[0]
+    wave_png = outdir / f"{slug}_waveform.png"
+    spec_png = outdir / f"{slug}_spectrogram.png"
+    if _cache_ok(wave_png, [path]) and _cache_ok(spec_png, [path]):
+        return [_art_rel(wave_png), _art_rel(spec_png)]
+    outdir.mkdir(parents=True, exist_ok=True)
+    try:
+        with wave.open(str(path), "rb") as w:
+            nframes = w.getnframes()
+            ch = w.getnchannels()
+            rate = w.getframerate()
+            sw = w.getsampwidth()
+            raw = w.readframes(nframes)
+        if sw == 2:
+            data = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+        elif sw == 1:
+            data = (np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128.0) / 128.0
+        elif sw == 4:
+            data = np.frombuffer(raw, dtype=np.int32).astype(np.float32) / 2147483648.0
+        else:
+            data = np.zeros(1, dtype=np.float32)
+        if ch > 1:
+            data = data.reshape(-1, ch).mean(axis=1)
+        if data.size == 0:
+            data = np.zeros(1, dtype=np.float32)
+        duration = nframes / float(rate) if rate else 0.0
+        label = f"{path.stem.replace('_', ' ')} · {duration:.2f} s · {rate // 1000} kHz"
+
+        # Waveform
+        W, H = 900, 260
+        bg = (14, 10, 28)
+        im = Image.new("RGB", (W, H), bg)
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([10, 10, W - 11, H - 11], radius=16, outline=(58, 46, 102), width=2)
+        mid = H // 2 + 14
+        half = (H - 90) // 2
+        n = len(data)
+        for x in range(W - 40):
+            a = int(x * n / (W - 40))
+            b = max(a + 1, int((x + 1) * n / (W - 40)))
+            seg = data[a:b]
+            lo, hi = float(seg.min()), float(seg.max())
+            y0 = mid - hi * half
+            y1 = mid - lo * half
+            t = min(1.0, max(abs(hi), abs(lo)))
+            col = (int(167 + 80 * t), int(139 + 40 * t), 250 if t < 0.85 else 190)
+            d.line([(20 + x, y0), (20 + x, max(y1, y0 + 1))], fill=col, width=1)
+        d.line([(20, mid), (W - 20, mid)], fill=(70, 56, 118), width=1)
+        d.text((24, 18), label, font=_pil_font(17, body=True, bold=True), fill=(245, 181, 59))
+        im.save(wave_png, "PNG")
+
+        # Spectrogram
+        nfft = 1024
+        if len(data) < nfft:
+            data = np.pad(data, (0, nfft - len(data)))
+        ncols_target = 360
+        hop = max(24, (len(data) - nfft) // ncols_target) if len(data) > nfft else nfft
+        frames = []
+        pos = 0
+        while pos + nfft <= len(data) and len(frames) < ncols_target:
+            frames.append(data[pos:pos + nfft])
+            pos += hop
+        if not frames:
+            frames = [data[:nfft]]
+        win = np.hanning(nfft).astype(np.float32)
+        spec = np.abs(np.fft.rfft(np.stack(frames) * win, axis=1)).astype(np.float32)
+        spec = np.log1p(spec * 600.0)
+        mx = float(spec.max()) or 1.0
+        spec = spec / mx
+        # resample spectrum columns/rows to image
+        SW, SH = 900, 260
+        cols = len(spec)
+        spec_img = np.zeros((SH, SW), dtype=np.float32)
+        xs = np.linspace(0, cols - 1, SW)
+        ys = np.linspace(0, spec.shape[1] - 1, SH)
+        x0 = np.floor(xs).astype(int)
+        x1 = np.minimum(cols - 1, x0 + 1)
+        xw = xs - x0
+        col_interp = spec[x0] * (1.0 - xw)[:, None] + spec[x1] * xw[:, None]  # (SW, bins)
+        for row in range(SH):
+            f = ys[row]
+            f0 = int(np.floor(f)); f1 = min(spec.shape[1] - 1, f0 + 1)
+            w = f - f0
+            spec_img[row] = col_interp[:, f0] * (1.0 - w) + col_interp[:, f1] * w
+        stops = np.array([0.0, 0.25, 0.5, 0.75, 1.0], dtype=np.float32)
+        pal_r = np.array([10, 58, 150, 240, 255], dtype=np.float32)
+        pal_g = np.array([6, 26, 54, 140, 236], dtype=np.float32)
+        pal_b = np.array([22, 104, 178, 64, 200], dtype=np.float32)
+        rgb = np.stack([
+            np.interp(spec_img, stops, pal_r),
+            np.interp(spec_img, stops, pal_g),
+            np.interp(spec_img, stops, pal_b),
+        ], axis=-1).astype(np.uint8)
+        sp = Image.fromarray(rgb, "RGB")
+        sd = ImageDraw.Draw(sp)
+        sd.text((24, 18), label + " · spectrogram", font=_pil_font(17, body=True, bold=True), fill=(255, 240, 205))
+        sp.save(spec_png, "PNG")
+    except Exception as exc:
+        print(f"Note: audio preview generation failed for {rel}: {exc}")
+        return []
+    return [_art_rel(wave_png), _art_rel(spec_png)]
+
+
+def ensure_font_images(rel: str, path: Path) -> list[str]:
+    outdir = GENERATED_ROOT / "fonts"
+    slug = rel.replace("/", "_").rsplit(".", 1)[0]
+    a = outdir / f"{slug}_1.png"
+    b = outdir / f"{slug}_2.png"
+    if _cache_ok(a, [path]) and _cache_ok(b, [path]):
+        return [_art_rel(a), _art_rel(b)]
+    outdir.mkdir(parents=True, exist_ok=True)
+    disp = "Lilita" in path.name
+    W, H = 900, 420
+    bg = (16, 12, 30)
+    line = (60, 48, 100)
+    lab = (167, 139, 250)
+    gold = (245, 181, 59)
+    white = (240, 236, 250)
+    muted = (200, 190, 230)
+    try:
+        im = Image.new("RGB", (W, H), bg)
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([14, 14, W - 15, H - 15], radius=18, outline=line, width=2)
+        title = "Lilita One · Display typeface" if disp else "Nunito · Body typeface"
+        d.text((38, 32), title, font=_pil_font(17, body=True, bold=True), fill=lab)
+        d.text((38, 74), "Aa Bb Cc" if disp else "Aa Bb Cc 0123", font=_pil_font(108 if disp else 92, body=not disp, bold=not disp), fill=gold if disp else white)
+        d.text((38, 218), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", font=_pil_font(30, body=not disp, bold=False), fill=white)
+        d.text((38, 260), "abcdefghijklmnopqrstuvwxyz", font=_pil_font(30, body=not disp, bold=False), fill=white)
+        d.text((38, 302), "0123456789  !?&@#%·—×()[]{}", font=_pil_font(27, body=not disp, bold=False), fill=muted)
+        d.text((38, 352), "The quick brown fox jumps over the lazy goblin.", font=_pil_font(24, body=True, bold=True), fill=muted)
+        im.save(a, "PNG")
+
+        im2 = Image.new("RGB", (W, H), bg)
+        d2 = ImageDraw.Draw(im2)
+        d2.rounded_rectangle([14, 14, W - 15, H - 15], radius=18, outline=line, width=2)
+        d2.text((38, 32), ("Lilita One · display sample" if disp else "Nunito · body sample"), font=_pil_font(17, body=True, bold=True), fill=lab)
+        if disp:
+            d2.text((38, 78), "LEVEL UP!", font=_pil_font(86), fill=gold)
+            d2.text((38, 178), "ROOM 07 · 2x MOP SPEED", font=_pil_font(48), fill=white)
+            d2.text((38, 250), "0xTREAM", font=_pil_font(62), fill=(167, 139, 250))
+            d2.text((38, 332), "Chat vs. Streamer: Dungeon Corp", font=_pil_font(33), fill=muted)
+        else:
+            d2.text((38, 82), "Clean the castle. Survive the chat.", font=_pil_font(44, body=True, bold=True), fill=white)
+            d2.text((38, 150), "The Live Chat votes on buffs, swarms, pranks and chat offers while you mop the dungeon.", font=_pil_font(25, body=True), fill=muted)
+            d2.text((38, 236), "Mop Combo · Bucket Slam · Soap Dash", font=_pil_font(30, body=True, bold=True), fill=gold)
+            d2.text((38, 310), "0123456789  ABCDEFGHIJKLMNOPQRSTUVWXYZ  abcdefghijklmnopqrstuvwxyz", font=_pil_font(22, body=True), fill=muted)
+        im2.save(b, "PNG")
+    except Exception as exc:
+        print(f"Note: font specimen generation failed for {rel}: {exc}")
+        return []
+    return [_art_rel(a), _art_rel(b)]
+
+
+def _wrap_lines(draw, text: str, font, max_w: int) -> list[str]:
+    lines: list[str] = []
+    for para in text.splitlines():
+        words = para.strip().split()
+        if not words:
+            lines.append("")
+            continue
+        cur = ""
+        for word in words:
+            trial = (cur + " " + word).strip()
+            if draw.textlength(trial, font=font) <= max_w:
+                cur = trial
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = word
+        if cur:
+            lines.append(cur)
+    return lines
+
+
+def ensure_text_images(rel: str, path: Path) -> list[str]:
+    outdir = GENERATED_ROOT / "text"
+    slug = rel.replace("/", "_").rsplit(".", 1)[0]
+    # remove stale pages to avoid leftovers when page count changes
+    probe = outdir / f"{slug}_p1.png"
+    if _cache_ok(probe, [path]):
+        pages = sorted(outdir.glob(f"{slug}_p*.png"))
+        if len(pages) >= 2:
+            return [_art_rel(p) for p in pages]
+    outdir.mkdir(parents=True, exist_ok=True)
+    for old in outdir.glob(f"{slug}_p*.png"):
+        try: old.unlink()
+        except Exception: pass
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace").strip()
+        W, H = 900, 640
+        font = _pil_font(16, body=True)
+        title_font = _pil_font(22)
+        label_font = _pil_font(15, body=True, bold=True)
+        measure = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+        lines = _wrap_lines(measure, text, font, W - 88)
+        n_pages = max(2, min(4, math.ceil(len(lines) / 34)))
+        per_page = math.ceil(max(1, len(lines)) / n_pages)
+        chunks = [lines[i:i + per_page] for i in range(0, len(lines), per_page)]
+        while len(chunks) < 2:
+            chunks.append([])
+        outs = []
+        for idx, chunk in enumerate(chunks[:4], start=1):
+            im = Image.new("RGB", (W, H), (14, 10, 28))
+            d = ImageDraw.Draw(im)
+            d.rounded_rectangle([14, 14, W - 15, H - 15], radius=18, outline=(60, 48, 100), width=2)
+            d.text((38, 30), path.name, font=title_font, fill=(245, 181, 59))
+            d.text((38, 62), f"Plain text license · page {idx} of {len(chunks)}", font=label_font, fill=(167, 139, 250))
+            y = 98
+            for ln in chunk:
+                if ln:
+                    d.text((38, y), ln, font=font, fill=(226, 220, 242))
+                    y += 22
+                else:
+                    y += 12
+                if y > H - 30:
+                    break
+            target = outdir / f"{slug}_p{idx}.png"
+            im.save(target, "PNG")
+            outs.append(_art_rel(target))
+        return outs
+    except Exception as exc:
+        print(f"Note: text preview generation failed for {rel}: {exc}")
+        return []
+
+
+def _key_green(src: Path, target: Path, max_size=(512, 512), pad=14, force: bool = False) -> bool:
+    if not force and _cache_ok(target, [src]):
+        return True
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(src) as im:
+            rgb = np.asarray(im.convert("RGB")).astype(np.int16)
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        excess = g - np.maximum(r, b)
+        green = (g > 90) & (excess > 26)
+        alpha = np.where(green, 0, 255).astype(np.float32)
+        # despeckle the anti-aliased green fringe: fade alpha and despill green
+        soft = (~green) & (excess > 6) & (g > 60)
+        alpha[soft] = np.clip(255.0 - (excess[soft] - 6.0) * 11.0, 70.0, 255.0)
+        out_rgb = rgb.astype(np.uint8).copy()
+        out_rgb[green] = 0
+        out_rgb[..., 1][soft] = np.maximum(r[soft], b[soft]).astype(np.uint8)
+        rgba = np.dstack([out_rgb, alpha.astype(np.uint8)])
+        out = Image.fromarray(rgba, "RGBA")
+        bbox = out.getchannel("A").getbbox()
+        if bbox:
+            x0, y0, x1, y1 = bbox
+            out = out.crop((max(0, x0 - pad), max(0, y0 - pad), min(out.width, x1 + pad), min(out.height, y1 + pad)))
+        out.thumbnail(max_size, getattr(getattr(Image, "Resampling", Image), "LANCZOS", Image.LANCZOS))
+        out.save(target, "PNG")
+        return True
+    except Exception as exc:
+        print(f"Note: could not key render {src.name}: {exc}")
+        return False
+
+
+def ensure_janitor_gallery() -> dict:
+    """Keyed renders of the live janitor GLB (art_src/blender_renders/night_shift_janitor,
+    matching assets/models/characters/janitor.glb byte-for-byte) plus 2D fallback art."""
+    outdir = GENERATED_ROOT / "janitor"
+    cover = PREVIEW_ROOT / "models" / "characters" / "janitor.png"
+    extras: list[tuple[str, str, str]] = []  # (src_rel, label, tag)
+    idle = JANITOR_RENDER_DIR / "idle_01.png"
+    if idle.is_file():
+        if not _key_green(idle, cover, max_size=(512, 512), force=True):
+            cover = None
+    else:
+        cover = None
+    # keyed animation strips / key frames
+    strip_specs = [
+        ("idle_strip.png", "Idle — 4 frames", "render"),
+        ("run_strip.png", "Run — 6 frames", "render"),
+        ("mop_combo_1_strip.png", "Mop Combo 1 — 4 frames", "render"),
+        ("mop_spin_strip.png", "Mop Spin — 6 frames", "render"),
+        ("bucket_slam_strip.png", "Bucket Slam — 5 frames", "render"),
+        ("soap_dash_strip.png", "Soap Dash — 3 frames", "render"),
+    ]
+    for fname, label, tag in strip_specs:
+        src = JANITOR_RENDER_DIR / fname
+        if not src.is_file():
+            continue
+        out = outdir / (src.stem + ".png")
+        if _key_green(src, out, max_size=(900, 520) if "strip" in fname else (512, 512)):
+            extras.append((_art_rel(out), label, tag))
+    # in-game capture from live build (copy into art_src previews so the server can serve it)
+    shot = ROOT / "artifacts" / "screens" / "janitor_final_idle2_zoom.png"
+    if shot.is_file():
+        shot_out = outdir / "ingame_zoom.png"
+        if not _cache_ok(shot_out, [shot]):
+            try:
+                shot_out.parent.mkdir(parents=True, exist_ok=True)
+                with Image.open(shot) as im:
+                    frame = im.convert("RGB")
+                    frame.thumbnail((760, 760), getattr(getattr(Image, "Resampling", Image), "LANCZOS", Image.LANCZOS))
+                    frame.save(shot_out, "PNG")
+            except Exception as exc:
+                print("Note: janitor screenshot copy failed:", exc)
+        if shot_out.is_file():
+            extras.append((_art_rel(shot_out), "In-game capture (live model)", "screenshot"))
+    # 2D janitor assets attached to the 3D model
+    for src, label in [
+        (ASSETS / "sprites" / "janitor.png", "2D fallback sprite (sprites/janitor.png)"),
+        (ASSETS / "sprites" / "janitor_anim.png", "2D walk + idle atlas (sprites/janitor_anim.png)"),
+        (ART_SRC / "work" / "janitor_anim" / "preview.png", "2D atlas frame preview"),
+    ]:
+        if src.is_file():
+            extras.append((_art_rel(src), label, "2d"))
+    return {"cover": _art_rel(cover) if cover and cover.is_file() else "", "extras": extras}
+
+
+def _ensure_fallback_card(entry: dict) -> str:
+    """Generic info-card picture so every asset has at least two gallery images."""
+    outdir = GENERATED_ROOT / "cards"
+    slug = entry["rel"].replace("/", "_").rsplit(".", 1)[0]
+    target = outdir / f"{slug}_card.png"
+    if target.is_file():
+        return _art_rel(target)
+    try:
+        outdir.mkdir(parents=True, exist_ok=True)
+        W, H = 900, 420
+        im = Image.new("RGB", (W, H), (16, 12, 30))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([14, 14, W - 15, H - 15], radius=18, outline=(60, 48, 100), width=2)
+        d.text((38, 32), "0xTREAM · Asset Overview", font=_pil_font(17, body=True, bold=True), fill=(167, 139, 250))
+        d.text((38, 72), entry["title"], font=_pil_font(42), fill=(245, 181, 59))
+        d.text((38, 136), entry["rel"], font=_pil_font(19, body=True, bold=True), fill=(120, 170, 255))
+        desc_lines = _wrap_lines(d, entry.get("desc", ""), _pil_font(19, body=True), W - 90)
+        y = 182
+        for ln in desc_lines[:7]:
+            d.text((38, y), ln, font=_pil_font(19, body=True), fill=(226, 220, 242))
+            y += 28
+        d.text((38, H - 52), entry.get("dims", ""), font=_pil_font(17, body=True, bold=True), fill=(167, 139, 250))
+        im.save(target, "PNG")
+        return _art_rel(target)
+    except Exception as exc:
+        print(f"Note: fallback card generation failed for {entry['rel']}: {exc}")
+        return ""
+
+
+def _review_gallery_items(rel: str, entry: dict, reviews_payload: dict, skip_src: set[str]):
+    """Newest-first pictures from every review pass targeting this asset."""
+    out = []
+    reviews = [r for r in reviews_payload.get("reviews", []) if str(r.get("game_path") or "") == rel]
+    reviews.sort(key=lambda r: str(r.get("updated_at") or r.get("applied_at") or r.get("created_at") or ""), reverse=True)
+    status_labels = {
+        "applied": "Applied", "superseded": "Superseded", "awaiting-approval": "Candidate",
+        "approved": "Approved", "improve": "Improve requested",
+    }
+    ART = ART_SRC.resolve()
+    for r in reviews:
+        rid = str(r.get("id") or "")
+        rev_dir = ART_SRC / "reviews" / rid
+        if not rev_dir.is_dir():
+            continue
+        latest_n = int(r.get("latest_iteration") or 0)
+        status = str(r.get("status") or "")
+        iter_dirs = []
+        for p in rev_dir.glob("iter-*"):
+            m = re.match(r"iter-(\d+)$", p.name)
+            if m and p.is_dir():
+                iter_dirs.append((int(m.group(1)), p))
+        iter_dirs.sort(reverse=True)
+        for n, it in iter_dirs:
+            tag_n = f"Pass {n:02d}"
+            suffix = f" ({status_labels[status]})" if n == latest_n and status in status_labels else ""
+            for sub, prefix in (("after", "after"), ("before", "before")):
+                folder = it / sub
+                if not folder.is_dir():
+                    continue
+                files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in (IMAGE_EXTS | {".ico"}))
+                # put after.png first, then action sheets, then the rest
+                def keyf(p: Path):
+                    nm = p.name.lower()
+                    if nm.startswith("after.png") or nm.startswith("before.png"): return (0, nm)
+                    if nm.startswith("action_sheet"): return (1, nm)
+                    if nm.startswith("applied_backup"): return (3, nm)
+                    return (2, nm)
+                for f in sorted(files, key=keyf):
+                    try:
+                        rel_src = _art_rel(f)
+                    except Exception:
+                        continue
+                    if rel_src in skip_src:
+                        continue
+                    nm = f.name.lower()
+                    if sub == "after":
+                        if nm.startswith("action_sheet"):
+                            label = f"{tag_n} · Action sheet{suffix}"
+                            kind = "sheet"
+                        elif f.suffix.lower() == ".glb":
+                            continue
+                        else:
+                            label = f"{tag_n} · After{suffix}"
+                            kind = "after"
+                    else:
+                        if nm.startswith("applied_backup"):
+                            continue  # same content as before.png
+                        label = f"{tag_n} · Before{suffix}"
+                        kind = "before"
+                    out.append({"abs": f, "label": label, "tag": kind})
+    return out
+
+
+def attach_gallery(entry: dict, reviews_payload: dict, applied_models: dict) -> None:
+    """Populate cover_url / gallery (newest first) / related / review link for one asset."""
+    rel = entry["rel"]
+    kind = entry["kind"]
+    items: list[dict] = []
+    seen: set[str] = set()
+    skip_src: set[str] = set()
+    cover_label = "Latest · Live asset"
+    extras: list[tuple[Path, str, str]] = []
+
+    if kind == "image":
+        entry["cover_url"] = f"game_assets/{rel}"
+        cover_abs = ASSETS / rel
+        cover_label = "Latest · Live asset"
+    elif kind == "model":
+        entry["cover_url"] = entry.get("preview_url", "")
+        cover_abs = ART_SRC / entry["cover_url"] if entry["cover_url"] else None
+        cover_label = "Latest · 3D model render"
+        rv = applied_models.get(rel)
+        if rv and rv.get("preview_url"):
+            skip_src.add(str(rv["preview_url"]))
+        if rel == "models/characters/janitor.glb":
+            jg = ensure_janitor_gallery()
+            if jg["cover"]:
+                entry["cover_url"] = jg["cover"]
+                entry["preview_url"] = jg["cover"]
+                cover_abs = ART_SRC / jg["cover"]
+            for src_rel, label, tag in jg["extras"]:
+                extras.append((ART_SRC / src_rel, label, tag))
+    elif kind == "audio":
+        imgs = ensure_audio_images(rel, ASSETS / rel)
+        if imgs:
+            entry["cover_url"] = imgs[0]
+            cover_abs = ART_SRC / imgs[0]
+            cover_label = "Latest · Waveform"
+            for img in imgs[1:]:
+                p = ART_SRC / img
+                lbl = "Spectrogram" if "spectrogram" in img else "Waveform"
+                extras.append((p, lbl, "generated"))
+        else:
+            entry["cover_url"] = ""
+            cover_abs = None
+    elif kind == "font":
+        imgs = ensure_font_images(rel, ASSETS / rel)
+        if imgs:
+            entry["cover_url"] = imgs[0]
+            cover_abs = ART_SRC / imgs[0]
+            cover_label = "Latest · Specimen 1"
+            for i, img in enumerate(imgs[1:], start=2):
+                extras.append((ART_SRC / img, f"Specimen {i}", "generated"))
+        else:
+            entry["cover_url"] = ""
+            cover_abs = None
+    else:  # text license
+        imgs = ensure_text_images(rel, ASSETS / rel)
+        if imgs:
+            entry["cover_url"] = imgs[0]
+            cover_abs = ART_SRC / imgs[0]
+            cover_label = "Latest · License text p1"
+            for i, img in enumerate(imgs[1:], start=2):
+                extras.append((ART_SRC / img, f"License text p{i}", "generated"))
+        else:
+            entry["cover_url"] = ""
+            cover_abs = None
+
+    def add(abs_path: Path | None, label: str, tag: str):
+        if abs_path is None or not abs_path.is_file():
+            return
+        try:
+            abs_key = str(abs_path.resolve())
+            if not abs_key.lower().startswith(str(ART_SRC.resolve()).lower()):
+                # copy external file into generated cards
+                dst = GENERATED_ROOT / "external" / (abs_path.name)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(abs_path.read_bytes())
+                abs_path = dst
+            h = file_hash(abs_path)
+            if h in seen:
+                return
+            seen.add(h)
+            items.append({"src": _art_rel(abs_path), "label": label, "tag": tag})
+        except Exception as exc:
+            print(f"Note: gallery item skipped for {rel}: {exc}")
+
+    add(cover_abs, cover_label, "latest")
+    if kind == "model":
+        for src, label, tag in extras:
+            add(src, label, tag)
+    else:
+        for src, label, tag in extras:
+            add(src, label, tag)
+
+    # Extra 2D animation pictures on the janitor sprite atlas card
+    if rel == "sprites/janitor_anim.png":
+        for src_rel, label in [
+            ("work/janitor_anim/preview.png", "Frame preview sheet"),
+            ("work/janitor_anim/frames/idle_00.png", "Idle frame 00"),
+            ("work/janitor_anim/frames/walk_00.png", "Walk frame 00"),
+        ]:
+            add(ART_SRC / src_rel, label, "work")
+
+    # Reviews history (newest first)
+    for item in _review_gallery_items(rel, entry, reviews_payload, skip_src):
+        add(item["abs"], item["label"], item["tag"])
+
+    # Keep at least two pictures per asset: append a generated overview card if needed
+    if len(items) < 2:
+        card = _ensure_fallback_card(entry)
+        if card:
+            add(ART_SRC / card, "Asset information card", "generated")
+    if not entry.get("cover_url") and items:
+        entry["cover_url"] = items[0]["src"]
+        entry["preview_url"] = items[0]["src"]
+    entry["gallery"] = items
+    entry["related"] = [r for r in RELATED.get(rel, [])]
+    # latest review comparison link for the detail view
+    revs = [r for r in reviews_payload.get("reviews", []) if str(r.get("game_path") or "") == rel and r.get("comparison_url")]
+    revs.sort(key=lambda r: str(r.get("updated_at") or r.get("applied_at") or r.get("created_at") or ""), reverse=True)
+    entry["review_url"] = str(revs[0]["comparison_url"]) if revs else ""
+    entry["review_label"] = str(revs[0].get("title") or revs[0].get("id") or "") if revs else ""
 
 
 def glb_stats(path: Path) -> dict:
@@ -604,13 +1188,12 @@ def ensure_model_preview(rel: str, review: dict | None) -> str:
     """Create/refresh art_src/previews/models/<...>.png from the applied review preview
     (or the janitor hero render) and return its path relative to art_src."""
     target = PREVIEW_ROOT / (rel[:-4] + ".png") if rel.lower().endswith(".glb") else PREVIEW_ROOT / (rel + ".png")
+    if rel == "models/characters/janitor.glb":
+        # Built from the live night_shift_janitor renders in attach_gallery (ensure_janitor_gallery)
+        return ""
     src = None
     if review and review.get("preview_url"):
         cand = ROOT / "art_src" / str(review["preview_url"])
-        if cand.is_file():
-            src = cand
-    if src is None and rel == "models/characters/janitor.glb":
-        cand = ROOT / "art_src" / "work" / "janitor_3d" / "renders" / "hero.png"
         if cand.is_file():
             src = cand
     if src is None:
@@ -744,6 +1327,8 @@ def build_entries(reviews_payload: dict):
                 "preview_url": preview_url, "action_sheet_url": action_sheet_url,
                 "fallback": fallback, "superseded_by": superseded_by,
             })
+    for e in entries:
+        attach_gallery(e, reviews_payload, applied_models)
     if missing_info:
         raise SystemExit("Missing descriptions for: " + ", ".join(missing_info))
     extra = [k for k in INFO if k not in {e["rel"] for e in entries}]
@@ -804,15 +1389,17 @@ def build_cards(entries: list[dict]) -> str:
         cat = html.escape(e["cat"], quote=True)
         group = html.escape(e["group"], quote=True)
         search = html.escape(build_haystack(e), quote=True)
-        if e["kind"] == "image":
-            thumb = f'<span class="thumb thumb-image"><img loading="lazy" src="game_assets/{rel}" alt="" draggable="false"></span>'
-        elif e["kind"] == "model":
-            if e.get("preview_url"):
-                prev = html.escape(e["preview_url"], quote=True)
+        cover = e.get("cover_url") or ""
+        if e["kind"] == "model":
+            if cover:
+                prev = html.escape(cover, quote=True)
                 thumb = f'<span class="thumb thumb-model"><img loading="lazy" src="{prev}" alt="" draggable="false"></span>'
             else:
                 thumb = ('<span class="thumb thumb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true">'
                          '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></span>')
+        elif cover:
+            prev = html.escape(cover, quote=True)
+            thumb = f'<span class="thumb thumb-cover"><img loading="lazy" src="{prev}" alt="" draggable="false"></span>'
         elif e["kind"] == "audio":
             thumb = '<span class="thumb thumb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>'
         elif e["kind"] == "font":
@@ -842,6 +1429,8 @@ def public_asset(e: dict) -> dict:
         "size": e["size"], "size_fmt": e["size_fmt"], "dims": e["dims"],
         "kind": e["kind"], "preview": e["preview"], "license_text": (e.get("license_text") or "")[:4000],
         "preview_url": e.get("preview_url", ""), "action_sheet_url": e.get("action_sheet_url", ""),
+        "cover_url": e.get("cover_url", ""), "gallery": e.get("gallery", []),
+        "related": e.get("related", []), "review_url": e.get("review_url", ""), "review_label": e.get("review_label", ""),
         "fallback": bool(e.get("fallback")), "superseded_by": e.get("superseded_by", ""),
         "clips": e.get("clips", []),
         "logs": e["logs"], "log_count": e["log_count"], "hay": build_haystack(e),
@@ -1045,6 +1634,9 @@ def main():
     index = []
     for e in entries:
         row = {k: e[k] for k in ("rel", "cat", "group", "title", "desc", "tip", "size", "dims", "kind", "log_count")}
+        row["cover_url"] = e.get("cover_url", "")
+        row["gallery_count"] = len(e.get("gallery", []))
+        row["related"] = e.get("related", [])
         index.append(row)
     (ASSETS.parent / "asset_index.json").write_text(json.dumps(index, indent=2, ensure_ascii=False), encoding="utf-8")
     build_project_overview(entries, total_logs, total_size, reviews_payload, generated)

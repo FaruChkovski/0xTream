@@ -128,6 +128,9 @@ code { font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; }
 .thumb-model { background: radial-gradient(220px 120px at 50% 45%, rgba(139, 92, 246, .2), transparent 78%), #141026; }
 .thumb-model img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; transition: transform .2s ease; }
 .asset-card:hover .thumb-model img { transform: scale(1.05); }
+.thumb-cover { background: var(--checker); }
+.thumb-cover img { max-width: 90%; max-height: 116px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .42)); transition: transform .2s ease; }
+.asset-card:hover .thumb-cover img { transform: scale(1.05); }
 .thumb-glyph { color: var(--purple-soft); background: radial-gradient(180px 100px at 50% 40%, rgba(139, 92, 246, .24), transparent 75%), #141026; }
 .thumb-glyph svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .thumb-glyph.font-display { font-family: 'Lilita One', sans-serif; font-size: 50px; color: var(--gold-soft); }
@@ -169,7 +172,29 @@ dialog.modal:not([open]) { display: none; }
 .foot-pos { font-size: 12.5px; color: var(--dim); font-weight: 700; }
 .modal-lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
 
-.detail-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 22px; }
+.detail-tabs { display: flex; justify-content: center; gap: 8px; padding: 9px 24px; border-bottom: 1px solid var(--line); background: rgba(19, 16, 34, .96); flex: 0 0 auto; }
+.detail-tab { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 99px; padding: 6px 15px; font-weight: 800; font-size: 13.5px; cursor: pointer; transition: all .14s ease; }
+.detail-tab:hover { border-color: var(--purple); color: var(--text); }
+.detail-tab.active { background: #36266b; border-color: var(--gold); color: var(--gold-soft); }
+.detail-tab .count-pill { min-width: 19px; height: 19px; font-size: 11px; }
+.detail-pane[hidden] { display: none; }
+.detail-top { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.detail-gallery { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.gallery-stage { display: flex; align-items: center; justify-content: center; min-height: 320px; max-height: 470px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--checker); overflow: hidden; }
+.gallery-main { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 288px; text-decoration: none; }
+.gallery-stage img { max-width: 100%; max-height: 430px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .46)); }
+.gallery-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 24px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.gallery-label { color: #e4dcf5; }
+.gallery-count { color: var(--dim); }
+.gallery-meta .badge-latest { margin-left: auto; color: var(--green); background: rgba(134, 229, 174, .1); border-color: rgba(134, 229, 174, .4); }
+.gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 7px; }
+.gallery-thumb { flex: 0 0 92px; width: 92px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 5px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: center; color: var(--muted); transition: border-color .14s ease, transform .14s ease; }
+.gallery-thumb:hover { border-color: var(--purple); transform: translateY(-1px); }
+.gallery-thumb img { width: 100%; height: 58px; object-fit: contain; border-radius: 6px; background: #0e0a1c; }
+.gallery-thumb span { font-size: 10px; line-height: 1.2; font-weight: 700; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 24px; }
+.gallery-thumb.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 181, 59, .18); color: var(--gold-soft); }
+.gallery-audio audio { width: 100%; max-width: 460px; margin-top: 2px; }
+.gallery-empty { color: var(--muted); font-size: 13px; padding: 30px; }
 .media-stage { display: flex; align-items: center; justify-content: center; min-height: 280px; max-height: 420px; padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; }
 .media-stage.checker { background: var(--checker); }
 .media-stage img { max-width: 100%; max-height: 380px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .5)); }
@@ -196,8 +221,23 @@ dialog.modal:not([open]) { display: none; }
 .tip-label { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--purple-soft); }
 .file-link { align-self: flex-start; color: var(--blue); font-weight: 800; font-size: 13px; text-decoration: none; }
 .file-link:hover { text-decoration: underline; }
+.detail-links { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.related { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.related-label { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--purple-soft); }
+.related-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.related-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); border-radius: 999px; padding: 4px 12px 4px 4px; cursor: pointer; font: 800 12.5px 'Nunito', sans-serif; }
+.related-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #0e0a1c; border: 1px solid var(--line); }
+.related-chip:hover { border-color: var(--gold); color: var(--gold-soft); }
+.edit-card { margin-top: 20px; padding: 15px 18px 17px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); }
+.edit-card .section-head { margin-bottom: 10px; }
+.edit-card h3 { margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 22px; line-height: 1.1; color: var(--text); }
+.edit-grid { display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.edit-card .field { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.edit-card textarea { min-height: 82px; }
+.log-section { padding-top: 2px; }
 
 .detail-section { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; }
+@media (max-width: 860px) { .detail-top { grid-template-columns: 1fr; } .edit-grid { grid-template-columns: 1fr; } }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .section-head h3 { margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 24px; line-height: 1.1; color: var(--text); }
 .section-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; margin-left: 4px; border-radius: 99px; background: rgba(245, 181, 59, .14); border: 1px solid rgba(245, 181, 59, .35); color: var(--gold-soft); font: 800 12px 'Nunito', sans-serif; vertical-align: middle; }
@@ -516,48 +556,68 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         <button class="icon-btn close-btn" id="detailClose" type="button" aria-label="Close details">Close</button>
       </div>
     </header>
+    <div class="detail-tabs" role="tablist" aria-label="Asset details">
+      <button class="detail-tab active" type="button" data-detail-tab="overview" role="tab" aria-selected="true">Overview &amp; edit</button>
+      <button class="detail-tab" type="button" data-detail-tab="log" role="tab" aria-selected="false">Work log <span class="count-pill" id="detailLogTabCount">0</span></button>
+    </div>
     <div class="modal-body" id="detailBody">
-      <div class="detail-top">
-        <div class="detail-media" id="detailMedia"></div>
-        <div class="detail-info">
-          <div class="chips" id="detailChips"></div>
-          <p class="detail-desc" id="detailDesc"></p>
-          <div class="tip" id="detailTip" hidden><span class="tip-label">Edit tip</span><span id="detailTipText"></span></div>
-          <a class="file-link" id="detailOpenFile" href="#" target="_blank" rel="noopener">Open original file ↗</a>
-          <a class="file-link" id="detailActionSheet" href="#" target="_blank" rel="noopener" hidden>Open action sheet ↗</a>
+      <div class="detail-pane" id="detailPaneOverview">
+        <div class="detail-top">
+          <div class="detail-gallery" id="detailGallery">
+            <div class="gallery-stage" id="galleryStage"></div>
+            <div class="gallery-meta" id="galleryMeta"></div>
+            <div class="gallery-audio" id="galleryAudio"></div>
+            <div class="gallery-thumbs" id="galleryThumbs" role="listbox" aria-label="Asset pictures"></div>
+          </div>
+          <div class="detail-info">
+            <div class="chips" id="detailChips"></div>
+            <p class="detail-desc" id="detailDesc"></p>
+            <div class="tip" id="detailTip" hidden><span class="tip-label">Edit tip</span><span id="detailTipText"></span></div>
+            <div class="detail-links">
+              <a class="file-link" id="detailOpenFile" href="#" target="_blank" rel="noopener">Open original file ↗</a>
+              <a class="file-link" id="detailActionSheet" href="#" target="_blank" rel="noopener" hidden>Open action sheet ↗</a>
+              <a class="file-link" id="detailReviewLink" href="#" target="_blank" rel="noopener" hidden>Open latest comparison ↗</a>
+            </div>
+            <div class="related" id="detailRelated" hidden>
+              <span class="related-label">Related assets</span>
+              <div class="related-list" id="detailRelatedList"></div>
+            </div>
+          </div>
         </div>
+
+        <section class="edit-card notes-section">
+          <div class="section-head">
+            <h3>Overview &amp; edit</h3>
+            <span class="section-hint" id="detailSaveHint">Saved in this browser automatically.</span>
+          </div>
+          <div class="edit-grid">
+            <label class="field"><span>Status</span>
+              <select id="detailStatus">
+                <option value="">No change requested</option>
+                <option value="Keep">Keep as is</option>
+                <option value="Edit">Edit</option>
+                <option value="Replace">Replace</option>
+                <option value="Remove">Remove</option>
+                <option value="Unsure">Unsure / discuss</option>
+              </select>
+            </label>
+            <label class="field"><span>Next edit instructions</span>
+              <textarea id="detailNote" rows="3" placeholder="What should change about this asset?"></textarea>
+            </label>
+          </div>
+        </section>
       </div>
 
-      <section class="detail-section">
-        <div class="section-head">
-          <h3>Work log <span class="section-count" id="detailLogCount">0</span></h3>
-          <span class="section-hint">Signed agent reports, newest first.</span>
-        </div>
-        <div id="detailLogs"></div>
-        <p class="log-rule">Log file: <code id="detailLogPath"></code></p>
-      </section>
-
-      <section class="detail-section notes-section">
-        <div class="section-head">
-          <h3>Your notes</h3>
-          <span class="section-hint" id="detailSaveHint">Saved in this browser automatically.</span>
-        </div>
-        <div class="note-row">
-          <label class="field"><span>Status</span>
-            <select id="detailStatus">
-              <option value="">No change requested</option>
-              <option value="Keep">Keep as is</option>
-              <option value="Edit">Edit</option>
-              <option value="Replace">Replace</option>
-              <option value="Remove">Remove</option>
-              <option value="Unsure">Unsure / discuss</option>
-            </select>
-          </label>
-        </div>
-        <label class="field"><span>Next edit instructions</span>
-          <textarea id="detailNote" rows="3" placeholder="What should change about this asset?"></textarea>
-        </label>
-      </section>
+      <div class="detail-pane" id="detailPaneLog" hidden>
+        <section class="log-section">
+          <div class="section-head">
+            <h3>Work log <span class="section-count" id="detailLogCount">0</span></h3>
+            <span class="section-hint">Signed agent reports, newest first.</span>
+          </div>
+          <div id="detailLogs"></div>
+          <p class="log-rule">Log file: <code id="detailLogPath"></code></p>
+        </section>
+      </div>
     </div>
     <footer class="modal-foot">
       <button class="btn btn-ghost" id="detailPrev" type="button">← Previous</button>
@@ -610,7 +670,8 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     <div class="modal-body">
       <ul class="help-list">
         <li><strong>One card per asset.</strong> This page is generated from <code>art_src/game_assets/</code>, so every asset appears exactly once.</li>
-        <li><strong>Click a card</strong> to open its detail view: big preview, plain-English description, signed work log, and your notes.</li>
+        <li><strong>Click a card</strong> to open its detail view: a multi-picture gallery (newest picture first, with a <em>Latest</em> badge, thumbnails, action sheets and pass history), a plain-English overview, related assets, your edit/notes panel, and a separate <em>Work log</em> tab with the signed agent reports.</li>
+        <li><strong>Card pictures are the latest version</strong> of each asset: the live file for images, the latest 3D render for models, waveform/spectrogram covers for audio, and type specimens for fonts.</li>
         <li><strong>Pending approvals</strong> (top bar) lists every review candidate from <code>art_src/reviews/</code> waiting for your <em>Approve</em> or <em>Improve</em> click, with links to each Before/After comparison. It refreshes live while the review server is running and falls back to the snapshot from the last page build when offline.</li>
         <li><strong>Vote from here</strong> on a pending card lets you <em>Approve</em> or <em>Improve</em> without opening the comparison page. When the review server is running (also from the published overview site, via <code>http://127.0.0.1:8770</code>) the vote saves straight to the review folder; offline it is kept in this browser with buttons to download or copy the decision JSON so you can hand it back.</li>
         <li><strong>← Back</strong> (top bar) returns to the previous page, and the <strong>Overview</strong> tab opens the Project Overview showing what we have and what's coming soon. On the review comparison pages the same Back button and navigation links are always visible.</li>
@@ -1423,27 +1484,68 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
   }
 
   // ---------- Detail view ----------
-  function mediaHtml(a) {
-    var href = 'game_assets/' + encodePath(a.rel);
-    if (a.kind === 'image') {
-      return '<div class="media-stage checker"><img src="' + href + '" alt="' + esc(a.title) + '" draggable="false"></div>';
-    }
-    if (a.kind === 'model') {
-      if (!a.preview_url) {
-        return '<div class="media-stage model-stage model-missing"><span class="model-tag">3D GLB — no preview available</span></div>';
-      }
-      return '<div class="media-stage model-stage"><img src="' + esc(encodePath(a.preview_url)) + '" alt="Preview of ' + esc(a.title) + '" draggable="false"><span class="model-tag">3D GLB preview</span></div>';
-    }
-    if (a.kind === 'audio') {
-      return '<div class="media-stage audio-stage"><div class="media-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><audio controls preload="metadata" src="' + href + '"></audio></div>';
-    }
-    if (a.kind === 'font') {
-      var fam = a.name.indexOf('Lilita') !== -1 ? 'font-display' : 'font-body';
-      var sample = fam === 'font-display' ? 'LEVEL UP!  ROOM 07 · 2x MOP SPEED' : 'Clean the castle. Survive the chat. 0123456789';
-      return '<div class="media-stage font-stage ' + fam + '"><span class="font-sample-big">' + esc(sample) + '</span><span class="font-sample-small">The quick brown fox jumps over the lazy goblin. 0123456789</span></div>';
-    }
-    return '<div class="media-stage text-stage"><pre>' + esc(a.license_text || '') + '</pre></div>';
+  var galleryIndex = 0;
+  function galleryItemsFor(a) {
+    if (a.gallery && a.gallery.length) return a.gallery;
+    if (a.cover_url) return [{ src: a.cover_url, label: 'Latest picture', tag: 'latest' }];
+    if (a.kind === 'image') return [{ src: 'game_assets/' + encodePath(a.rel), label: 'Latest · Live asset', tag: 'latest' }];
+    return [];
   }
+  function renderGallery() {
+    var a = BY_PATH[currentRel];
+    if (!a) return;
+    var items = galleryItemsFor(a);
+    var stage = $('#galleryStage');
+    var meta = $('#galleryMeta');
+    var thumbs = $('#galleryThumbs');
+    if (!stage || !meta || !thumbs) return;
+    if (!items.length) {
+      stage.innerHTML = '<div class="gallery-empty">No preview pictures available for this asset.</div>';
+      meta.innerHTML = '';
+      thumbs.innerHTML = '';
+      return;
+    }
+    if (galleryIndex >= items.length || galleryIndex < 0) galleryIndex = 0;
+    var g = items[galleryIndex];
+    var src = encodePath(g.src);
+    stage.innerHTML = '<a class="gallery-main" href="' + src + '" target="_blank" rel="noopener" title="Open full picture in a new tab">' +
+      '<img src="' + src + '" alt="' + esc(a.title + ' — ' + g.label) + '" draggable="false"></a>';
+    meta.innerHTML = '<span class="gallery-label">' + esc(g.label) + '</span>' +
+      '<span class="gallery-count">' + (galleryIndex + 1) + ' / ' + items.length + '</span>' +
+      (galleryIndex === 0 ? '<span class="badge badge-latest">Latest</span>' : '');
+    thumbs.innerHTML = items.map(function (it, i) {
+      return '<button type="button" class="gallery-thumb' + (i === galleryIndex ? ' active' : '') + '" data-idx="' + i + '" title="' + esc(it.label) + '" role="option" aria-selected="' + (i === galleryIndex ? 'true' : 'false') + '">' +
+        '<img loading="lazy" src="' + encodePath(it.src) + '" alt="" draggable="false"><span>' + esc(it.label) + '</span></button>';
+    }).join('');
+  }
+  function setDetailTab(name) {
+    var tab = name === 'log' ? 'log' : 'overview';
+    $$('.detail-tab').forEach(function (t) {
+      var on = t.dataset.detailTab === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('#detailPaneOverview').hidden = tab !== 'overview';
+    $('#detailPaneLog').hidden = tab !== 'log';
+    $('#detailBody').scrollTop = 0;
+  }
+  $('#galleryThumbs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.gallery-thumb');
+    if (!b) return;
+    galleryIndex = parseInt(b.dataset.idx, 10) || 0;
+    renderGallery();
+  });
+  $$('.detail-tab').forEach(function (t) {
+    t.addEventListener('click', function () { setDetailTab(t.dataset.detailTab); });
+  });
+  $('#detailRelatedList').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-related]');
+    if (!b) return;
+    var target = b.dataset.related;
+    if (!BY_PATH[target]) return;
+    fillDetail(target);
+    setHash(target);
+  });
   function logHtml(a) {
     if (!a.logs || !a.logs.length) {
       return '<div class="log-empty"><strong>No work logged for this asset yet.</strong>' +
@@ -1482,7 +1584,15 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     $('#detailKicker').textContent = a.cat + ' · ' + a.group;
     $('#detailTitle').textContent = a.title;
     $('#detailPath').textContent = a.rel;
-    $('#detailMedia').innerHTML = mediaHtml(a);
+    galleryIndex = 0;
+    renderGallery();
+    var audioWrap = $('#galleryAudio');
+    if (audioWrap) {
+      audioWrap.innerHTML = a.kind === 'audio'
+        ? '<audio controls preload="metadata" src="game_assets/' + encodePath(a.rel) + '"></audio>'
+        : '';
+    }
+    setDetailTab('overview');
     var kindLabel = { image: 'Image', model: '3D model', audio: 'Audio', font: 'Font', text: 'Text' }[a.kind] || a.kind;
     var chips = ['<span class="chip chip-cat">' + esc(a.cat) + ' · ' + esc(a.group) + '</span>',
       '<span class="chip">' + esc(a.dims || kindLabel) + '</span>',
@@ -1500,7 +1610,28 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       sheet.hidden = !a.action_sheet_url;
       sheet.href = a.action_sheet_url ? encodePath(a.action_sheet_url) : '#';
     }
+    var reviewLink = $('#detailReviewLink');
+    if (reviewLink) {
+      reviewLink.hidden = !a.review_url;
+      reviewLink.href = a.review_url ? encodePath(a.review_url) : '#';
+      reviewLink.title = a.review_label || '';
+    }
+    var relatedWrap = $('#detailRelated');
+    var relatedList = $('#detailRelatedList');
+    if (relatedWrap && relatedList) {
+      var relHtml = (a.related || []).map(function (rel) {
+        var r = BY_PATH[rel];
+        if (!r) return '';
+        var thumb = r.cover_url ? '<img src="' + encodePath(r.cover_url) + '" alt="" draggable="false">' : '';
+        return '<button type="button" class="related-chip" data-related="' + esc(rel) + '" title="Open ' + esc(r.title) + '">' +
+          thumb + '<span>' + esc(r.title) + '</span></button>';
+      }).join('');
+      relatedList.innerHTML = relHtml;
+      relatedWrap.hidden = !relHtml;
+    }
     $('#detailLogCount').textContent = String(a.log_count || 0);
+    var logTabCount = $('#detailLogTabCount');
+    if (logTabCount) logTabCount.textContent = String(a.log_count || 0);
     $('#detailLogs').innerHTML = logHtml(a);
     $('#detailLogPath').textContent = 'art_src/logs/' + a.rel + '.md';
     var e = state.assets[rel] || { status: '', note: '' };
