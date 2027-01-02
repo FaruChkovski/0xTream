@@ -3,10 +3,10 @@ extends Node3D
 ## The player: mop janitor with manual mouse-button combos and three active abilities.
 
 const BASE_STATS := {
-	"max_hp": 100.0, "move_speed": 5.1, "attack_interval": 0.72, "mop_damage": 20.0, "mop_range": 3.2,
-	"spin_dmg": 38.0, "spin_radius": 3.0, "spin_cd": 4.2,
-	"slam_dmg": 32.0, "slam_radius": 2.9, "slam_cd": 7.0, "slam_shield": 22.0,
-	"dash_dmg": 26.0, "dash_cd": 3.6, "dash_charges": 1,
+	"max_hp": 18.0, "move_speed": 5.1, "attack_interval": 0.72, "mop_damage": 1.0, "mop_range": 3.2,
+	"spin_dmg": 2.0, "spin_radius": 3.0, "spin_cd": 4.2,
+	"slam_dmg": 3.0, "slam_radius": 2.9, "slam_cd": 7.0, "slam_shield": 0.0,
+	"dash_dmg": 1.0, "dash_cd": 3.6, "dash_charges": 1,
 	"clean_speed": 1.0, "clean_radius": 1.5, "pickup_radius": 2.3,
 	"xp_mult": 1.0, "gold_mult": 1.0, "damage_taken_mult": 1.0, "regen": 0.0, "traction": 1.0,
 	"ability_dmg_mult": 1.0,
@@ -14,7 +14,7 @@ const BASE_STATS := {
 
 var arena = null
 var stats: Dictionary = {}
-var hp: float = 100.0
+var hp: float = 18.0
 var shield: float = 0.0
 var shield_timer: float = 0.0
 var alive: bool = true
@@ -66,6 +66,13 @@ var visual: Node3D
 var shadow: MeshInstance3D
 var shield_ring: MeshInstance3D
 var aim_marker: MeshInstance3D
+# Direct Blender GLB model (Skeleton3D + AnimationPlayer). Falls back to Sprite3D if unavailable.
+var model: JanitorModel
+var _model_ok: bool = false
+var _model_busy: bool = false
+var _model_busy_left: float = 0.0
+var _model_busy_priority: int = 0
+var _model_locked_loop: String = ""
 var _walk_idle_ok: bool = false       # false -> keep the old static janitor.png + sine bob
 var _walk_idle_moving: bool = false   # which clip is playing (walk vs idle)
 var _walk_idle_clock: float = 0.0     # seconds since the current clip started
@@ -96,6 +103,10 @@ const MOP_COMBO_WINDOW := 1.1
 const BUCKET_COMBO_WINDOW := 1.2
 const BUCKET_COMBO_CD := 1.9
 const AIM_PLANE_Y := 0.65
+## Duration of the bright damage flash (seconds); decays linearly back to normal materials.
+const HIT_FLASH_TIME := 0.16
+## Hurt flinch is a 2-frame clip (0.083 s); play it slightly slowed so the recoil reads.
+const HURT_CLIP_SPEED := 0.6
 
 
 func setup(arena_node) -> void:
@@ -105,6 +116,7 @@ func setup(arena_node) -> void:
 	visual = info["visual"]
 	shadow = info["shadow"]
 	_setup_walk_idle()
+	_setup_character_model()
 	shield_ring = SpriteFactory.billboard("fx_ring", Vector2(3.1, 3.1), Color(1.0, 0.85, 0.35, 0.78), true, false)
 	shield_ring.position = Vector3(0, 1.35, 0)
 	shield_ring.visible = false
@@ -145,6 +157,109 @@ func _setup_walk_idle() -> void:
 	_walk_idle_clock = 0.0
 
 
+## Moves the Blender GLB instance (contains Skeleton3D + AnimationPlayer) under `visual`.
+## If anything is missing, the Sprite3D fallback stays visible.
+func _setup_character_model() -> void:
+	var m: JanitorModel = get_node_or_null("CharacterModel") as JanitorModel
+	if m == null:
+		# Robust path for callers that do Janitor.new(): attach the model scene directly.
+		var model_scene := load("res://scenes/player/janitor_model.tscn") as PackedScene
+		if model_scene != null:
+			m = model_scene.instantiate() as JanitorModel
+			if m != null:
+				m.name = "CharacterModel"
+				add_child(m)
+	if m == null:
+		return
+	if m.get_parent() != visual:
+		var old_parent := m.get_parent()
+		if old_parent != null:
+			old_parent.remove_child(m)
+		m.owner = null
+		visual.add_child(m)
+	m.position = Vector3.ZERO
+	m.rotation = Vector3.ZERO
+	m.scale = Vector3.ONE
+	m.setup()
+	if not m.is_model_ready():
+		push_warning("Janitor: direct GLB model unavailable, using Sprite3D fallback")
+		m.queue_free()
+		return
+	model = m
+	_model_ok = true
+	_model_busy = false
+	_model_busy_left = 0.0
+	_model_busy_priority = 0
+	_model_locked_loop = ""
+	sprite.visible = false
+	_upgrade_model_shadow()
+	model.snap_facing(0.0)
+	model.play_loop("idle", 0.0)
+	print("[JANITOR_MODEL] direct GLB active: Skeleton3D bones=%d AnimationPlayer clips=%d scale=%.3f" % [
+		m.skeleton.get_bone_count(), m.get_clip_names().size(), m.get_model_scale()])
+
+
+## Dedicated blob shadow for the 3D model. It sits above the rug (y = 0.025) and the ground
+## hazard decals mud / grease / acid (y = 0.05) but below telegraphs (y = 0.062), so depth
+## stays readable over floor hazards. It is parented to the player root, so it never rotates
+## or bobs with the model. Sized wider than the bulky 3D body and nudged slightly toward the
+## camera (+Z) so a soft band stays visible around the boots under the 50-degree camera.
+func _upgrade_model_shadow() -> void:
+	if shadow == null:
+		return
+	var q := shadow.mesh as QuadMesh
+	if q != null:
+		var nq := q.duplicate() as QuadMesh
+		nq.size = Vector2(2.7, 1.55)
+		shadow.mesh = nq
+	shadow.position = Vector3(0.0, 0.053, 0.10)
+	var mat := shadow.material_override as StandardMaterial3D
+	if mat != null:
+		var nm := mat.duplicate() as StandardMaterial3D
+		nm.albedo_color = Color(1.0, 1.0, 1.0, 0.95)
+		shadow.material_override = nm
+
+
+## Plays a one-shot clip on the 3D model. `face_dir` (Vector3, optional) turns the model
+## toward that planar direction and holds it there for the clip's duration.
+func _play_model_action(clip_name: String, priority: int = 2, speed: float = 1.0, face_dir: Variant = null) -> void:
+	if not _model_ok or model == null:
+		return
+	if _model_locked_loop != "":
+		return
+	if _model_busy and priority < _model_busy_priority:
+		return
+	var duration: float = model.play_action(clip_name, speed)
+	if duration <= 0.0:
+		return
+	_model_busy = true
+	_model_busy_left = duration
+	_model_busy_priority = priority
+	if face_dir != null:
+		model.face_direction(face_dir, duration)
+
+
+func _update_model_locomotion(moving: bool) -> void:
+	if not _model_ok or model == null:
+		return
+	if _model_locked_loop != "" or _model_busy:
+		return
+	var want := "run" if moving else "idle"
+	if model.get_current_clip() != want:
+		model.play_loop(want)
+
+
+## Loops the celebratory clip when the room/boss is cleared, turning to face the camera.
+func play_victory() -> void:
+	if not _model_ok or model == null or not alive:
+		return
+	_model_locked_loop = "victory"
+	_model_busy = false
+	_model_busy_left = 0.0
+	model.face_direction(Vector3(0.0, 0.0, 1.0), 9999.0)
+	model.play_loop("victory", 0.1)
+
+
 # ---------------------------------------------------------------------------
 # Stats
 # ---------------------------------------------------------------------------
@@ -152,9 +267,9 @@ func _setup_walk_idle() -> void:
 func recompute_stats() -> void:
 	var s: Dictionary = BASE_STATS.duplicate()
 	var lv := upgrades
-	# --- upgrade cards ---
+	# --- upgrade cards: flat +1 per level, soft caps so full build reaches ~3-5 dmg ---
 	var n: int = int(lv.get("mop_damage", 0))
-	if n > 0: s["mop_damage"] *= 1.0 + 0.20 * n
+	s["mop_damage"] = 1.0 + float(n)  # 1 base + 1 per level, max +6
 	n = int(lv.get("mop_speed", 0))
 	var attack_speed_mult := 1.0 + 0.12 * n
 	n = int(lv.get("mop_reach", 0))
@@ -162,13 +277,13 @@ func recompute_stats() -> void:
 	n = int(lv.get("spin_size", 0))
 	if n > 0:
 		s["spin_radius"] *= 1.0 + 0.16 * n
-		s["spin_dmg"] *= 1.0 + 0.16 * n
+		s["spin_dmg"] = 2.0 + float(n)  # 2 base + 1 per level, max +4 total dmg bonus
 	n = int(lv.get("spin_cd", 0))
 	if n > 0: s["spin_cd"] *= pow(0.88, n)
 	n = int(lv.get("slam_power", 0))
 	if n > 0:
-		s["slam_dmg"] *= 1.0 + 0.22 * n
-		s["slam_shield"] += 8.0 * n
+		s["slam_dmg"] = 3.0 + float(n)  # 3 base + 1 per level, max +4 total dmg bonus
+		s["slam_shield"] += 2.0 * n
 	n = int(lv.get("slam_cd", 0))
 	if n > 0: s["slam_cd"] *= pow(0.88, n)
 	n = int(lv.get("dash_charge", 0))
@@ -178,7 +293,7 @@ func recompute_stats() -> void:
 	n = int(lv.get("move_speed", 0))
 	if n > 0: s["move_speed"] *= 1.0 + 0.08 * n
 	n = int(lv.get("max_hp", 0))
-	if n > 0: s["max_hp"] += 20.0 * n
+	if n > 0: s["max_hp"] += 3.0 * n  # +3 HP per level, max +15 HP
 	n = int(lv.get("clean_speed", 0))
 	if n > 0:
 		s["clean_speed"] *= 1.0 + 0.20 * n
@@ -365,24 +480,51 @@ func _update_walk_idle(delta: float, moving: bool) -> void:
 func _update_visuals(delta: float) -> void:
 	var moving := _move_input.length() > 0.1
 	var bob := 0.0
-	if _walk_idle_ok:
+	if _model_ok:
+		# Skeleton3D + AnimationPlayer from the imported GLB carry all motion.
+		if _model_busy:
+			_model_busy_left -= delta
+			if _model_busy_left <= 0.0:
+				_model_busy = false
+				_model_busy_left = 0.0
+				_model_busy_priority = 0
+				_update_model_locomotion(moving)
+		else:
+			_update_model_locomotion(moving)
+		# Yaw-only facing: aim / dash direction while an action lock is active, otherwise the
+		# movement direction; keeps the last facing when standing still.
+		var facing_move := _move_smoothed if _move_smoothed.length() > 0.05 else Vector3.ZERO
+		model.update_facing(delta, facing_move)
+	elif _walk_idle_ok:
 		# frames carry their own bounce / breathing, so no procedural bob on top
 		_update_walk_idle(delta, moving)
 	else:
 		bob = sin(_anim_time * (11.0 if moving else 3.2)) * (0.055 if moving else 0.022)
 	visual.position.y = bob
 	var tilt := 0.0
-	if _attack_anim > 0.0:
-		tilt = sin((_attack_anim / 0.22) * PI) * -0.22 * _attack_sign
-	elif dash_time > 0.0:
-		tilt = (-0.26 if dash_dir.x >= 0.0 else 0.26)
+	if not _model_ok:
+		if _attack_anim > 0.0:
+			tilt = sin((_attack_anim / 0.22) * PI) * -0.22 * _attack_sign
+		elif dash_time > 0.0:
+			tilt = (-0.26 if dash_dir.x >= 0.0 else 0.26)
 	visual.rotation.z = lerp(visual.rotation.z, tilt, clampf(delta * 22.0, 0.0, 1.0))
 	if dash_time > 0.0:
 		visual.scale = Vector3(1.12, 0.9, 1.0)
 	else:
 		visual.scale = visual.scale.lerp(Vector3.ONE, clampf(delta * 16.0, 0.0, 1.0))
 	# hit flash / invulnerability blink
-	if hit_flash > 0.0:
+	if _model_ok and model != null:
+		if hit_flash > 0.0:
+			model.set_hit_flash(clampf(hit_flash / HIT_FLASH_TIME, 0.0, 1.0))
+			model.set_tint(Color.WHITE, 1.0)
+		elif invuln > 0.05 and dash_time <= 0.0:
+			model.set_hit_flash(0.0)
+			var blink_model := 0.72 + 0.22 * sin(_anim_time * 38.0)
+			model.set_tint(Color.WHITE, blink_model)
+		else:
+			model.set_hit_flash(0.0)
+			model.set_tint(Color.WHITE, 1.0)
+	elif hit_flash > 0.0:
 		sprite.modulate = Color(1.0, 0.52, 0.52, 1.0)
 	elif invuln > 0.05 and dash_time <= 0.0:
 		var a := 0.72 + 0.22 * sin(_anim_time * 38.0)
@@ -466,6 +608,8 @@ func _face_attack_dir(dir: Vector3, anim_time: float = 0.22) -> void:
 	_attack_anim = anim_time
 	if absf(dir.x) > 0.08:
 		sprite.flip_h = dir.x < 0.0
+	if _model_ok and model != null:
+		model.face_direction(dir, maxf(anim_time, 0.26))
 
 
 ## LMB — 3-hit Mop Combo: left swing, backhand, wide heavy finisher.
@@ -491,6 +635,7 @@ func try_mop_attack() -> bool:
 		register_combo_hit()
 	if step == MOP_COMBO_MAX:
 		arena.add_shake(0.12)
+	_play_model_action("mop_combo_%d" % step, 2, 1.0, dir)
 	AudioManager.play_sfx_var("swing", 1.0 + 0.05 * float(step - 1), 0.1, -6.0, 0.04)
 	return true
 
@@ -519,6 +664,7 @@ func try_bucket_attack() -> bool:
 		shield_timer = maxf(shield_timer, 5.0)
 		arena.spawn_slam_fx(position, radius)
 		arena.add_shake(0.32)
+		_play_model_action("bucket_combo_2", 2, 1.0, dir)
 		AudioManager.play_sfx_var("slam", 0.86, 0.06, -2.0, 0.08)
 		return true
 	# first press — bucket bash
@@ -530,6 +676,7 @@ func try_bucket_attack() -> bool:
 	if hits2 > 0:
 		register_combo_hit()
 	arena.player_clean_area(position, reach * 0.75, 0.55)
+	_play_model_action("bucket_combo_1", 2, 1.0, dir)
 	AudioManager.play_sfx_var("swing", 0.78, 0.14, -3.0, 0.06)
 	return true
 
@@ -546,6 +693,7 @@ func try_spin() -> bool:
 	arena.player_clean_area(position, float(stats["spin_radius"]) + 0.55, 1.1)
 	arena.spawn_spin_fx(position, float(stats["spin_radius"]))
 	arena.add_shake(0.18)
+	_play_model_action("mop_spin", 2, 1.0, _aim_direction())
 	AudioManager.play_sfx_var("spin", 1.0, 0.06, -2.0, 0.08)
 	return true
 
@@ -564,6 +712,7 @@ func try_slam() -> bool:
 	shield_timer = 8.0
 	arena.spawn_slam_fx(position, float(stats["slam_radius"]))
 	arena.add_shake(0.4)
+	_play_model_action("bucket_slam", 2, 1.0, _aim_direction())
 	AudioManager.play_sfx_var("slam", 1.0, 0.05, 0.0, 0.08)
 	return true
 
@@ -596,6 +745,7 @@ func try_dash() -> bool:
 	if absf(dir.x) > 0.1:
 		sprite.flip_h = dir.x < 0.0
 	arena.spawn_soap_fx(position, 1.4)
+	_play_model_action("soap_dash", 2, 1.0, dir)
 	AudioManager.play_sfx_var("dash", 1.0, 0.08, -2.0, 0.06)
 	return true
 
@@ -624,7 +774,7 @@ func take_damage(amount: float, opts: Dictionary = {}) -> bool:
 			shield_timer = 0.0
 	if dmg > 0.0:
 		hp -= dmg
-		hit_flash = maxf(hit_flash, 0.16)
+		hit_flash = maxf(hit_flash, HIT_FLASH_TIME)
 		combo_count = 0
 		combo_timer = 0.0
 		if not bool(opts.get("ignore_invuln", false)):
@@ -634,6 +784,7 @@ func take_damage(amount: float, opts: Dictionary = {}) -> bool:
 			hp = 0.0
 			_die()
 			return true
+		_play_model_action("hurt", 3, HURT_CLIP_SPEED)
 	return dmg > 0.0
 
 
@@ -672,9 +823,20 @@ func _die() -> void:
 		return
 	alive = false
 	input_enabled = false
-	visual.rotation.z = 1.25
-	visual.position.y = 0.1
-	sprite.modulate = Color(0.62, 0.55, 0.7, 0.9)
+	if _model_ok and model != null:
+		_model_locked_loop = "defeat"
+		_model_busy = false
+		_model_busy_left = 0.0
+		model.set_hit_flash(0.0)
+		model.play_action("defeat", 1.0)
+		model.set_tint(Color(0.62, 0.55, 0.7), 0.9)
+		visual.rotation.z = 0.0
+		visual.position.y = 0.0
+		visual.scale = Vector3.ONE
+	else:
+		visual.rotation.z = 1.25
+		visual.position.y = 0.1
+		sprite.modulate = Color(0.62, 0.55, 0.7, 0.9)
 	shield_ring.visible = false
 	if aim_marker != null:
 		aim_marker.visible = false
@@ -695,7 +857,9 @@ func add_xp(amount: float) -> void:
 	while xp >= xp_to_next:
 		xp -= xp_to_next
 		level += 1
-		xp_to_next = float(int(round(16.0 * pow(1.27, float(level - 1)))))
+		# Pace: ~5-7 level-ups per 600s shift
+		# sqrt curve: ~12s * sqrt(level) + 4s base per level
+		xp_to_next = float(int(round(12.0 * pow(float(level), 0.5) + 4.0)))
 		pending_levelups += 1
 		leveled = true
 	if leveled:

@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/entities/player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/player/janitor_model.tscn" id="2_model"]
 
 [node name="Janitor" type="Node3D"]
 script = ExtResource("1_player")
+
+[node name="CharacterModel" parent="." instance=ExtResource("2_model")]

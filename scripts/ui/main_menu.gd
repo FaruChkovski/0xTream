@@ -27,6 +27,10 @@ var spotlight_refs: Dictionary = {}
 var primary_btn: Button
 var preview_btn: Button
 var board_progress_label: Label
+var tier_selector: Control
+var tier_label: Label
+var tier_prev_btn: Button
+var tier_next_btn: Button
 var board_rows: Array = []
 var modal_root: Control
 var modals: Dictionary = {}
@@ -45,7 +49,7 @@ func _ready() -> void:
 	load_fonts()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	room_configs = GameManager.get_room_configs()
-	selected_index = clampi(int(GameManager.save_data.get("unlocked_room", 1)) - 1, 0, 6)
+	selected_index = clampi(GameManager.get_unlocked_room() - 1, 0, 6)
 	if GameManager.cli.has("selected-room"):
 		var want: String = str(GameManager.cli["selected-room"])
 		for i in room_configs.size():
@@ -279,7 +283,17 @@ func _build_room_board() -> void:
 	var board := _panel(self, Vector2(886, 70), Vector2(948, 900), Color(0.052, 0.039, 0.095, 0.94), Color("#5c468f"), 26, 2, true)
 	_lbl(board, "THE CASTLE", Vector2(32, 20), Vector2(400, 46), true, 36, C_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_LEFT, 6)
 	_lbl(board, "Seven cursed rooms. Pick a shift, then clock in.", Vector2(34, 66), Vector2(520, 28), false, 19, C_MUTED)
-	board_progress_label = _lbl(board, "1 / 7 ROOMS CLEARED", Vector2(590, 30), Vector2(326, 36), true, 21, C_GREEN, HORIZONTAL_ALIGNMENT_RIGHT)
+	tier_selector = Control.new()
+	tier_selector.position = Vector2(560, 18)
+	tier_selector.size = Vector2(340, 40)
+	tier_selector.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board.add_child(tier_selector)
+	tier_prev_btn = _button(tier_selector, "<", Vector2(0, 0), Vector2(44, 38), C_PURPLE, false, 25, 12)
+	tier_prev_btn.pressed.connect(_on_tier_prev_pressed)
+	tier_label = _lbl(tier_selector, "NG+0", Vector2(50, 0), Vector2(132, 38), true, 24, C_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+	tier_next_btn = _button(tier_selector, ">", Vector2(188, 0), Vector2(44, 38), C_PURPLE, false, 25, 12)
+	tier_next_btn.pressed.connect(_on_tier_next_pressed)
+	board_progress_label = _lbl(board, "NG+0 · 0 / 7 ROOMS CLEARED", Vector2(560, 62), Vector2(340, 30), true, 18, C_GREEN, HORIZONTAL_ALIGNMENT_RIGHT)
 	var sep := ColorRect.new()
 	sep.position = Vector2(30, 102)
 	sep.size = Vector2(888, 2)
@@ -296,25 +310,27 @@ func _build_room_board() -> void:
 
 func _refresh_board() -> void:
 	# statuses and buttons
-	var unlocked: int = int(GameManager.save_data.get("unlocked_room", 1))
-	var cleared: Dictionary = GameManager.save_data.get("room_clears", {})
+	var unlocked: int = GameManager.get_unlocked_room()
+	var cleared: Dictionary = GameManager.get_room_clears()
 	var cleared_count := 0
 	for cfg in room_configs:
 		if cleared.has(cfg.id):
 			cleared_count += 1
-	board_progress_label.text = "%d / 7 ROOMS CLEARED" % cleared_count
-	if GameManager.save_data.get("campaign_complete", false):
-		board_progress_label.text = "CAMPAIGN COMPLETE!"
+	board_progress_label.text = "NG+%d · %d / 7 ROOMS CLEARED" % [GameManager.ng_plus_level, cleared_count]
+	tier_selector.visible = int(GameManager.save_data.get("highest_ng_plus_unlocked", 0)) > 0
+	tier_label.text = "NG+%d" % GameManager.ng_plus_level
+	tier_prev_btn.disabled = GameManager.ng_plus_level <= 0
+	tier_next_btn.disabled = GameManager.ng_plus_level >= int(GameManager.save_data.get("highest_ng_plus_unlocked", 0))
 	_refresh_spotlight()
 	_rebuild_room_rows()
 
 
 func _refresh_spotlight() -> void:
 	var cfg: RoomConfig = room_configs[clampi(selected_index, 0, room_configs.size() - 1)]
-	var unlocked: int = int(GameManager.save_data.get("unlocked_room", 1))
+	var unlocked: int = GameManager.get_unlocked_room()
 	var is_unlocked: bool = selected_index < unlocked
-	var cleared: Dictionary = GameManager.save_data.get("room_clears", {})
-	var bests: Dictionary = GameManager.save_data.get("room_bests", {})
+	var cleared: Dictionary = GameManager.get_room_clears()
+	var bests: Dictionary = GameManager.get_room_bests()
 	spotlight_refs["pill"].text = "ROOM %02d / 07" % cfg.index
 	spotlight_refs["name"].text = cfg.display_name
 	spotlight_refs["subtitle"].text = cfg.subtitle
@@ -334,7 +350,7 @@ func _refresh_spotlight() -> void:
 		spotlight_refs["status"].add_theme_color_override("font_color", C_GOLD_LIGHT)
 	else:
 		var prev_cfg: RoomConfig = room_configs[maxi(0, cfg.index - 2)]
-		status = "LOCKED FOR CAMPAIGN  ·  Clear %s (or preview below)" % prev_cfg.display_name
+		status = "LOCKED FOR NG+%d  ·  Clear %s (or preview below)" % [GameManager.ng_plus_level, prev_cfg.display_name]
 		spotlight_refs["status"].add_theme_color_override("font_color", C_RED)
 	spotlight_refs["status"].text = status
 	if is_unlocked:
@@ -354,9 +370,9 @@ func _rebuild_room_rows() -> void:
 	for c in room_rows_box.get_children():
 		c.queue_free()
 	board_rows.clear()
-	var unlocked: int = int(GameManager.save_data.get("unlocked_room", 1))
-	var cleared: Dictionary = GameManager.save_data.get("room_clears", {})
-	var bests: Dictionary = GameManager.save_data.get("room_bests", {})
+	var unlocked: int = GameManager.get_unlocked_room()
+	var cleared: Dictionary = GameManager.get_room_clears()
+	var bests: Dictionary = GameManager.get_room_bests()
 	for i in room_configs.size():
 		var cfg: RoomConfig = room_configs[i]
 		var is_selected := i == selected_index
@@ -430,10 +446,27 @@ func _on_room_row_pressed(index: int) -> void:
 	_refresh_board()
 
 
+func _on_tier_prev_pressed() -> void:
+	_change_ng_plus_tier(-1)
+
+
+func _on_tier_next_pressed() -> void:
+	_change_ng_plus_tier(1)
+
+
+func _change_ng_plus_tier(delta: int) -> void:
+	var target := GameManager.ng_plus_level + delta
+	if not GameManager.set_ng_plus_level(target):
+		return
+	_click()
+	selected_index = clampi(GameManager.get_unlocked_room() - 1, 0, room_configs.size() - 1)
+	_refresh_board()
+
+
 func _on_primary_pressed() -> void:
 	_click()
 	var cfg: RoomConfig = room_configs[selected_index]
-	if selected_index >= int(GameManager.save_data.get("unlocked_room", 1)):
+	if selected_index >= GameManager.get_unlocked_room():
 		return
 	GameManager.start_room(cfg.id, "campaign")
 
@@ -480,9 +513,9 @@ func _build_modals() -> void:
 	var sections := [
 		["01", "SHIFT · 0:00 – 8:00", "Stand near cursed messes to scrub them. Every room hides a dirt quota: hit 100% before 8:00 to earn SPOTLESS ADVANTAGE and start the boss at 85% HP. Survive escalating waves, grab XP, and pick one of three upgrades every level. Gold is score.", C_GREEN],
 		["02", "LIVE CHAT · EVERY 60 SECONDS", "Your viewers are simulated, relentless, and not on your side. Chat votes on three modifiers: buffs, monster swarms, or pranks like Floor is Lava. Polls last 8 seconds and gameplay never pauses. Active modifiers are shown under the timer.", C_PURPLE_LIGHT],
-		["03", "BOSS OVERTIME · 8:00 – 10:00", "Regular waves stop, temporary chat hazards are swept away and chat is muted. The Room Boss spawns with a 2:00 closing time. Dodge the telegraphed attacks, survive phase two at half health, and mop the boss before time runs out to unlock the next room and a permanent perk.", C_ORANGE],
+		["03", "BOSS OVERTIME · 8:00 – 10:00", "Regular waves stop, temporary chat hazards are swept away and chat is muted. The Room Boss spawns with a 2:00 closing time. Dodge telegraphed attacks, survive phase two at half health (60% in NG+), and mop the boss before time runs out to unlock the next room and a permanent perk.", C_ORANGE],
 		["04", "MOVE, AIM & ATTACK", "WASD / arrows / left stick moves; aim with the mouse. Left-click = 3-hit Mop Combo. Right-click = 2-hit Bucket Combo (bash, then shockwave + shield). Q = Mop Spin, E = Bucket Slam, SPACE = Soap Dash. ESC pauses.", C_CYAN],
-		["05", "MODE 08 · 0xTREAM INFINITE & SHORT SHIFT", "Mode 8 has no closing time: chat votes every 45 seconds, chaos modifiers stack (up to 12 chaos stacks), and the arena shuffles theme every 60 seconds. Short Shift is a 3:00 preview of any room with polls every 30 seconds, no unlocks, and no perks.", C_GOLD_LIGHT],
+		["05", "MODE 08 · 0xTREAM INFINITE & SHORT SHIFT", "Mode 8 has no closing time: chat votes every 45 seconds, chaos modifiers stack (up to 12 chaos stacks), and the arena shuffles theme every 60 seconds. Short Shift is a 3:00 preview of any room with no unlocks. Defeat The Demon CEO to unlock NG+, with fresh room progress, scaling, starting chaos chips, and perk overclocks.", C_GOLD_LIGHT],
 	]
 	var y := 138
 	for i in sections.size():

@@ -55,8 +55,11 @@ Builds (generated from this project; `builds/` is git-ignored, so run the export
 Each room is a ten-minute shift.
 
 1. **Shift & Chaos · 0:00 – 8:00** — Stand near cursed messes to scrub them. Reaching 100% before 8:00 unlocks **Spotless Advantage**: the room boss starts at 85% HP. Waves escalate over time. Every 60 seconds Live Chat opens a poll with three modifiers for 8 seconds while gameplay continues; the winning modifier applies immediately. Active modifiers appear as chips under the timer.
-2. **Boss Overtime · 8:00 – 10:00** — Regular spawns halt, temporary chat hazards and prank modifiers are swept away, and chat is muted. The room boss enters. Defeat it before the clock reaches zero. At 50% HP the boss becomes **Enraged** (faster cooldowns, extra attack patterns).
+2. **Boss Overtime · 8:00 – 10:00** — Regular spawns halt, temporary chat hazards and prank modifiers are swept away, and chat is muted. The room boss enters. Defeat it before the clock reaches zero. At 50% HP (60% in NG+) the boss becomes **Enraged** (faster cooldowns, extra attack patterns).
 3. **Clear rewards** — Clear the room to unlock the next one and earn a permanent perk that applies to later rooms and Mode 8.
+4. **New Game+** — Defeat The Demon CEO on your highest unlocked tier to unlock the next loop. Each tier starts a fresh room track while keeping permanent perks; NG+ adds scaling enemies, starting chaos chips, faster boss enrage, and room-specific perk overclocks.
+
+NG+ enemy and boss HP increase by 65% per tier, damage by 25%, and gold/XP by 20%. Clearing a room on a new NG+ tier awards overclock ranks for that room's perk (up to rank 5). The main-menu tier selector is available after NG+1 is unlocked.
 
 ### Rooms & Bosses
 
@@ -138,6 +141,7 @@ res://
 - **`ArenaController`** owns the shift/boss state machine, scaling, wave budget, cleaning, telegraphs, hazards, beams, pickups, boss/mooks, upgrade rolls, camera shake, FX pooling, and debug hooks. It exposes a clean API to entities and the HUD.
 - **`ChatDirector`** schedules 60s/45s polls, filters eligible modifiers, simulates votes and viewer growth, and feeds the chat. **`ModifierManager`** applies timers/stacks, recomputes stat modifiers, pulses persistent chaos in Mode 8, and sweeps prank effects when Boss Overtime starts.
 - **2.5D rendering:** orthographic camera tilted ~50°, upright fixed-Y billboard sprites over 3D floors/walls with real-time torch lighting, blob shadows, tiled procedural textures, and ambient particles. Renderer is GL Compatibility so the same project targets Windows and Web.
+- **Expanded open arena (one larger playfield):** every room and Mode 08 share the same ~40 × 23 world-unit playable rectangle (7.8× the original 14.3 × 8.25 footprint, `ARENA_LINEAR_SCALE = 2.8`, centred on the old arena centre). A smooth follow camera at the same 13.8 orthographic zoom tracks the player with look-ahead and edge clamps; off-screen bosses and remaining dirt are flagged by HUD edge markers (no minimap). Walls use modular 2×2 bay atlases (`wall_atlas_<theme>.png`, legacy `wall_<theme>.png` as fallback) with pilasters, banners, torches lit by the nearest four lights, and floor props in the back bays. The floor adds an optional variation overlay, a tiled playable border strip kit, centre medallions (5 themes) or rugs (3 themes). All new textures are optional at runtime and resolve from `res://assets/textures/`; `--art-dir=<folder>` lets screenshots preview candidates before they are applied through the review loop.
 - **Data-first content:** 20 enemies, 7 bosses, 17 modifiers, 15 upgrades, 7 perks and 8 room configs are driven by `scripts/data/game_data.gd` and `RoomConfig` resources. `tools/verify_data.gd` validates every reference and asset before tests.
 
 ## Tooling
@@ -149,6 +153,7 @@ All asset generators and tools are reproducible and require no external services
 python tools/generate_sprites.py      # janitor + 19 enemies + contact sheet
 python tools/generate_bosses.py       # 7 boss illustrations + contact sheet
 python tools/generate_world.py        # floors, walls, rugs, props, messes, FX
+python tools/generate_arena_art.py --out art_src/work/arena_art_v1   # expanded-arena wall atlases, floor kit, medallions, rugs (candidates; review loop applies them)
 python tools/generate_ui.py           # icons, portrait, app icon, fallback backdrop
 
 # Synthesize every sound effect and music loop
@@ -159,6 +164,9 @@ godot --headless --path . --script res://tools/build_rooms.gd
 
 # Validate data + assets
 godot --headless --path . --script res://tools/verify_data.gd
+
+# Verify the expanded arena layout, follow camera, HUD edge markers and optional texture preview
+godot --headless --path . --script res://tests/verify_arena_map.gd
 
 # Automated headless bot tests (Short Shift rooms + Mode 8; add --campaign for full 10-min rooms)
 python tools/run_smoke_tests.py
@@ -200,6 +208,7 @@ Pass user flags after `--`, for example `godot --path . -- --room=room_03_armory
 | Flag | Purpose |
 |---|---|
 | `--room=ID`, `--mode=campaign\|short\|infinite` | Start directly in a run |
+| `--ng-plus=N` | Launch directly in NG+ tier N |
 | `--bot` | Autoplay bot (kiting, cleaning, dodging, ability usage, upgrade picks) |
 | `--unlock-all`, `--no-save` | Unlock all rooms/perks; do not write profile.json |
 | `--first-poll=SECONDS` | Override the first Live Chat poll delay |
@@ -218,7 +227,7 @@ Screenshot runs use `--resolution 1920x1080 --audio-driver Dummy` for determinis
 ## Save Data & Settings
 
 - Profile stored at `user://profile.json` (JSON, versioned, merged over defaults).
-- Tracks unlocked rooms, owned perks, room clear counts, best full-shift times, best Mode 8 stats, and settings.
+- Tracks unlocked NG+ tiers with a separate room track and clear/best records per tier, shared permanent perks and overclock ranks, best Mode 8 stats, and settings. Legacy single-track profiles migrate to NG+0 without losing room or perk progress.
 - Settings: Master / Music / SFX volume, Fullscreen, Screen Shake, Damage Numbers, plus a two-click "Erase all progress" control.
 - Progress saves after room clears, Mode 8 runs, and settings changes.
 

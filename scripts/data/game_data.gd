@@ -103,26 +103,27 @@ const MODIFIERS: Dictionary = {
 }
 
 const ENEMIES: Dictionary = {
-	"mudling": {"name": "Mudling", "sprite": "mudling", "archetype": "chaser", "hp": 34.0, "speed": 1.9, "damage": 8.0, "radius": 0.62, "xp": 3.0, "gold": 2.0, "height": 1.35, "cost": 2.0},
-	"moss_slime": {"name": "Moss Slime", "sprite": "moss_slime", "archetype": "swarm", "hp": 16.0, "speed": 2.7, "damage": 5.0, "radius": 0.5, "xp": 2.0, "gold": 1.0, "height": 1.12, "cost": 1.0},
-	"rat": {"name": "Castle Rat", "sprite": "rat", "archetype": "swarm", "hp": 15.0, "speed": 3.1, "damage": 4.0, "radius": 0.45, "xp": 2.0, "gold": 1.0, "height": 0.85, "cost": 0.8},
-	"food_scrap": {"name": "Angry Drumstick", "sprite": "food_scrap", "archetype": "swarm", "hp": 22.0, "speed": 2.8, "damage": 6.0, "radius": 0.5, "xp": 3.0, "gold": 2.0, "height": 1.05, "cost": 1.1},
-	"feast_guard": {"name": "Feast Guard", "sprite": "feast_guard", "archetype": "brute", "hp": 115.0, "speed": 1.15, "damage": 15.0, "radius": 0.9, "xp": 9.0, "gold": 5.0, "height": 1.85, "cost": 4.0, "knock_resist": 0.6},
-	"sauce_slinger": {"name": "Saucy Server", "sprite": "boil_goblin", "tint": Color(1.0, 0.72, 0.62), "archetype": "shooter", "hp": 52.0, "speed": 1.6, "damage": 7.0, "radius": 0.62, "xp": 6.0, "gold": 3.0, "height": 1.5, "cost": 2.6, "proj_color": Color(0.96, 0.62, 0.18), "proj_speed": 5.0},
-	"armor_scrap": {"name": "Haunted Armor", "sprite": "armor_scrap", "archetype": "chaser", "hp": 48.0, "speed": 2.0, "damage": 9.0, "radius": 0.62, "xp": 5.0, "gold": 2.0, "height": 1.5, "cost": 2.2},
-	"oil_blob": {"name": "Oil Blob", "sprite": "oil_blob", "archetype": "swarm", "hp": 20.0, "speed": 2.5, "damage": 5.0, "radius": 0.5, "xp": 2.0, "gold": 1.0, "height": 1.0, "cost": 1.0},
-	"spike_imp": {"name": "Spike Imp", "sprite": "spike_imp", "archetype": "charger", "hp": 58.0, "speed": 1.8, "damage": 11.0, "radius": 0.6, "xp": 6.0, "gold": 3.0, "height": 1.35, "cost": 3.0},
-	"rust_knight": {"name": "Rust Knight", "sprite": "rust_knight", "archetype": "brute", "hp": 130.0, "speed": 1.1, "damage": 16.0, "radius": 0.95, "xp": 10.0, "gold": 6.0, "height": 1.95, "cost": 4.2, "knock_resist": 0.65},
-	"acid_slime": {"name": "Acid Slime", "sprite": "acid_slime", "archetype": "swarm", "hp": 26.0, "speed": 2.6, "damage": 6.0, "radius": 0.52, "xp": 3.0, "gold": 1.0, "height": 1.05, "cost": 1.2},
-	"boil_goblin": {"name": "Boil Goblin", "sprite": "boil_goblin", "archetype": "shooter", "hp": 56.0, "speed": 1.6, "damage": 8.0, "radius": 0.62, "xp": 7.0, "gold": 3.0, "height": 1.5, "cost": 2.7, "proj_color": Color(0.6, 0.87, 0.24), "proj_speed": 5.4},
-	"cursed_book": {"name": "Cursed Book", "sprite": "cursed_book", "archetype": "shooter", "hp": 48.0, "speed": 1.7, "damage": 8.0, "radius": 0.62, "xp": 6.0, "gold": 3.0, "height": 1.25, "cost": 2.5, "proj_color": Color(0.96, 0.45, 0.72), "proj_speed": 5.8},
-	"dust_wraith": {"name": "Dust Wraith", "sprite": "dust_wraith", "archetype": "chaser", "hp": 46.0, "speed": 2.2, "damage": 9.0, "radius": 0.62, "xp": 5.0, "gold": 2.0, "height": 1.55, "cost": 2.3},
-	"skeleton": {"name": "Skeleton", "sprite": "skeleton", "archetype": "chaser", "hp": 40.0, "speed": 2.1, "damage": 8.0, "radius": 0.58, "xp": 4.0, "gold": 2.0, "height": 1.55, "cost": 2.0},
-	"crypt_skeleton": {"name": "Crypt Skeleton", "sprite": "crypt_skeleton", "archetype": "chaser", "hp": 48.0, "speed": 2.2, "damage": 9.0, "radius": 0.58, "xp": 5.0, "gold": 2.0, "height": 1.55, "cost": 2.2},
-	"bone_brute": {"name": "Bone Brute", "sprite": "bone_brute", "archetype": "brute", "hp": 125.0, "speed": 1.05, "damage": 16.0, "radius": 0.95, "xp": 10.0, "gold": 5.0, "height": 2.05, "cost": 4.2, "knock_resist": 0.65},
-	"imp_guard": {"name": "Imp Guard", "sprite": "imp_guard", "archetype": "chaser", "hp": 44.0, "speed": 2.35, "damage": 9.0, "radius": 0.58, "xp": 5.0, "gold": 2.0, "height": 1.45, "cost": 2.2},
-	"demon_caster": {"name": "Demon Caster", "sprite": "demon_caster", "archetype": "shooter", "hp": 60.0, "speed": 1.65, "damage": 9.0, "radius": 0.62, "xp": 7.0, "gold": 4.0, "height": 1.5, "cost": 2.9, "proj_color": Color(1.0, 0.36, 0.36), "proj_speed": 6.0},
-	"gold_slime": {"name": "Gold Slime", "sprite": "gold_slime", "archetype": "swarm", "hp": 30.0, "speed": 2.8, "damage": 6.0, "radius": 0.5, "xp": 4.0, "gold": 6.0, "height": 1.05, "cost": 1.3},
+	# NG+0 Room 1 baseline: 2-3 HP swarm/chaser, 5-8 HP brute/charger, 1 dmg per hit
+	"mudling": {"name": "Mudling", "sprite": "mudling", "archetype": "chaser", "hp": 3.0, "speed": 1.9, "damage": 1.0, "radius": 0.62, "xp": 1.0, "gold": 1.0, "height": 1.35, "cost": 1.0},
+	"moss_slime": {"name": "Moss Slime", "sprite": "moss_slime", "archetype": "swarm", "hp": 2.0, "speed": 2.7, "damage": 1.0, "radius": 0.5, "xp": 1.0, "gold": 1.0, "height": 1.12, "cost": 0.5},
+	"rat": {"name": "Castle Rat", "sprite": "rat", "archetype": "swarm", "hp": 2.5, "speed": 3.1, "damage": 1.0, "radius": 0.45, "xp": 1.0, "gold": 1.0, "height": 0.85, "cost": 0.5},
+	"food_scrap": {"name": "Angry Drumstick", "sprite": "food_scrap", "archetype": "swarm", "hp": 3.0, "speed": 2.8, "damage": 1.0, "radius": 0.5, "xp": 1.0, "gold": 1.0, "height": 1.05, "cost": 0.5},
+	"feast_guard": {"name": "Feast Guard", "sprite": "feast_guard", "archetype": "brute", "hp": 8.0, "speed": 1.15, "damage": 2.0, "radius": 0.9, "xp": 3.0, "gold": 2.0, "height": 1.85, "cost": 2.0, "knock_resist": 0.6},
+	"sauce_slinger": {"name": "Saucy Server", "sprite": "boil_goblin", "tint": Color(1.0, 0.72, 0.62), "archetype": "shooter", "hp": 7.0, "speed": 1.6, "damage": 2.0, "radius": 0.62, "xp": 3.0, "gold": 2.0, "height": 1.5, "cost": 1.5, "proj_color": Color(0.96, 0.62, 0.18), "proj_speed": 5.0},
+	"armor_scrap": {"name": "Haunted Armor", "sprite": "armor_scrap", "archetype": "chaser", "hp": 8.0, "speed": 2.0, "damage": 3.0, "radius": 0.62, "xp": 3.0, "gold": 2.0, "height": 1.5, "cost": 1.5, "knock_resist": 0.6},
+	"oil_blob": {"name": "Oil Blob", "sprite": "oil_blob", "archetype": "swarm", "hp": 2.0, "speed": 2.5, "damage": 1.0, "radius": 0.5, "xp": 1.0, "gold": 1.0, "height": 1.0, "cost": 0.5},
+	"spike_imp": {"name": "Spike Imp", "sprite": "spike_imp", "archetype": "charger", "hp": 8.0, "speed": 1.8, "damage": 2.0, "radius": 0.6, "xp": 3.0, "gold": 2.0, "height": 1.35, "cost": 1.5},
+	"rust_knight": {"name": "Rust Knight", "sprite": "rust_knight", "archetype": "brute", "hp": 12.0, "speed": 1.1, "damage": 4.0, "radius": 0.95, "xp": 5.0, "gold": 3.0, "height": 1.95, "cost": 2.5, "knock_resist": 0.65},
+	"acid_slime": {"name": "Acid Slime", "sprite": "acid_slime", "archetype": "swarm", "hp": 4.0, "speed": 2.6, "damage": 2.0, "radius": 0.52, "xp": 2.0, "gold": 1.0, "height": 1.05, "cost": 0.7},
+	"boil_goblin": {"name": "Boil Goblin", "sprite": "boil_goblin", "archetype": "shooter", "hp": 8.0, "speed": 1.6, "damage": 3.0, "radius": 0.62, "xp": 4.0, "gold": 2.0, "height": 1.5, "cost": 1.8, "proj_color": Color(0.6, 0.87, 0.24), "proj_speed": 5.4},
+	"cursed_book": {"name": "Cursed Book", "sprite": "cursed_book", "archetype": "shooter", "hp": 8.0, "speed": 1.7, "damage": 3.0, "radius": 0.62, "xp": 4.0, "gold": 2.0, "height": 1.25, "cost": 1.5, "proj_color": Color(0.96, 0.45, 0.72), "proj_speed": 5.8},
+	"dust_wraith": {"name": "Dust Wraith", "sprite": "dust_wraith", "archetype": "chaser", "hp": 8.0, "speed": 2.2, "damage": 3.0, "radius": 0.62, "xp": 3.0, "gold": 2.0, "height": 1.55, "cost": 1.5},
+	"skeleton": {"name": "Skeleton", "sprite": "skeleton", "archetype": "chaser", "hp": 6.0, "speed": 2.1, "damage": 3.0, "radius": 0.58, "xp": 3.0, "gold": 2.0, "height": 1.55, "cost": 1.5},
+	"crypt_skeleton": {"name": "Crypt Skeleton", "sprite": "crypt_skeleton", "archetype": "chaser", "hp": 8.0, "speed": 2.2, "damage": 4.0, "radius": 0.58, "xp": 4.0, "gold": 2.0, "height": 1.55, "cost": 1.8},
+	"bone_brute": {"name": "Bone Brute", "sprite": "bone_brute", "archetype": "brute", "hp": 15.0, "speed": 1.05, "damage": 5.0, "radius": 0.95, "xp": 6.0, "gold": 3.0, "height": 2.05, "cost": 2.5, "knock_resist": 0.65},
+	"imp_guard": {"name": "Imp Guard", "sprite": "imp_guard", "archetype": "chaser", "hp": 6.0, "speed": 2.35, "damage": 3.0, "radius": 0.58, "xp": 3.0, "gold": 2.0, "height": 1.45, "cost": 1.5},
+	"demon_caster": {"name": "Demon Caster", "sprite": "demon_caster", "archetype": "shooter", "hp": 8.0, "speed": 1.65, "damage": 3.0, "radius": 0.62, "xp": 4.0, "gold": 2.0, "height": 1.5, "cost": 1.8, "proj_color": Color(1.0, 0.36, 0.36), "proj_speed": 6.0},
+	"gold_slime": {"name": "Gold Slime", "sprite": "gold_slime", "archetype": "swarm", "hp": 4.0, "speed": 2.8, "damage": 2.0, "radius": 0.5, "xp": 2.0, "gold": 2.0, "height": 1.05, "cost": 0.7},
 }
 
 const BOSSES: Dictionary = {
@@ -178,17 +179,19 @@ const BOSSES: Dictionary = {
 }
 
 const UPGRADES: Dictionary = {
-	"mop_damage": {"title": "Heavy Mop", "desc": "Mop damage +20%", "icon": "res://assets/ui/icon_mop.png", "max_level": 6, "weight": 1.1, "rarity": "common"},
+	# Flat +1 damage per level, max_level caps total flat bonus.
+	# Starting at 1 dmg (NG+0 Room 1) a full build reaches ~3-5 dmg per hit.
+	"mop_damage": {"title": "Heavy Mop", "desc": "Mop damage +1 per level (max +6)", "icon": "res://assets/ui/icon_mop.png", "max_level": 6, "weight": 1.1, "rarity": "common"},
 	"mop_speed": {"title": "Quick Wrists", "desc": "Mop attacks 12% faster", "icon": "res://assets/ui/icon_spin.png", "max_level": 5, "weight": 1.1, "rarity": "common"},
 	"mop_reach": {"title": "Long Handle", "desc": "Mop range +15%", "icon": "res://assets/ui/icon_mop.png", "max_level": 4, "weight": 0.9, "rarity": "common"},
-	"spin_size": {"title": "Wide Spin", "desc": "Mop Spin size and damage +16%", "icon": "res://assets/ui/icon_spin.png", "max_level": 4, "weight": 0.95, "rarity": "rare"},
+	"spin_size": {"title": "Wide Spin", "desc": "Mop Spin size and damage +1 per level (max +4)", "icon": "res://assets/ui/icon_spin.png", "max_level": 4, "weight": 0.95, "rarity": "rare"},
 	"spin_cd": {"title": "Swirl Practice", "desc": "Mop Spin recharges 12% faster", "icon": "res://assets/ui/icon_clock.png", "max_level": 4, "weight": 0.9, "rarity": "common"},
-	"slam_power": {"title": "Heavy Bucket", "desc": "Bucket Slam damage +22% and shield +8", "icon": "res://assets/ui/icon_bucket.png", "max_level": 4, "weight": 0.95, "rarity": "common"},
+	"slam_power": {"title": "Heavy Bucket", "desc": "Bucket Slam damage +1 per level (max +4) and shield +2 per level", "icon": "res://assets/ui/icon_bucket.png", "max_level": 4, "weight": 0.95, "rarity": "common"},
 	"slam_cd": {"title": "Bucket Reflex", "desc": "Bucket Slam recharges 12% faster", "icon": "res://assets/ui/icon_clock.png", "max_level": 4, "weight": 0.85, "rarity": "common"},
 	"dash_charge": {"title": "Extra Suds", "desc": "Soap Dash gets +1 charge", "icon": "res://assets/ui/icon_soap.png", "max_level": 2, "weight": 0.55, "rarity": "epic"},
 	"dash_cd": {"title": "Slippery When Clean", "desc": "Soap Dash recharges 14% faster", "icon": "res://assets/ui/icon_soap.png", "max_level": 4, "weight": 0.9, "rarity": "common"},
 	"move_speed": {"title": "Fresh Socks", "desc": "Move speed +8%", "icon": "res://assets/ui/icon_boot.png", "max_level": 4, "weight": 0.95, "rarity": "common"},
-	"max_hp": {"title": "Union Health Plan", "desc": "Max HP +20 and heal 20", "icon": "res://assets/ui/icon_heart.png", "max_level": 5, "weight": 0.9, "rarity": "common"},
+	"max_hp": {"title": "Union Health Plan", "desc": "Max HP +3 per level (max +15) and heal +3 per level", "icon": "res://assets/ui/icon_heart.png", "max_level": 5, "weight": 0.9, "rarity": "common"},
 	"clean_speed": {"title": "Elbow Grease", "desc": "Cleaning speed +20%, scrub radius +10%", "icon": "res://assets/ui/icon_dirt.png", "max_level": 4, "weight": 0.95, "rarity": "common"},
 	"pickup": {"title": "Magnet Mop", "desc": "Pickup radius +25%", "icon": "res://assets/ui/icon_magnet.png", "max_level": 3, "weight": 0.75, "rarity": "rare"},
 	"armor": {"title": "Thick Apron", "desc": "Damage taken -8%", "icon": "res://assets/ui/icon_shield.png", "max_level": 4, "weight": 0.8, "rarity": "rare"},

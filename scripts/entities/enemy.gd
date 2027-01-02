@@ -53,6 +53,7 @@ var _hit_cd: float = 0.0
 var _orbit_angle: float = 0.0
 var _move_dir: Vector3 = Vector3.ZERO
 var _slow_factor: float = 1.0
+var _catchup: float = 1.0
 # shooter
 var _shoot_timer: float = 1.2
 var _shoot_windup: float = 0.0
@@ -93,6 +94,8 @@ func setup(arena_node, type_id: String, is_elite: bool, pos: Vector3, mods: Dict
 		speed *= 0.95
 	else:
 		max_hp = float(def.get("hp", 30.0)) * hp_mult
+	if GameManager.ng_plus_level > 0:
+		damage = round(damage)
 	hp = max_hp
 
 	position = pos
@@ -249,6 +252,8 @@ func _process(delta: float) -> void:
 		to_player = Vector3(1, 0, 0)
 		dist = 1.0
 	var dir_to_player := to_player / dist
+	# Enemies stranded off-screen sprint back into the follow view.
+	_catchup = arena.enemy_catchup_mult(position, dist) if arena.has_method("enemy_catchup_mult") else 1.0
 
 	match archetype:
 		"charger":
@@ -499,7 +504,7 @@ func _process_melee(delta: float, player: Janitor, dir_to_player: Vector3, dist:
 		var d_slot := to_slot.length()
 		if d_slot > 0.25:
 			move = (to_slot / d_slot).lerp(dir_to_player, 0.35).normalized()
-	var spd := speed * _slow_factor
+	var spd := speed * _slow_factor * _catchup
 	if dist > radius + 0.35:
 		_move_dir = move
 		position += move * spd * delta
@@ -541,7 +546,7 @@ func _process_shooter(delta: float, player: Janitor, dir_to_player: Vector3, dis
 	if move.length() > 1.0:
 		move = move.normalized()
 	_move_dir = move
-	position += move * speed * _slow_factor * 0.82 * delta
+	position += move * speed * _slow_factor * _catchup * 0.82 * delta
 	if sprite:
 		sprite.flip_h = dir_to_player.x < 0.0
 	_shoot_timer -= delta
@@ -567,7 +572,7 @@ func _process_charger(delta: float, player: Janitor, dir_to_player: Vector3, dis
 		"chase":
 			_charge_cd -= delta
 			_move_dir = dir_to_player
-			position += dir_to_player * speed * _slow_factor * 0.8 * delta
+			position += dir_to_player * speed * _slow_factor * _catchup * 0.8 * delta
 			if sprite:
 				sprite.flip_h = dir_to_player.x < 0.0
 			if _charge_cd <= 0.0 and dist < 5.2 and dist > 1.2:

@@ -13,6 +13,9 @@ var hp: float = 1000.0
 var radius: float = 1.35
 var display_height: float = 3.7
 var speed: float = 1.3
+# Far-approach catch-up so the bigger arena does not add ~15 s of dead walking to every boss fight.
+const BOSS_APPROACH_DIST := 7.5
+const BOSS_APPROACH_MULT := 2.3
 var contact_damage: float = 14.0
 var contact_cd: float = 0.9
 var damage_scale: float = 1.0
@@ -378,7 +381,8 @@ func _model_update_anim(delta: float) -> void:
 
 
 func _scaled(base: float) -> float:
-	return base * damage_scale * (1.15 if phase == 2 else 1.0)
+	var damage_amount := base * damage_scale * (1.15 if phase == 2 else 1.0)
+	return round(damage_amount) if GameManager.ng_plus_level > 0 else damage_amount
 
 
 func _process(delta: float) -> void:
@@ -497,6 +501,9 @@ func _base_ability_cd() -> float:
 func _update_idle(delta: float, player: Janitor, dir_to_player: Vector3, dist: float) -> void:
 	var spd := speed * (1.22 if phase == 2 else 1.0)
 	if dist > radius + 2.3:
+		# Expanded arena: close the dead travel time faster when the boss is still far away.
+		var far: float = clampf((dist - BOSS_APPROACH_DIST) / 5.0, 0.0, 1.0)
+		spd *= 1.0 + (BOSS_APPROACH_MULT - 1.0) * far
 		position += dir_to_player * spd * delta
 		position = arena.clamp_enemy(position, radius * 0.5)
 	if dist < radius + 1.05 and _contact_timer <= 0.0:
@@ -676,12 +683,12 @@ func _spawn_laser_beams() -> void:
 	if phase == 2:
 		h_offsets = [-2.35, 0.0, 2.35]
 	for off in h_offsets:
-		var z: float = clampf(pz + float(off), arena.Z_MIN + 0.8, arena.Z_MAX - 0.8)
+		var z: float = arena.clamp_beam_coord("h", pz + float(off))
 		arena.spawn_beam("h", z, w, 0.9, 0.55, dmg, accent)
 	if phase == 2:
 		var px: float = arena.player.position.x
 		for off in [-2.25, 2.25]:
-			var x: float = clampf(px + float(off), arena.X_MIN + 0.8, arena.X_MAX - 0.8)
+			var x: float = arena.clamp_beam_coord("v", px + float(off))
 			arena.spawn_beam("v", x, w, 0.9, 0.55, dmg, accent)
 
 
@@ -697,7 +704,7 @@ func take_damage(amount: float, source_pos: Vector3 = Vector3.ZERO, opts: Dictio
 	if hp <= 0.0:
 		hp = 0.0
 		_die()
-	elif phase == 1 and hp <= max_hp * 0.5:
+	elif phase == 1 and hp <= max_hp * (0.6 if GameManager.ng_plus_level > 0 else 0.5):
 		_enter_phase2()
 	return amount
 

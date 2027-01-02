@@ -353,251 +353,54 @@ SFX_BUILDERS = {
 
 
 # ---------------------------------------------------------------------------
-# Music
+# Music (the "Velvet Dread" soundtrack engine lives in tools/generate_music.py)
 # ---------------------------------------------------------------------------
 
-def render_music(name: str, bpm: float, bars: int, chords: list, style: str) -> None:
-    sr = SRM
-    beat = 60.0 / bpm
-    bar = beat * 4.0
-    total = bar * bars
-    n = int(round(total * sr))
-    left = np.zeros(n, dtype=np.float64)
-    right = np.zeros(n, dtype=np.float64)
-
-    def add(start_s: float, data: np.ndarray, gain: float = 1.0, pan: float = 0.0, wrap: bool = False):
-        nonlocal left, right
-        i0 = int(round(start_s * sr))
-        if wrap:
-            # seamless loop: wrap audio around the end of the buffer
-            idx = (i0 + np.arange(len(data))) % n
-            lg = gain * math.sqrt(max(0.0, 0.5 - pan * 0.5)) * 1.414
-            rg = gain * math.sqrt(max(0.0, 0.5 + pan * 0.5)) * 1.414
-            np.add.at(left, idx, data * lg)
-            np.add.at(right, idx, data * rg)
-            return
-        if i0 >= n:
-            return
-        end = min(n, i0 + len(data))
-        m = end - i0
-        if m <= 0:
-            return
-        lg = gain * math.sqrt(max(0.0, 0.5 - pan * 0.5)) * 1.414
-        rg = gain * math.sqrt(max(0.0, 0.5 + pan * 0.5)) * 1.414
-        left[i0:end] += data[:m] * lg
-        right[i0:end] += data[:m] * rg
-
-    def synth_note(freq: float, dur: float, kind: str, attack: float = 0.008, decay: float = 0.25, sustain: float = 0.0, release: float = 0.05, cutoff: float = 0.0) -> np.ndarray:
-        m = int(max(0.02, dur) * sr)
-        t = np.arange(m) / sr
-        env = np.clip(t / attack, 0.0, 1.0)
-        if sustain > 0.0:
-            env2 = np.clip(1.0 - (t - attack) / max(0.01, decay), 0.0, 1.0)
-            env = env * ((1.0 - env2) * sustain + env2 * 0.0 + (1.0 - sustain) * env2 * 0.0)  # placeholder, overwritten below
-            env = np.minimum(t / attack, 1.0) * (sustain + (1.0 - sustain) * np.exp(-np.maximum(t - attack, 0.0) / max(0.01, decay)))
-            env *= np.clip((dur - t) / release, 0.0, 1.0)
-        else:
-            env *= np.exp(-t / max(0.01, decay)) * np.clip((dur - t) / 0.04, 0.0, 1.0)
-        ph = 2 * np.pi * freq * t
-        if kind == "sine":
-            s = np.sin(ph) + 0.25 * np.sin(2 * ph)
-        elif kind == "bell":
-            s = np.sin(ph) + 0.4 * np.sin(2.01 * ph) * np.exp(-t * 5) + 0.2 * np.sin(3.0 * ph) * np.exp(-t * 8)
-        elif kind == "saw":
-            s = sum(np.sin(k * ph) / k for k in range(1, 9))
-        elif kind == "square":
-            s = sum(np.sin((2 * k + 1) * ph) / (2 * k + 1) for k in range(5))
-        else:
-            s = np.sin(ph)
-        if cutoff > 0.0:
-            k = max(2, int(sr / cutoff))
-            s = lowpass(s, k)
-        return s * env
-
-    def kick() -> np.ndarray:
-        t = np.arange(int(0.26 * sr)) / sr
-        f = 115 * np.exp(-t * 24) + 42
-        return np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-t * 12) * 0.95
-
-    def snare() -> np.ndarray:
-        t = np.arange(int(0.2 * sr)) / sr
-        nz = highpass(lowpass(noise(len(t)), 3), 2) * np.exp(-t * 24)
-        body = np.sin(2 * np.pi * 185 * t) * np.exp(-t * 28)
-        return (nz * 0.7 + body * 0.5)
-
-    def hat(open_h: bool = False) -> np.ndarray:
-        d = 0.16 if open_h else 0.055
-        t = np.arange(int(d * sr)) / sr
-        return highpass(noise(len(t)), 2) * np.exp(-t * (22 if open_h else 70)) * 0.4
-
-    def clap() -> np.ndarray:
-        t = np.arange(int(0.2 * sr)) / sr
-        nz = lowpass(highpass(noise(len(t)), 3), 3)
-        e = np.zeros(len(t))
-        for st in (0.0, 0.015, 0.032):
-            tt = t - st
-            e += np.where(tt >= 0, np.exp(-np.maximum(tt, 0) * 55), 0.0)
-        return nz * e * 0.35
-
-    # style parameters
-    cfg = {
-        "menu": dict(pad_gain=0.15, arp_gain=0.11, bass_gain=0.22, kick_gain=0.0, hat_gain=0.0, clap_gain=0.0, arp_kind="bell", arp_step=1.0, bass_kind="sine"),
-        "shift": dict(pad_gain=0.11, arp_gain=0.18, bass_gain=0.34, kick_gain=0.5, hat_gain=0.2, clap_gain=0.28, arp_kind="square", arp_step=0.5, bass_kind="saw"),
-        "boss": dict(pad_gain=0.09, arp_gain=0.2, bass_gain=0.42, kick_gain=0.75, hat_gain=0.24, clap_gain=0.38, arp_kind="saw", arp_step=0.25, bass_kind="saw"),
-        "infinite": dict(pad_gain=0.14, arp_gain=0.18, bass_gain=0.36, kick_gain=0.62, hat_gain=0.26, clap_gain=0.32, arp_kind="square", arp_step=0.25, bass_kind="saw"),
-    }[style]
-
-    # chord entries: (root_midi, minor?, chord_tones relative to root)
-    chords_expanded = []
-    for c in chords:
-        root, kind, tones = c
-        if kind == "m":
-            chord = [root + x for x in tones]
-        else:
-            chord = [root + x for x in tones]
-        chords_expanded.append(chord)
-    bars_per_chord = max(1, bars // len(chords_expanded)) if len(chords_expanded) <= bars else 1
-
-    # Pad chords
-    for bi in range(bars):
-        chord = chords_expanded[(bi // max(1, bars // len(chords_expanded))) % len(chords_expanded)] if len(chords_expanded) > 0 else [50, 53, 57]
-        dur = bar * 1.02
-        for ni, note in enumerate(chord):
-            for det, pan in ((-0.06, -0.35), (0.06, 0.35)):
-                f = midi(note + 12) * (1.0 + det * 0.01)
-                data = synth_note(f, dur, "saw", attack=0.35, decay=1.2, sustain=0.85, release=0.3, cutoff=900)
-                add(bi * bar, data, gain=cfg["pad_gain"] / len(chord), pan=pan, wrap=True)
-
-    # Bass, arps, drums per bar
-    for bi in range(bars):
-        chord = chords_expanded[(bi // max(1, bars // len(chords_expanded))) % len(chords_expanded)]
-        root = chord[0]
-        t0 = bi * bar
-        # bass: root / octave pattern on eighth notes
-        if style != "menu":
-            for k in range(8):
-                note = root - 12 + (12 if k % 4 == 2 else 0)
-                if style == "boss" and k % 4 == 3:
-                    note += 7
-                data = synth_note(midi(note), beat * 0.46, cfg["bass_kind"], attack=0.006, decay=0.16, cutoff=420 if style != "boss" else 520)
-                add(t0 + k * beat * 0.5, data, gain=cfg["bass_gain"], pan=0.0)
-        else:
-            data = synth_note(midi(root - 12), bar * 0.95, "sine", attack=0.15, decay=1.8, sustain=0.8, release=0.2, cutoff=600)
-            add(t0, data, gain=cfg["bass_gain"], pan=0.0, wrap=True)
-
-        # arpeggio
-        step = float(cfg["arp_step"])
-        steps_per_bar = int(round(4.0 / step))
-        arp_notes = [chord[i % len(chord)] + 12 for i in range(4)]
-        arp_notes = [arp_notes[0], arp_notes[1], arp_notes[2], arp_notes[1]]
-        if style == "boss":
-            seq = [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 2, 1]
-            arp_notes = chord + [chord[0] + 12]
-        elif style == "infinite":
-            seq = [0, 1, 2, 3, 2, 1, 0, 2, 1, 2, 3, 2, 0, 1, 3, 2]
-        elif style == "menu":
-            seq = [0, -1, -1, 2, -1, -1, 1, -1, -1, 0, -1, -1, 2, -1, 1, -1]
-        else:
-            seq = [0, 1, 2, 3, 2, 1, 0, 2]
-        for k in range(steps_per_bar):
-            idx = seq[k % len(seq)]
-            if idx < 0:
-                continue
-            note = chord[idx % len(chord)] + (12 if style in ("shift", "menu") else 12)
-            if style == "boss":
-                note += 12
-            data = synth_note(midi(note), beat * step * 1.6, cfg["arp_kind"], attack=0.004, decay=0.14 if style != "menu" else 0.35, cutoff=2200)
-            pan = math.sin(k * 1.7 + bi) * 0.45
-            add(t0 + k * beat * step, data, gain=cfg["arp_gain"], pan=pan)
-
-        # drums
-        if cfg["kick_gain"] > 0.0:
-            if style == "shift":
-                kicks = [0, 2.5] if bi % 2 == 0 else [0, 1.5, 2.5]
-            elif style == "boss":
-                kicks = [0, 1, 2, 3] if bi % 4 != 3 else [0, 1, 2, 3, 3.5]
-            else:
-                kicks = [0, 2, 2.75] if bi % 2 == 0 else [0, 1.5, 2.5]
-            for kb in kicks:
-                add(t0 + kb * beat, kick(), gain=cfg["kick_gain"] * 0.5)
-            # snare/clap on 2 and 4
-            for sb in (1, 3):
-                add(t0 + sb * beat, snare() * 0.65 + clap() * 0.55, gain=cfg["clap_gain"] + 0.12, pan=0.05)
-            # hats on eighths or sixteenths
-            hstep = 0.25 if style in ("boss", "infinite") else 0.5
-            hcount = int(round(4.0 / hstep))
-            for hk in range(hcount):
-                g = cfg["hat_gain"] * (0.45 if hk % 2 else 0.3)
-                add(t0 + hk * hstep * beat, hat(open_h=(hk % 8 == 7)), gain=g, pan=0.25 if hk % 2 else -0.2)
-        else:
-            # sparse ambient shimmer in menu
-            if bi % 2 == 1:
-                for k, note in enumerate((chord[0] + 24, chord[2] + 24)):
-                    data = synth_note(midi(note), beat * 2.0, "bell", attack=0.01, decay=0.6)
-                    add(t0 + (1.5 + k * 1.2) * beat, data, gain=0.09, pan=-0.3 + 0.6 * k)
-
-    # melody / lead hook: simple motif on top for shift/boss/infinite
-    if style != "menu":
-        motifs = {
-            "shift": [(0, 0.5, 4), (0.5, 0.5, 2), (1.5, 0.5, 3), (2.0, 1.0, 4), (3.0, 0.5, 3), (3.5, 0.5, 2)],
-            "boss": [(0, .5, 3), (.5, .5, 4), (1, .5, 5), (1.5, .5, 4), (2, .75, 3), (2.75, .25, 2), (3, .5, 3), (3.5, .5, 4)],
-            "infinite": [(0, .75, 4), (.75, .75, 3), (1.5, .5, 2), (2, 1.0, 4), (3, .5, 5), (3.5, .5, 4)],
-        }
-        motif = motifs[style]
-        for bi in range(bars):
-            chord = chords_expanded[(bi // max(1, bars // len(chords_expanded))) % len(chords_expanded)]
-            if bi % 2 == 1 or style == "infinite":
-                for (st, du, deg) in motif:
-                    note = chord[deg % len(chord)] + 24
-                    data = synth_note(midi(note), du * beat * 0.95, "bell" if style == "inf" else "square", attack=0.01, decay=0.24, cutoff=2600)
-                    add(bi * bar + st * beat, data, gain=0.13 if style == "shift" else 0.12, pan=-0.1)
-
-    # Echo for shimmer (simple wrap-around delay)
-    delay = int(round(beat * 0.75 * sr))
-    if style in ("menu", "infinite"):
-        wet_l = np.roll(left, delay) * 0.16
-        wet_r = np.roll(right, delay * 2) * 0.12
-        left += wet_l
-        right += wet_r
-
-    stereo = np.stack([left, right], axis=1)
-    # gentle master soft clip and loop-edge fades
-    stereo = np.tanh(stereo * 1.15) / 1.15
-    stereo = fade_edges(stereo, sr=sr, ms=18.0)
-    # normalize
-    peak = float(np.max(np.abs(stereo)))
-    if peak > 0:
-        stereo = stereo / peak * 0.82
-    write_wav(name, stereo, sr=sr)
+def _music_engine():
+    import sys
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import generate_music
+    return generate_music
 
 
-def build_music():
-    # chords as (root midi, kind, [intervals])
-    minor = [0, 3, 7, 10]
-    major = [0, 4, 7, 11]
-    # Menu: D minor -> Bb major -> F major -> C major (2 bars each, 84 BPM, 8 bars)
-    render_music("menu_theme", 84.0, 8, [
-        (50, "m", minor), (46, "M", major), (41, "M", major), (48, "M", major),
-    ], "menu")
-    # Shift: Dm - Bb - F - C  (16 bars, 104 BPM)
-    render_music("shift_loop", 104.0, 16, [
-        (50, "m", minor), (50, "m", minor), (46, "M", major), (46, "M", major),
-        (41, "M", major), (41, "M", major), (48, "M", major), (48, "M", major),
-    ], "shift")
-    # Boss: Dm - Bb - Gm - A (16 bars, 136 BPM)
-    render_music("boss_loop", 136.0, 16, [
-        (50, "m", minor), (46, "M", major), (43, "m", minor), (45, "M", [0, 4, 7, 10]),
-    ], "boss")
-    # Infinite: Am - F - C - G (16 bars, 118 BPM)
-    render_music("infinite_loop", 118.0, 16, [
-        (45, "m", minor), (41, "M", major), (48, "M", major), (43, "M", major),
-    ], "infinite")
+def build_music(out_dir=None, tracks=None):
+    """Render the looping music beds with the procedural engine in generate_music.py."""
+    eng = _music_engine()
+    argv = ["--out", str(out_dir or OUT)]
+    for n in (tracks or []):
+        argv += ["--track", n]
+    eng.main(argv)
+
+
+def main(argv=None):
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Synthesize every 0xTREAM sound effect and music loop.")
+    ap.add_argument("--music-only", action="store_true", help="only rebuild the four music loops")
+    ap.add_argument("--sfx-only", action="store_true", help="only rebuild the 28 sound effects")
+    ap.add_argument("--out", default=None, help="write music loops to this folder instead of assets/audio")
+    ap.add_argument("--track", action="append", choices=["menu", "shift", "boss", "infinite"],
+                    help="music track(s) to render (menu, shift, boss, infinite)")
+    ap.add_argument("--analyze", action="store_true", help="print mix statistics for rendered music")
+    args = ap.parse_args(argv)
+    if not args.music_only:
+        print("Building SFX...")
+        for name, fn in SFX_BUILDERS.items():
+            write_wav(name, fade_edges(fn(), ms=2.0))
+    if not args.sfx_only:
+        print("Building music loops...")
+        eng = _music_engine()
+        m_argv = ["--out", str(args.out or OUT)]
+        for n in (args.track or []):
+            m_argv += ["--track", n]
+        if args.analyze:
+            m_argv.append("--analyze")
+        eng.main(m_argv)
+    print("Audio complete.")
+    return 0
 
 
 if __name__ == "__main__":
-    print("Building SFX...")
-    for name, fn in SFX_BUILDERS.items():
-        write_wav(name, fade_edges(fn(), ms=2.0))
-    print("Building music loops...")
-    build_music()
-    print("Audio complete.")
+    raise SystemExit(main())

@@ -25,6 +25,22 @@ func setup(arena_node) -> void:
 	stats = STAT_DEFAULTS.duplicate()
 
 
+func apply_starting_chaos(count: int) -> Array[String]:
+	var eligible: Array[String] = []
+	for id in GameData.MODIFIERS.keys():
+		var def: Dictionary = GameData.MODIFIERS[id]
+		if def.get("category", "buff") != "buff" and can_offer(str(id)):
+			eligible.append(str(id))
+	var applied: Array[String] = []
+	while applied.size() < count and not eligible.is_empty():
+		var index := rng.randi_range(0, eligible.size() - 1)
+		var id := eligible[index]
+		eligible.remove_at(index)
+		apply_modifier(id)
+		applied.append(str(GameData.MODIFIERS[id].get("title", id)))
+	return applied
+
+
 func _is_infinite() -> bool:
 	return arena != null and arena.is_infinite
 

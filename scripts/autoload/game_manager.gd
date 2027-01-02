@@ -12,10 +12,13 @@ const SAVE_PATH := "user://profile.json"
 const SAVE_VERSION := 1
 const ARENA_SCENE := "res://scenes/arena/dungeon_arena.tscn"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
+const MAX_OVERCLOCK_RANK := 5
+const OVERCLOCK_BONUS_PER_RANK := 0.5
 
 var save_data: Dictionary = {}
 var current_room_id: String = "room_01_courtyard"
 var current_mode: String = "campaign"
+var ng_plus_level: int = 0
 var cli: Dictionary = {}
 var _room_cache: Dictionary = {}
 
@@ -25,6 +28,11 @@ const DEFAULT_SAVE := {
 	"perks": [],
 	"room_clears": {},
 	"room_bests": {},
+	"ng_plus_level": 0,
+	"highest_ng_plus_unlocked": 0,
+	"ng_plus_progress": {"0": {"unlocked_room": 1, "room_clears": {}, "room_bests": {}}},
+	"overclock_ranks": {},
+	"overclock_tiers": {},
 	"best_infinite": {"time": 0.0, "cleaned": 0, "viewers": 0, "chaos": 0},
 	"last_infinite": {},
 	"campaign_complete": false,
@@ -72,6 +80,10 @@ func _ready() -> void:
 	_parse_cli()
 	_setup_input_map()
 	load_save()
+	if cli.has("ng-plus"):
+		ng_plus_level = maxi(0, int(cli["ng-plus"]))
+	else:
+		ng_plus_level = int(save_data.get("ng_plus_level", 0))
 	if cli.has("unlock-all"):
 		unlock_all_debug()
 	apply_settings()
@@ -204,20 +216,62 @@ func _deep_merge(base: Dictionary, incoming: Dictionary) -> Dictionary:
 
 func load_save() -> void:
 	save_data = DEFAULT_SAVE.duplicate(true)
+	var loaded_profile: Dictionary = {}
 	if FileAccess.file_exists(SAVE_PATH):
 		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
 		if f:
 			var parsed = JSON.parse_string(f.get_as_text())
 			if parsed is Dictionary:
+				loaded_profile = parsed
 				save_data = _deep_merge(DEFAULT_SAVE, parsed)
 	# sanitise progression values
 	save_data["unlocked_room"] = clampi(int(save_data.get("unlocked_room", 1)), 1, 7)
 	if not (save_data.get("perks") is Array):
 		save_data["perks"] = []
+	if not save_data.get("room_clears", {}) is Dictionary:
+		save_data["room_clears"] = {}
+	if not save_data.get("room_bests", {}) is Dictionary:
+		save_data["room_bests"] = {}
+	_migrate_ng_plus_progress(loaded_profile)
 	# numeric settings sanitisation
 	var st: Dictionary = save_data["settings"]
 	for k in ["master_volume", "music_volume", "sfx_volume"]:
 		st[k] = clampf(float(st.get(k, 0.85)), 0.0, 1.0)
+
+
+func _migrate_ng_plus_progress(loaded_profile: Dictionary) -> void:
+	save_data["highest_ng_plus_unlocked"] = maxi(0, int(save_data.get("highest_ng_plus_unlocked", 0)))
+	save_data["ng_plus_level"] = clampi(int(save_data.get("ng_plus_level", 0)), 0, int(save_data["highest_ng_plus_unlocked"]))
+	var progress: Dictionary = save_data.get("ng_plus_progress", {})
+	if not loaded_profile.has("ng_plus_progress") or not progress.has("0"):
+		progress["0"] = {
+			"unlocked_room": save_data["unlocked_room"],
+			"room_clears": save_data.get("room_clears", {}).duplicate(true),
+			"room_bests": save_data.get("room_bests", {}).duplicate(true),
+		}
+	for tier_key in progress.keys():
+		var tier = progress[tier_key]
+		if not tier is Dictionary:
+			progress[tier_key] = {"unlocked_room": 1, "room_clears": {}, "room_bests": {}}
+			tier = progress[tier_key]
+		tier["unlocked_room"] = clampi(int(tier.get("unlocked_room", 1)), 1, 7)
+		if not tier.get("room_clears", {}) is Dictionary:
+			tier["room_clears"] = {}
+		if not tier.get("room_bests", {}) is Dictionary:
+			tier["room_bests"] = {}
+	save_data["ng_plus_progress"] = progress
+	if not save_data.get("overclock_ranks", {}) is Dictionary:
+		save_data["overclock_ranks"] = {}
+	if not save_data.get("overclock_tiers", {}) is Dictionary:
+		save_data["overclock_tiers"] = {}
+	var ranks: Dictionary = save_data["overclock_ranks"]
+	for room_id in ranks.keys():
+		ranks[room_id] = clampi(int(ranks[room_id]), 0, MAX_OVERCLOCK_RANK)
+	var claimed: Dictionary = save_data["overclock_tiers"]
+	for room_id in claimed.keys():
+		if not claimed[room_id] is Array:
+			claimed[room_id] = []
+	_sync_legacy_progress()
 
 
 func save_profile() -> void:
@@ -259,7 +313,11 @@ func damage_numbers_enabled() -> bool:
 
 
 func unlock_all_debug() -> void:
-	save_data["unlocked_room"] = 7
+	var progress := _ensure_ng_plus_progress(ng_plus_level)
+	progress["unlocked_room"] = 7
+	_store_ng_plus_progress(ng_plus_level, progress)
+	if ng_plus_level == 0:
+		save_data["unlocked_room"] = 7
 	for rid in ROOM_ORDER:
 		var p: Dictionary = GameData.PERKS.get(rid, {})
 		if not p.is_empty() and not save_data["perks"].has(p["id"]):
@@ -314,7 +372,76 @@ func is_room_unlocked(room_id: String) -> bool:
 	var idx := ROOM_ORDER.find(room_id)
 	if idx < 0:
 		return false
-	return idx < int(save_data.get("unlocked_room", 1))
+	return idx < get_unlocked_room()
+
+
+func _ensure_ng_plus_progress(level: int) -> Dictionary:
+	var progress: Dictionary = save_data.get("ng_plus_progress", {})
+	var key := str(maxi(0, level))
+	if not progress.has(key) or not progress[key] is Dictionary:
+		progress[key] = {"unlocked_room": 1, "room_clears": {}, "room_bests": {}}
+	var tier: Dictionary = progress[key]
+	tier["unlocked_room"] = clampi(int(tier.get("unlocked_room", 1)), 1, 7)
+	if not tier.get("room_clears", {}) is Dictionary:
+		tier["room_clears"] = {}
+	if not tier.get("room_bests", {}) is Dictionary:
+		tier["room_bests"] = {}
+	progress[key] = tier
+	save_data["ng_plus_progress"] = progress
+	return tier
+
+
+func _store_ng_plus_progress(level: int, tier: Dictionary) -> void:
+	var progress: Dictionary = save_data.get("ng_plus_progress", {})
+	progress[str(maxi(0, level))] = tier
+	save_data["ng_plus_progress"] = progress
+	_sync_legacy_progress()
+
+
+func _sync_legacy_progress() -> void:
+	var progress: Dictionary = save_data.get("ng_plus_progress", {})
+	var tier: Dictionary = progress.get("0", {})
+	if tier.is_empty():
+		return
+	save_data["unlocked_room"] = int(tier.get("unlocked_room", 1))
+	save_data["room_clears"] = tier.get("room_clears", {}).duplicate(true)
+	save_data["room_bests"] = tier.get("room_bests", {}).duplicate(true)
+
+
+func get_unlocked_room(level: int = -1) -> int:
+	var tier_level := ng_plus_level if level < 0 else level
+	return int(_ensure_ng_plus_progress(tier_level).get("unlocked_room", 1))
+
+
+func get_room_clears(level: int = -1) -> Dictionary:
+	var tier_level := ng_plus_level if level < 0 else level
+	return _ensure_ng_plus_progress(tier_level).get("room_clears", {})
+
+
+func get_room_bests(level: int = -1) -> Dictionary:
+	var tier_level := ng_plus_level if level < 0 else level
+	return _ensure_ng_plus_progress(tier_level).get("room_bests", {})
+
+
+func set_ng_plus_level(level: int) -> bool:
+	var selected := maxi(0, level)
+	if selected > int(save_data.get("highest_ng_plus_unlocked", 0)):
+		return false
+	ng_plus_level = selected
+	save_data["ng_plus_level"] = selected
+	_ensure_ng_plus_progress(selected)
+	save_profile()
+	return true
+
+
+func _perk_bonus_multiplier(perk_id: String, base_bonus: float) -> float:
+	var room_id := ""
+	for rid in GameData.PERKS:
+		if str(GameData.PERKS[rid].get("id", "")) == perk_id:
+			room_id = str(rid)
+			break
+	var rank := int(save_data.get("overclock_ranks", {}).get(room_id, 0))
+	return 1.0 + base_bonus * (1.0 + OVERCLOCK_BONUS_PER_RANK * float(rank))
 
 
 func room_unlock_index(room_id: String) -> int:
@@ -332,15 +459,15 @@ func get_perk_stats() -> Dictionary:
 	}
 	for pid in save_data.get("perks", []):
 		match pid:
-			"rubber_boots": s["move_speed_mult"] *= 1.10
-			"golden_spatula": s["gold_mult"] *= 1.15
-			"rustproof_bucket": s["max_hp_mult"] *= 1.15
-			"stable_formula": s["ability_damage_mult"] *= 1.15
-			"speed_reader": s["xp_mult"] *= 1.20
+			"rubber_boots": s["move_speed_mult"] *= _perk_bonus_multiplier("rubber_boots", 0.10)
+			"golden_spatula": s["gold_mult"] *= _perk_bonus_multiplier("golden_spatula", 0.15)
+			"rustproof_bucket": s["max_hp_mult"] *= _perk_bonus_multiplier("rustproof_bucket", 0.15)
+			"stable_formula": s["ability_damage_mult"] *= _perk_bonus_multiplier("stable_formula", 0.15)
+			"speed_reader": s["xp_mult"] *= _perk_bonus_multiplier("speed_reader", 0.20)
 			"night_vision":
-				s["pickup_radius_mult"] *= 1.20
-				s["clean_speed_mult"] *= 1.10
-			"ceo_severance": s["mop_damage_mult"] *= 1.20
+				s["pickup_radius_mult"] *= _perk_bonus_multiplier("night_vision", 0.20)
+				s["clean_speed_mult"] *= _perk_bonus_multiplier("night_vision", 0.10)
+			"ceo_severance": s["mop_damage_mult"] *= _perk_bonus_multiplier("ceo_severance", 0.20)
 	return s
 
 
@@ -352,9 +479,12 @@ func get_next_room_id(room_id: String) -> String:
 
 
 func record_room_clear(room_id: String, mode: String, stats: Dictionary) -> Dictionary:
-	var result := {"new_unlock": false, "perk": {}, "next_room_id": "", "campaign_finished": false, "new_best_time": false}
+	var result := {
+		"new_unlock": false, "perk": {}, "next_room_id": "", "campaign_finished": false,
+		"new_best_time": false, "new_ng_plus_unlock": false, "ng_plus_unlocked": -1,
+		"overclock_rank": 0,
+	}
 	var prev_perks: Array = save_data.get("perks", []).duplicate()
-	var prev_unlocked := int(save_data.get("unlocked_room", 1))
 	result["perk"] = GameData.PERKS.get(room_id, {})
 	result["next_room_id"] = get_next_room_id(room_id)
 	if mode == "campaign":
@@ -364,22 +494,45 @@ func record_room_clear(room_id: String, mode: String, stats: Dictionary) -> Dict
 			result["perk"] = {}
 		if room_id == ROOM_ORDER[ROOM_ORDER.size() - 1]:
 			result["campaign_finished"] = true
-			save_data["campaign_complete"] = true
+			if ng_plus_level == 0:
+				save_data["campaign_complete"] = true
+			if ng_plus_level == int(save_data.get("highest_ng_plus_unlocked", 0)):
+				var next_tier := ng_plus_level + 1
+				save_data["highest_ng_plus_unlocked"] = next_tier
+				_ensure_ng_plus_progress(next_tier)
+				result["new_ng_plus_unlock"] = true
+				result["ng_plus_unlocked"] = next_tier
 		else:
+			var tier := _ensure_ng_plus_progress(ng_plus_level)
 			var next_unlock := mini(7, room_unlock_index(room_id) + 1)
-			if next_unlock > prev_unlocked:
-				save_data["unlocked_room"] = next_unlock
+			if next_unlock > int(tier.get("unlocked_room", 1)):
+				tier["unlocked_room"] = next_unlock
 				result["new_unlock"] = true
-		var clears: Dictionary = save_data.get("room_clears", {})
+				_store_ng_plus_progress(ng_plus_level, tier)
+		var tier_progress := _ensure_ng_plus_progress(ng_plus_level)
+		var clears: Dictionary = tier_progress.get("room_clears", {})
 		clears[room_id] = int(clears.get(room_id, 0)) + 1
-		save_data["room_clears"] = clears
-		var bests: Dictionary = save_data.get("room_bests", {})
+		tier_progress["room_clears"] = clears
+		var bests: Dictionary = tier_progress.get("room_bests", {})
 		var best_time := float(bests.get(room_id, 0.0))
 		var clear_time := float(stats.get("clear_time", 0.0))
 		if best_time <= 0.0 or clear_time < best_time:
 			bests[room_id] = clear_time
 			result["new_best_time"] = true
-		save_data["room_bests"] = bests
+		tier_progress["room_bests"] = bests
+		_store_ng_plus_progress(ng_plus_level, tier_progress)
+		if ng_plus_level > 0:
+			var claimed: Dictionary = save_data.get("overclock_tiers", {})
+			var tiers_for_room: Array = claimed.get(room_id, [])
+			if not tiers_for_room.has(ng_plus_level):
+				var ranks: Dictionary = save_data.get("overclock_ranks", {})
+				var rank := mini(MAX_OVERCLOCK_RANK, int(ranks.get(room_id, 0)) + 1)
+				ranks[room_id] = rank
+				save_data["overclock_ranks"] = ranks
+				tiers_for_room.append(ng_plus_level)
+				claimed[room_id] = tiers_for_room
+				save_data["overclock_tiers"] = claimed
+				result["overclock_rank"] = rank
 		save_profile()
 	return result
 

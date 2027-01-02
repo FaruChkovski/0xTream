@@ -167,9 +167,13 @@ func _build() -> void:
 		add_child(strip)
 
 	# header
-	_lbl(self, "0xTREAM  ·  CAMPAIGN COMPLETE", Vector2(0, 34), Vector2(1920, 34), true, 26, C_GOLD, HORIZONTAL_ALIGNMENT_CENTER, 4)
+	var tier := GameManager.ng_plus_level
+	_lbl(self, "0xTREAM  ·  NG+%d CAMPAIGN COMPLETE" % tier, Vector2(0, 34), Vector2(1920, 34), true, 26, C_GOLD, HORIZONTAL_ALIGNMENT_CENTER, 4)
 	_lbl(self, "THE CASTLE IS SPOTLESS", Vector2(0, 68), Vector2(1920, 104), true, 88, C_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_CENTER, 14)
-	_lbl(self, "The Demon CEO has been terminated. The janitor got the credit. Chat got the clip.", Vector2(0, 174), Vector2(1920, 40), false, 25, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	var ending_line := "The Demon CEO has been terminated. The janitor got the credit. Chat got the clip."
+	if bool(result_data.get("new_ng_plus_unlock", false)):
+		ending_line = "NG+%d UNLOCKED! The Demon CEO is back on the schedule." % int(result_data.get("ng_plus_unlocked", tier + 1))
+	_lbl(self, ending_line, Vector2(0, 174), Vector2(1920, 40), false, 25, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 
 	# left: final performance review
 	var left := _panel(self, Vector2(120, 232), Vector2(850, 620), C_PANEL, Color("#6d54a8"), 26, 3)

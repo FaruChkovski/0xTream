@@ -2,22 +2,122 @@ class_name ArenaController
 extends Node3D
 ## Reusable 2.5D arena engine. Reads a RoomConfig and runs shift, boss, chat and upgrades.
 
-const X_MIN := -10.2
-const X_MAX := 4.1
-const Z_MIN := -3.55
-const Z_MAX := 4.7
-const CAMERA_CENTER := Vector3(-2.75, 0.15, -0.7)
+## Playable footprint multiplier per axis. 2.8 gives ~7.8x the old playable area
+## (about 40 x 23 world units); tweak here to move anywhere between 5x and 10x.
+const ARENA_LINEAR_SCALE := 2.8
+const BASE_X_MIN := -10.2
+const BASE_X_MAX := 4.1
+const BASE_Z_MIN := -3.55
+const BASE_Z_MAX := 4.7
 const CAMERA_OFFSET := Vector3(0.0, 10.7, 9.1)
 const CAMERA_SIZE := 13.8
-const PLAYER_START := Vector3(-2.75, 0.0, 1.15)
-const BOSS_SPAWN_A := Vector3(-2.75, 0.0, -2.15)
-const BOSS_SPAWN_B := Vector3(-2.75, 0.0, 2.0)
-const ARENA_CENTER := Vector3(-2.75, 0.0, 0.45)
+## Where the player sits inside the unobstructed part of the 1920x1080 screen.
+const CAMERA_FOCUS_ANCHOR := Vector2(0.42, 0.56)
+const CAMERA_FOLLOW_SMOOTH := 7.5
+const CAMERA_LOOKAHEAD := 0.85
+const WALL_HEIGHT := 4.6
+const WALL_BAY_WIDTH := 4.6
+const WALL_THICKNESS := 0.55
+const WALL_FACE_GAP := 1.45
+## How far behind the back wall the view may look so the wall front is framed.
+const CAMERA_VIEW_BEHIND_WALL := 4.7
+## Floor apron kept in front of the playable area so the follow camera never sees void.
+const WORLD_FRONT_APRON := 10.4
+const CAMERA_FRONT_MARGIN := 0.4
+const CAMERA_EDGE_OVERHANG_X := 0.9
+const CAMERA_LIGHT_COUNT := 4
+const FLOOR_TILE_X := 2.5
+const FLOOR_TILE_Z := 2.33
+const FLOOR_VARIATION_TILE := Vector2(24.0, 18.0)
+const BORDER_WIDTH := 0.95
+const BORDER_TILE_LENGTH := 2.4
+const RUG_SIZE := Vector2(15.5, 4.2)
+const MEDALLION_SIZE := Vector2(12.5, 12.5)
+const SHORT_BOSS_HP_CAP := 560.0
+const RUG_THEMES := ["great_hall", "throne_room", "infinite"]
 const MAX_ACTIVE_ENEMIES := 85
-const MAX_MESSES_ACTIVE := 8
+const MAX_MESSES_ACTIVE := 9
 const MAX_PICKUPS := 220
 const MAX_TELEGRAPHS := 40
 const MAX_HAZARDS := 28
+## Bigger room = more total dirt and a slightly denser stream of enemies.
+const WAVE_DENSITY_MULT := 1.45
+const MESS_QUOTA_MULT := 1.8
+## Enemy spawn ring around the player's current view (off-screen entry).
+const SPAWN_RING_MIN := 10.6
+const SPAWN_RING_MAX := 13.0
+## Enemies far off-screen sprint back into the action.
+const OFFSCREEN_CATCHUP_DIST := 7.0
+const OFFSCREEN_CATCHUP_MULT := 1.6
+## Dirt: share of non-initial spawns near the player, the rest seeded by sector.
+const MESS_NEAR_PLAYER_SHARE := 0.72
+const MESS_NEAR_MIN := 3.4
+const MESS_NEAR_MAX := 8.5
+const MESS_SECTORS_X := 3
+const MESS_SECTORS_Z := 2
+const WALL_BAY_PATTERN := [0, 1, 0, 2, 0, 3, 1, 0, 2, 0, 3, 1, 0, 2, 0, 3, 1, 0]
+const MEDALLION_BY_THEME := {
+	"courtyard": "floor_medallion_courtyard",
+	"armory": "floor_medallion_armory",
+	"alchemy_lab": "floor_medallion_alchemy_lab",
+	"royal_library": "floor_medallion_royal_library",
+	"dungeon_cellar": "floor_medallion_dungeon_cellar",
+}
+
+# Runtime playable rectangle (initialised from ARENA_LINEAR_SCALE in _init_layout).
+var X_MIN := -20.02
+var X_MAX := 20.02
+var Z_MIN := -11.55
+var Z_MAX := 11.55
+var ARENA_CENTER := Vector3.ZERO
+var PLAYER_START := Vector3(0.0, 0.0, 4.0)
+var BOSS_SPAWN_A := Vector3(0.0, 0.0, -5.0)
+var BOSS_SPAWN_B := Vector3(0.0, 0.0, 5.0)
+
+# Derived world geometry and camera framing (computed by _init_layout()).
+var _arena_w: float = 40.04
+var _arena_d: float = 23.1
+var _cam_vis_w: float = 24.53
+var _cam_half_w: float = 12.27
+var _cam_half_depth: float = 9.06
+var _cam_anchor_offset: Vector2 = Vector2(1.96, -1.09)
+var _cam_target_min: Vector2 = Vector2.ZERO
+var _cam_target_max: Vector2 = Vector2.ZERO
+var _cam_focus: Vector3 = Vector3.ZERO
+var _cam_target: Vector3 = Vector3.ZERO
+var _cam_initialized: bool = false
+var _cam_look_done: bool = false
+var _world_rect: Rect2 = Rect2()
+var _world_x_min: float = -31.0
+var _world_x_max: float = 35.0
+var _world_z_min: float = -14.0
+var _world_z_max: float = 23.0
+var _wall_face_z: float = -13.0
+var _wall_x_min: float = -23.0
+var _wall_x_max: float = 17.0
+var _side_wall_z_end: float = 22.0
+var _n_back_bays: int = 9
+var _back_bay_w: float = 4.6
+var _n_side_bays: int = 7
+var _side_bay_w: float = 4.6
+var _ambient_particles: CPUParticles3D = null
+var _ambient_base_y: float = 3.0
+var _torch_lights: Array = []
+var _torch_sort_focus: Vector3 = Vector3(1e9, 0.0, 1e9)
+var _wall_bay_mats: Array = []
+var _wall_bay_quads: Array = []
+var _wall_bays_root: Node3D = null
+var _floor_overlay_mesh: MeshInstance3D = null
+var _floor_overlay_mat: StandardMaterial3D = null
+var _border_root: Node3D = null
+var _medallion_mesh: MeshInstance3D = null
+var _medallion_mat: StandardMaterial3D = null
+var _apron_mat: StandardMaterial3D
+var _border_mat: StandardMaterial3D
+var _border_strips: Array = []
+var _mess_cursor: int = 0
+var _mess_spawn_counter: int = 0
+var _map_layout_version: int = 2
 const ENEMY_SCENE := preload("res://scenes/enemies/enemy_base.tscn")
 const BOSS_SCENE := preload("res://scenes/enemies/boss_base.tscn")
 const HUD_SCENE := preload("res://scenes/ui/live_chat_hud.tscn")
@@ -117,6 +217,39 @@ var _dbg_win_done: bool = false
 var _dbg_ko_done: bool = false
 
 
+var _art_preview_dir: String = ""
+var _art_preview_cache: Dictionary = {}
+
+
+## Optional dev-only preview: `--art-dir=<abs path>` resolves optional map textures
+## from a candidate folder before the live `res://assets/textures` (review loop).
+func _init_art_preview() -> void:
+	_art_preview_dir = str(GameManager.cli.get("art-dir", "")).strip_edges().replace("\\", "/").trim_suffix("/")
+	_art_preview_cache.clear()
+	if not _art_preview_dir.is_empty():
+		print("[ART_PREVIEW] dir=", _art_preview_dir)
+
+
+func _optional_tex(tex_name: String) -> Texture2D:
+	if tex_name.is_empty():
+		return null
+	if _art_preview_cache.has(tex_name):
+		return _art_preview_cache[tex_name]
+	var out: Texture2D = null
+	if not _art_preview_dir.is_empty():
+		var candidate := "%s/%s.png" % [_art_preview_dir, tex_name]
+		if FileAccess.file_exists(candidate):
+			var img := Image.new()
+			if img.load(candidate) == OK:
+				out = ImageTexture.create_from_image(img)
+	if out == null:
+		var res_path := "res://assets/textures/%s.png" % tex_name
+		if ResourceLoader.exists(res_path):
+			out = load(res_path)
+	_art_preview_cache[tex_name] = out
+	return out
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	room_id = GameManager.current_room_id
@@ -124,10 +257,12 @@ func _ready() -> void:
 	is_infinite = (mode == "infinite") or room_id == GameManager.INFINITE_ID
 	short_shift = (mode == "short")
 	bot_enabled = GameManager.cli.has("bot")
+	_init_art_preview()
 	rng.seed = 0xA11CE + (hash(room_id) & 0xFFFF)
 	if bot_enabled:
 		rng.seed = 0xB077 + (hash(room_id) & 0xFFFF) + int(GameManager.cli.get("seed", "0"))
 	_label_font = load("res://assets/fonts/LilitaOne-Regular.ttf") if ResourceLoader.exists("res://assets/fonts/LilitaOne-Regular.ttf") else ThemeDB.fallback_font
+	_init_layout()
 	_setup_config()
 	_build_world_base()
 	_build_decor()
@@ -136,6 +271,102 @@ func _ready() -> void:
 	_initial_spawns()
 	if GameManager.cli.has("dev-keys"):
 		pass
+
+
+## Computes the playable rectangle, world footprint, wall grid and follow-camera framing.
+## Every room (and Mode 08 Infinite) shares these bounds so theme rotation never moves walls.
+func _init_layout() -> void:
+	var base_cx := (BASE_X_MIN + BASE_X_MAX) * 0.5
+	var base_cz := (BASE_Z_MIN + BASE_Z_MAX) * 0.5
+	_arena_w = (BASE_X_MAX - BASE_X_MIN) * ARENA_LINEAR_SCALE
+	_arena_d = (BASE_Z_MAX - BASE_Z_MIN) * ARENA_LINEAR_SCALE
+	X_MIN = base_cx - _arena_w * 0.5
+	X_MAX = base_cx + _arena_w * 0.5
+	Z_MIN = base_cz - _arena_d * 0.5
+	Z_MAX = base_cz + _arena_d * 0.5
+	ARENA_CENTER = Vector3(base_cx, 0.0, base_cz)
+	PLAYER_START = Vector3(base_cx, 0.0, base_cz + 1.2)
+	BOSS_SPAWN_A = Vector3(base_cx, 0.0, Z_MIN + 3.4)
+	BOSS_SPAWN_B = Vector3(base_cx, 0.0, Z_MAX - 3.4)
+
+	# Follow camera framing (same zoom as the single-screen build).
+	var view_aspect := 16.0 / 9.0
+	_cam_vis_w = CAMERA_SIZE * view_aspect
+	_cam_half_w = _cam_vis_w * 0.5
+	var cam_len: float = CAMERA_OFFSET.length()
+	_cam_half_depth = (CAMERA_SIZE * 0.5) * (cam_len / CAMERA_OFFSET.y)
+	# Target offset that puts the player on the HUD-safe focus anchor.
+	_cam_anchor_offset = Vector2(
+		(0.5 - CAMERA_FOCUS_ANCHOR.x) * _cam_vis_w,
+		(0.5 - CAMERA_FOCUS_ANCHOR.y) * CAMERA_SIZE * (cam_len / CAMERA_OFFSET.y)
+	)
+
+	_wall_face_z = Z_MIN - WALL_FACE_GAP
+	_wall_x_min = X_MIN - WALL_FACE_GAP
+	_wall_x_max = X_MAX + WALL_FACE_GAP
+	_world_x_min = _wall_x_min - WALL_THICKNESS - 0.2
+	_world_x_max = _wall_x_max + WALL_THICKNESS + 0.2
+	_world_z_min = _wall_face_z - WALL_THICKNESS - 0.2
+	_world_z_max = Z_MAX + WORLD_FRONT_APRON
+	_world_rect = Rect2(_world_x_min, _world_z_min, _world_x_max - _world_x_min, _world_z_max - _world_z_min)
+	_side_wall_z_end = _world_z_max - 0.6
+
+	_n_back_bays = maxi(4, int(round((_wall_x_max - _wall_x_min) / WALL_BAY_WIDTH)))
+	_back_bay_w = (_wall_x_max - _wall_x_min) / float(_n_back_bays)
+	_n_side_bays = maxi(4, int(round((_side_wall_z_end - _wall_face_z) / WALL_BAY_WIDTH)))
+	_side_bay_w = (_side_wall_z_end - _wall_face_z) / float(_n_side_bays)
+
+	# Camera clamp so the view stays framed by the room instead of drifting into the void.
+	_cam_target_min = Vector2(
+		_wall_x_min + _cam_half_w - CAMERA_EDGE_OVERHANG_X,
+		_wall_face_z - CAMERA_VIEW_BEHIND_WALL + _cam_half_depth
+	)
+	_cam_target_max = Vector2(
+		_wall_x_max - _cam_half_w + CAMERA_EDGE_OVERHANG_X,
+		_world_z_max - _cam_half_depth - CAMERA_FRONT_MARGIN
+	)
+	if _cam_target_min.x > _cam_target_max.x:
+		var mid_x: float = (_cam_target_min.x + _cam_target_max.x) * 0.5
+		_cam_target_min.x = mid_x
+		_cam_target_max.x = mid_x
+	if _cam_target_min.y > _cam_target_max.y:
+		var mid_z: float = (_cam_target_min.y + _cam_target_max.y) * 0.5
+		_cam_target_min.y = mid_z
+		_cam_target_max.y = mid_z
+	_cam_focus = Vector3(ARENA_CENTER.x, 0.0, ARENA_CENTER.z)
+	_cam_target = _cam_focus
+	_cam_initialized = false
+	_cam_look_done = false
+
+
+## Debug / verification snapshot of the layout.
+func get_layout_info() -> Dictionary:
+	return {
+		"x_min": X_MIN, "x_max": X_MAX, "z_min": Z_MIN, "z_max": Z_MAX,
+		"width": X_MAX - X_MIN, "depth": Z_MAX - Z_MIN,
+		"world_rect": _world_rect, "wall_face_z": _wall_face_z,
+		"wall_x_min": _wall_x_min, "wall_x_max": _wall_x_max,
+		"camera_size": CAMERA_SIZE, "camera_half_w": _cam_half_w, "camera_half_depth": _cam_half_depth,
+		"camera_target_min": _cam_target_min, "camera_target_max": _cam_target_max,
+		"back_bays": _n_back_bays, "side_bays": _n_side_bays,
+	}
+
+
+## Restricts a screen-axis beam coordinate to the playable area (keeps beams clear of walls).
+func clamp_beam_coord(axis: String, value: float, margin: float = 0.8) -> float:
+	if axis == "h":
+		return clampf(value, Z_MIN + margin, Z_MAX - margin)
+	return clampf(value, X_MIN + margin, X_MAX - margin)
+
+
+## Ground rectangle currently covered by the follow camera.
+func get_view_rect() -> Rect2:
+	return Rect2(_cam_focus.x - _cam_half_w, _cam_focus.z - _cam_half_depth, _cam_half_w * 2.0, _cam_half_depth * 2.0)
+
+
+## True when a world position falls outside the visible ground rectangle (with margin).
+func is_offscreen(pos: Vector3, margin: float = 0.0) -> bool:
+	return absf(pos.x - _cam_focus.x) > _cam_half_w - margin or absf(pos.z - _cam_focus.z) > _cam_half_depth - margin
 
 
 func _setup_config() -> void:
@@ -160,6 +391,8 @@ func _setup_config() -> void:
 			config.poll_duration = 6.0
 	# runtime markers (not saved)
 	config.boss_hp = config.boss_hp if config.boss_hp > 0.0 else 1000.0
+	# Bigger arena carries more total dirt (sub-linear vs. the 8x footprint).
+	config.mess_quota = maxi(config.mess_quota, int(round(float(config.mess_quota) * MESS_QUOTA_MULT)))
 	# optional debug phase skip for screenshots/tests
 	if GameManager.cli.has("start-phase"):
 		var ph: String = str(GameManager.cli["start-phase"])
@@ -202,12 +435,13 @@ func _build_world_base() -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = CAMERA_SIZE
 	camera.near = 0.1
-	camera.far = 60.0
+	camera.far = 70.0
 	camera.current = true
 	add_child(camera)
-	_cam_base_pos = CAMERA_CENTER + CAMERA_OFFSET
+	_cam_base_pos = _cam_focus + CAMERA_OFFSET
 	camera.position = _cam_base_pos
-	camera.look_at(CAMERA_CENTER, Vector3.UP)
+	camera.look_at(_cam_focus, Vector3.UP)
+	_cam_look_done = true
 
 	env_node = WorldEnvironment.new()
 	var env := Environment.new()
@@ -244,11 +478,12 @@ func _build_world_base() -> void:
 	add_child(decor_root)
 
 	# --- materials ---
+	var world_center := Vector2(_world_rect.position.x + _world_rect.size.x * 0.5, _world_rect.position.y + _world_rect.size.y * 0.5)
 	floor_mat = StandardMaterial3D.new()
 	floor_mat.albedo_texture = load("res://assets/textures/%s.png" % config.floor_texture)
 	floor_mat.albedo_color = config.floor_tint
-	floor_mat.uv1_scale = Vector3(10.5, 6.4, 1.0)
-	# (Y scale is tuned to the visible floor depth below)
+	# Constant world density: every 2.5 x 2.33 m shows one approved 512 px tile.
+	floor_mat.uv1_scale = Vector3(_world_rect.size.x / FLOOR_TILE_X, _world_rect.size.y / FLOOR_TILE_Z, 1.0)
 	floor_mat.roughness = 1.0
 	floor_mat.metallic_specular = 0.05
 	floor_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -256,7 +491,7 @@ func _build_world_base() -> void:
 	wall_mat = StandardMaterial3D.new()
 	wall_mat.albedo_texture = load("res://assets/textures/%s.png" % config.wall_texture)
 	wall_mat.albedo_color = config.wall_tint
-	wall_mat.uv1_scale = Vector3(7.8, 2.2, 1.0)
+	wall_mat.uv1_scale = Vector3(1.0, 1.0, 1.0)
 	wall_mat.roughness = 1.0
 	wall_mat.metallic_specular = 0.05
 
@@ -264,57 +499,291 @@ func _build_world_base() -> void:
 	trim_mat.albedo_color = config.light_color.darkened(0.5).lerp(config.theme_color, 0.3)
 	trim_mat.roughness = 0.85
 
-	# floor: starts just behind the wall face and extends past the front of the camera view
+	# floor: spans the full world footprint at constant tile density
 	floor_mesh = MeshInstance3D.new()
 	var fpm := PlaneMesh.new()
-	fpm.size = Vector2(26.2, 14.9)
+	fpm.size = Vector2(_world_rect.size.x, _world_rect.size.y)
 	floor_mesh.mesh = fpm
 	floor_mesh.material_override = floor_mat
-	floor_mesh.position = Vector3(-2.7, 0.0, 2.25)
+	floor_mesh.position = Vector3(world_center.x, 0.0, world_center.y)
 	ground_root.add_child(floor_mesh)
 
-	# back wall (front face at z = -4.95)
-	back_wall = MeshInstance3D.new()
-	var bw := BoxMesh.new()
-	bw.size = Vector3(26.2, 4.6, 0.8)
-	back_wall.mesh = bw
-	back_wall.material_override = wall_mat
-	back_wall.position = Vector3(-2.7, 2.3, -5.35)
-	ground_root.add_child(back_wall)
+	# shared wear / shadow variation overlay (tiled, transparent, optional texture)
+	_floor_overlay_mesh = MeshInstance3D.new()
+	var ovp := PlaneMesh.new()
+	ovp.size = Vector2(_world_rect.size.x, _world_rect.size.y)
+	_floor_overlay_mesh.mesh = ovp
+	_floor_overlay_mat = StandardMaterial3D.new()
+	_floor_overlay_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_floor_overlay_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_floor_overlay_mat.albedo_color = Color(1, 1, 1, 1)
+	_floor_overlay_mat.uv1_scale = Vector3(_world_rect.size.x / FLOOR_VARIATION_TILE.x, _world_rect.size.y / FLOOR_VARIATION_TILE.y, 1.0)
+	_floor_overlay_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_floor_overlay_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_floor_overlay_mesh.material_override = _floor_overlay_mat
+	_floor_overlay_mesh.position = Vector3(world_center.x, 0.012, world_center.y)
+	_floor_overlay_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground_root.add_child(_floor_overlay_mesh)
+	_apply_floor_overlay()
 
-	# wall cap + skirting
-	_add_box(ground_root, Vector3(26.5, 0.32, 1.05), Vector3(-2.7, 4.74, -5.3), trim_mat)
-	_add_box(ground_root, Vector3(26.2, 0.36, 0.16), Vector3(-2.7, 0.18, -4.98), trim_mat)
-	# decorative pilasters along the back wall
-	for cx in [-12.4, -8.0, -4.6, -0.8, 2.4, 5.6, 9.0]:
-		_add_box(ground_root, Vector3(0.52, 4.6, 0.38), Vector3(cx, 2.3, -4.78), trim_mat)
-		_add_box(ground_root, Vector3(0.74, 0.26, 0.5), Vector3(cx, 4.3, -4.74), trim_mat)
-		_add_box(ground_root, Vector3(0.74, 0.26, 0.5), Vector3(cx, 0.16, -4.74), trim_mat)
+	# playable border kit + optional center medallion (rug is toggled per theme)
+	_build_floor_border()
+	_medallion_mesh = MeshInstance3D.new()
+	var mpm := PlaneMesh.new()
+	mpm.size = MEDALLION_SIZE
+	_medallion_mesh.mesh = mpm
+	_medallion_mat = StandardMaterial3D.new()
+	_medallion_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_medallion_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_medallion_mat.albedo_color = Color(1, 1, 1, 0.96)
+	_medallion_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_medallion_mesh.material_override = _medallion_mat
+	_medallion_mesh.position = Vector3(ARENA_CENTER.x, 0.02, ARENA_CENTER.z)
+	_medallion_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_medallion_mesh.visible = false
+	ground_root.add_child(_medallion_mesh)
 
-	# side walls
-	side_wall_l = MeshInstance3D.new()
-	var swl := BoxMesh.new()
-	swl.size = Vector3(0.8, 2.3, 15.4)
-	side_wall_l.mesh = swl
-	side_wall_l.material_override = wall_mat
-	side_wall_l.position = Vector3(-15.6, 1.15, -0.2)
-	ground_root.add_child(side_wall_l)
-	side_wall_r = MeshInstance3D.new()
-	side_wall_r.mesh = swl
-	side_wall_r.material_override = wall_mat
-	side_wall_r.position = Vector3(10.2, 1.15, -0.2)
-	ground_root.add_child(side_wall_r)
-	_add_box(ground_root, Vector3(0.95, 0.24, 15.6), Vector3(-15.55, 2.4, -0.2), trim_mat)
-	_add_box(ground_root, Vector3(0.95, 0.24, 15.6), Vector3(10.15, 2.4, -0.2), trim_mat)
+	# modular wall shell: bay quads + caps + skirting + pilasters
+	_build_walls()
 
-	# rug
+	# rug (shown for themes that have a rug texture, sized for the wider arena)
 	rug_mesh = MeshInstance3D.new()
 	var rpm := PlaneMesh.new()
-	rpm.size = Vector2(12.6, 2.5)
+	rpm.size = RUG_SIZE
 	rug_mesh.mesh = rpm
-	rug_mesh.position = Vector3(-2.7, 0.025, 0.55)
+	rug_mesh.position = Vector3(ARENA_CENTER.x, 0.025, ARENA_CENTER.z)
+	rug_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground_root.add_child(rug_mesh)
 	_update_rug()
+
+
+func _apply_floor_overlay() -> void:
+	if _floor_overlay_mesh == null or _floor_overlay_mat == null:
+		return
+	var overlay_tex := _optional_tex("floor_variation")
+	if overlay_tex != null:
+		_floor_overlay_mat.albedo_texture = overlay_tex
+		_floor_overlay_mesh.visible = true
+	else:
+		_floor_overlay_mat.albedo_texture = null
+		_floor_overlay_mesh.visible = false
+
+
+func _build_floor_border() -> void:
+	if _border_root != null and is_instance_valid(_border_root):
+		_border_root.queue_free()
+	_border_root = Node3D.new()
+	_border_root.name = "FloorBorder"
+	ground_root.add_child(_border_root)
+	_border_strips.clear()
+	var strip_tex := _optional_tex("floor_border_strip")
+	var corner_tex := _optional_tex("floor_border_corner")
+	var has_strip := strip_tex != null
+	var has_corner := corner_tex != null
+	var bw := BORDER_WIDTH
+	var cx := ARENA_CENTER.x
+	var cz := ARENA_CENTER.z
+	var strip_col: Color = config.accent_color.lerp(Color(0.12, 0.09, 0.18), 0.55)
+	strip_col.a = 0.78
+	var inner_col: Color = config.accent_color.lightened(0.25)
+	inner_col.a = 0.72
+	# [long length, center, vertical] - the strip mesh is rotated so its U axis always
+	# runs along the long side (same texture works for horizontal and vertical runs).
+	var runs: Array = [
+		[_arena_w - bw * 2.0, Vector2(cx, Z_MIN + bw * 0.5), false],
+		[_arena_w - bw * 2.0, Vector2(cx, Z_MAX - bw * 0.5), false],
+		[_arena_d - bw * 2.0, Vector2(X_MIN + bw * 0.5, cz), true],
+		[_arena_d - bw * 2.0, Vector2(X_MAX - bw * 0.5, cz), true],
+	]
+	for r in runs:
+		var long_len: float = r[0]
+		var c: Vector2 = r[1]
+		var vertical: bool = r[2]
+		var mi := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(long_len, bw)
+		mi.mesh = pm
+		if vertical:
+			mi.rotation.y = PI * 0.5
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if has_strip:
+			mat.albedo_texture = strip_tex
+			mat.albedo_color = Color(1, 1, 1, 0.94)
+			mat.uv1_scale = Vector3(long_len / BORDER_TILE_LENGTH, 1.0, 1.0)
+			mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+		else:
+			mat.albedo_texture = SpriteFactory.white_texture()
+			mat.albedo_color = strip_col
+		mi.material_override = mat
+		mi.position = Vector3(c.x, 0.018, c.y)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_border_root.add_child(mi)
+		_border_strips.append(mi)
+	# thin inner accent line so the playable edge reads even without the strip texture
+	var line_w := 0.07
+	var inset := 0.02
+	var lines: Array = [
+		[Vector2(_arena_w - bw * 2.0, line_w), Vector2(cx, Z_MIN + bw + inset)],
+		[Vector2(_arena_w - bw * 2.0, line_w), Vector2(cx, Z_MAX - bw - inset)],
+		[Vector2(line_w, _arena_d - bw * 2.0), Vector2(X_MIN + bw + inset, cz)],
+		[Vector2(line_w, _arena_d - bw * 2.0), Vector2(X_MAX - bw - inset, cz)],
+	]
+	if has_strip:
+		# the approved strip art carries its own trim line
+		lines.clear()
+	for ln in lines:
+		var lmi := MeshInstance3D.new()
+		var lpm := PlaneMesh.new()
+		lpm.size = ln[0]
+		lmi.mesh = lpm
+		var lmat := StandardMaterial3D.new()
+		lmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		lmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		lmat.albedo_color = inner_col
+		lmi.material_override = lmat
+		lmi.position = Vector3(ln[1].x, 0.02, ln[1].y)
+		lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_border_root.add_child(lmi)
+	# corner blocks
+	var corners := [Vector2(X_MIN, Z_MIN), Vector2(X_MAX, Z_MIN), Vector2(X_MIN, Z_MAX), Vector2(X_MAX, Z_MAX)]
+	for cn in corners:
+		var cmi := MeshInstance3D.new()
+		var cpm := PlaneMesh.new()
+		cpm.size = Vector2(bw, bw)
+		cmi.mesh = cpm
+		var cmat := StandardMaterial3D.new()
+		cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		cmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var origin_corner := Vector2(cn.x, cn.y)
+		if has_corner:
+			cmat.albedo_texture = corner_tex
+			cmat.albedo_color = Color(1, 1, 1, 0.96)
+			cmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+		else:
+			cmat.albedo_texture = SpriteFactory.white_texture()
+			cmat.albedo_color = strip_col.lightened(0.08)
+		cmi.material_override = cmat
+		var off := Vector2(bw * 0.5, bw * 0.5)
+		if cn.x <= X_MIN + 0.01:
+			off.x = bw * 0.5
+		else:
+			off.x = -bw * 0.5
+		if cn.y <= Z_MIN + 0.01:
+			off.y = bw * 0.5
+		else:
+			off.y = -bw * 0.5
+		var cpos: Vector2 = origin_corner + off
+		cmi.position = Vector3(cpos.x, 0.022, cpos.y)
+		cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_border_root.add_child(cmi)
+
+
+func _build_walls() -> void:
+	_wall_bays_root = Node3D.new()
+	_wall_bays_root.name = "WallBays"
+	ground_root.add_child(_wall_bays_root)
+	_wall_bay_quads.clear()
+	_wall_bay_mats.clear()
+	for i in 4:
+		var wm := StandardMaterial3D.new()
+		wm.roughness = 1.0
+		wm.metallic_specular = 0.05
+		wm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		_wall_bay_mats.append(wm)
+
+	var back_half := WALL_THICKNESS * 0.5
+	var span_w := (_wall_x_max - _wall_x_min) + WALL_THICKNESS * 2.0
+	var back_cx := (_wall_x_min + _wall_x_max) * 0.5
+	# back wall body + cap + skirting
+	_add_box(ground_root, Vector3(span_w, WALL_HEIGHT, WALL_THICKNESS), Vector3(back_cx, WALL_HEIGHT * 0.5, _wall_face_z - back_half), trim_mat)
+	_add_box(ground_root, Vector3(span_w + 0.5, 0.32, WALL_THICKNESS + 0.5), Vector3(back_cx, WALL_HEIGHT + 0.14, _wall_face_z - back_half), trim_mat)
+	_add_box(ground_root, Vector3(span_w, 0.36, 0.16), Vector3(back_cx, 0.18, _wall_face_z - 0.03), trim_mat)
+
+	# side wall bodies + caps + skirting
+	var side_len := _side_wall_z_end - (_wall_face_z - WALL_THICKNESS)
+	var side_cz := (_side_wall_z_end + (_wall_face_z - WALL_THICKNESS)) * 0.5
+	for side in [-1.0, 1.0]:
+		var cx: float = _wall_x_min - back_half if side < 0.0 else _wall_x_max + back_half
+		_add_box(ground_root, Vector3(WALL_THICKNESS, WALL_HEIGHT, side_len), Vector3(cx, WALL_HEIGHT * 0.5, side_cz), trim_mat)
+		_add_box(ground_root, Vector3(WALL_THICKNESS + 0.5, 0.32, side_len + 0.2), Vector3(cx, WALL_HEIGHT + 0.14, side_cz), trim_mat)
+		var skirt_x: float = _wall_x_min - 0.03 if side < 0.0 else _wall_x_max + 0.03
+		_add_box(ground_root, Vector3(0.16, 0.36, _side_wall_z_end - _wall_face_z), Vector3(skirt_x, 0.18, (_side_wall_z_end + _wall_face_z) * 0.5), trim_mat)
+
+	# back wall bays
+	for i in _n_back_bays:
+		var bx: float = _wall_x_min + (float(i) + 0.5) * _back_bay_w
+		_add_wall_bay(Vector3(bx, 0.0, _wall_face_z), _back_bay_w, 0.0, int(WALL_BAY_PATTERN[i % WALL_BAY_PATTERN.size()]))
+	# side wall bays (bay u runs from the back wall toward the front)
+	for i in _n_side_bays:
+		var bz: float = _wall_face_z + (float(i) + 0.5) * _side_bay_w
+		var pidx: int = int(WALL_BAY_PATTERN[(i + 5) % WALL_BAY_PATTERN.size()])
+		_add_wall_bay(Vector3(_wall_x_min, 0.0, bz), _side_bay_w, PI * 0.5, pidx)
+		_add_wall_bay(Vector3(_wall_x_max, 0.0, bz), _side_bay_w, -PI * 0.5, int(WALL_BAY_PATTERN[(i + 2) % WALL_BAY_PATTERN.size()]))
+
+	# pilasters along the back wall (each bay boundary)
+	for i in _n_back_bays + 1:
+		var px: float = _wall_x_min + float(i) * _back_bay_w
+		_add_box(ground_root, Vector3(0.52, WALL_HEIGHT, 0.38), Vector3(px, WALL_HEIGHT * 0.5, _wall_face_z + 0.17), trim_mat)
+		_add_box(ground_root, Vector3(0.74, 0.26, 0.5), Vector3(px, WALL_HEIGHT - 0.3, _wall_face_z + 0.21), trim_mat)
+		_add_box(ground_root, Vector3(0.74, 0.26, 0.5), Vector3(px, 0.16, _wall_face_z + 0.21), trim_mat)
+	# pilasters along the side walls every other bay boundary
+	for i in range(1, _n_side_bays + 1, 2):
+		var pz: float = _wall_face_z + float(i) * _side_bay_w
+		_add_box(ground_root, Vector3(0.38, WALL_HEIGHT, 0.52), Vector3(_wall_x_min + 0.17, WALL_HEIGHT * 0.5, pz), trim_mat)
+		_add_box(ground_root, Vector3(0.5, 0.26, 0.74), Vector3(_wall_x_min + 0.21, WALL_HEIGHT - 0.3, pz), trim_mat)
+		_add_box(ground_root, Vector3(0.5, 0.26, 0.74), Vector3(_wall_x_min + 0.21, 0.16, pz), trim_mat)
+		_add_box(ground_root, Vector3(0.38, WALL_HEIGHT, 0.52), Vector3(_wall_x_max - 0.17, WALL_HEIGHT * 0.5, pz), trim_mat)
+		_add_box(ground_root, Vector3(0.5, 0.26, 0.74), Vector3(_wall_x_max - 0.21, WALL_HEIGHT - 0.3, pz), trim_mat)
+		_add_box(ground_root, Vector3(0.5, 0.26, 0.74), Vector3(_wall_x_max - 0.21, 0.16, pz), trim_mat)
+	_apply_wall_theme()
+
+
+func _add_wall_bay(face_pos: Vector3, width: float, y_rot: float, material_index: int) -> void:
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(width, WALL_HEIGHT)
+	mi.mesh = q
+	mi.rotation.y = y_rot
+	var pos := Vector3(face_pos.x, WALL_HEIGHT * 0.5, face_pos.z)
+	if is_zero_approx(y_rot):
+		pos.z = _wall_face_z + 0.02
+	elif y_rot > 0.0:
+		pos.x = _wall_x_min + 0.02
+	else:
+		pos.x = _wall_x_max - 0.02
+	mi.position = pos
+	mi.set_meta("bay_quad", clampi(material_index, 0, 3))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_wall_bays_root.add_child(mi)
+	_wall_bay_quads.append(mi)
+
+
+func _apply_wall_theme() -> void:
+	# Modular 1024 px atlas (2 x 2 grid of 512 px bays) when present; otherwise the legacy wall texture.
+	var atlas_tex: Texture2D = _optional_tex("wall_atlas_%s" % config.arena_theme)
+	var base_tex: Texture2D = load("res://assets/textures/%s.png" % config.wall_texture)
+	wall_mat.albedo_texture = base_tex
+	wall_mat.albedo_color = config.wall_tint
+	for i in _wall_bay_mats.size():
+		var m: StandardMaterial3D = _wall_bay_mats[i]
+		m.albedo_color = config.wall_tint
+		if atlas_tex != null:
+			# 2 x 2 grid of 512 px bays in the 1024 px atlas.
+			m.albedo_texture = atlas_tex
+			m.uv1_scale = Vector3(0.5, 0.5, 1.0)
+			m.uv1_offset = Vector3(0.5 * float(i % 2), 0.5 * float(i / 2), 0.0)
+		else:
+			m.albedo_texture = base_tex
+			m.uv1_scale = Vector3(1.0, 1.0, 1.0)
+			m.uv1_offset = Vector3(0.0, 0.0, 0.0)
+	for mi in _wall_bay_quads:
+		if is_instance_valid(mi):
+			mi.material_override = _wall_bay_mats[int(mi.get_meta("bay_quad", 0))]
 
 
 func _add_box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
@@ -329,93 +798,129 @@ func _add_box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> Mes
 
 
 func _update_rug() -> void:
-	if rug_mesh == null:
-		return
-	if config.rug_texture.is_empty() or not ResourceLoader.exists("res://assets/textures/%s.png" % config.rug_texture):
-		rug_mesh.visible = false
-		return
-	rug_mesh.visible = true
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load("res://assets/textures/%s.png" % config.rug_texture)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1, 1, 1, 0.96)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	rug_mesh.material_override = mat
+	var rug_tex: Texture2D = null
+	if not config.rug_texture.is_empty():
+		rug_tex = _optional_tex(config.rug_texture)
+	var has_rug: bool = rug_tex != null
+	if rug_mesh != null:
+		if has_rug:
+			rug_mesh.visible = true
+			var mat := StandardMaterial3D.new()
+			mat.albedo_texture = rug_tex
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.albedo_color = Color(1, 1, 1, 0.96)
+			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			# the rug is opaque enough to hide the floor variation overlay drawn above it
+			mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+			rug_mesh.material_override = mat
+		else:
+			rug_mesh.visible = false
+	# Center medallion for themes without a rug.
+	if _medallion_mesh != null and _medallion_mat != null:
+		var med_name: String = str(MEDALLION_BY_THEME.get(config.arena_theme, ""))
+		var med_tex: Texture2D = _optional_tex(med_name) if not med_name.is_empty() else null
+		if not has_rug and med_tex != null:
+			_medallion_mat.albedo_texture = med_tex
+			_medallion_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+			_medallion_mesh.visible = true
+		else:
+			_medallion_mesh.visible = false
 
 
 func _build_decor() -> void:
 	for c in decor_root.get_children():
 		c.queue_free()
-	# colors
+	_torch_lights.clear()
+	# theme colors / textures (also used by Mode 08 theme rotation)
 	env_node.environment.background_color = config.background_color
 	env_node.environment.ambient_light_color = config.light_color.lerp(Color(0.4, 0.36, 0.62), 0.5)
 	env_node.environment.ambient_light_color.a = 1.0
 	sun.light_color = config.light_color
 	floor_mat.albedo_texture = load("res://assets/textures/%s.png" % config.floor_texture)
 	floor_mat.albedo_color = config.floor_tint
-	wall_mat.albedo_texture = load("res://assets/textures/%s.png" % config.wall_texture)
-	wall_mat.albedo_color = config.wall_tint
+	floor_mat.uv1_scale = Vector3(_world_rect.size.x / FLOOR_TILE_X, _world_rect.size.y / FLOOR_TILE_Z, 1.0)
 	trim_mat.albedo_color = config.light_color.darkened(0.55).lerp(config.theme_color, 0.25)
+	_apply_wall_theme()
+	_apply_floor_overlay()
 	_update_rug()
 
-	# Stone pillars at the visible corners of the diorama
-	_add_decor_sprite("prop_pillar", Vector3(-13.15, 0.0, -4.0), 5.5, Color(1, 1, 1, 1), 0.0)
-	_add_decor_sprite("prop_pillar", Vector3(7.9, 0.0, -4.0), 5.5, Color(1, 1, 1, 1), 0.0)
-	# Wall banners hanging in the gaps between pilasters
-	var banner_ref: String = config.banner_texture if not config.banner_texture.is_empty() else "prop_banner"
-	_add_banner(Vector3(-2.7, 2.25, -4.88), 2.75)
-	_add_banner(Vector3(-6.3, 2.15, -4.88), 2.35)
-	_add_banner(Vector3(0.8, 2.15, -4.88), 2.35)
+	# Stone pillars at the back corners of the diorama
+	_add_decor_sprite("prop_pillar", Vector3(_wall_x_min + 0.72, 0.0, _wall_face_z + 0.85), 5.5, Color(1, 1, 1, 1), 0.0)
+	_add_decor_sprite("prop_pillar", Vector3(_wall_x_max - 0.72, 0.0, _wall_face_z + 0.85), 5.5, Color(1, 1, 1, 1), 0.0)
 
-	# Standing torches along the back wall with warm glow
-	var torch_xs: Array = [-10.2, -4.6, 2.4, 5.6]
-	for tx in torch_xs:
-		_add_decor_sprite("prop_torch", Vector3(tx, 0.0, -4.32), 3.1, Color.WHITE, 0.0)
-		var glow := SpriteFactory.billboard("fx_glow", Vector2(3.8, 3.8), Color(1.0, 0.62, 0.28, 0.4), true)
-		glow.position = Vector3(tx, 3.55, -4.15)
+	# Wall banners hanging in alternating bays between pilasters
+	for i in range(1, _n_back_bays, 2):
+		var bx: float = _wall_x_min + (float(i) + 0.5) * _back_bay_w
+		_add_banner(Vector3(bx, 1.95, _wall_face_z + 0.07), 2.45)
+
+	# Standing torches: every other back-wall pilaster plus evenly spaced side torches
+	var torch_positions: Array = []
+	for i in range(1, _n_back_bays, 2):
+		torch_positions.append({"pos": Vector3(_wall_x_min + float(i) * _back_bay_w, 0.0, _wall_face_z + 0.48), "side": 0.0})
+	for tz in [Z_MIN + 4.2, Z_MIN + 11.5, Z_MIN + 18.8]:
+		torch_positions.append({"pos": Vector3(_wall_x_min + 0.55, 0.0, tz), "side": -1.0})
+		torch_positions.append({"pos": Vector3(_wall_x_max - 0.55, 0.0, tz), "side": 1.0})
+	for entry in torch_positions:
+		var tp: Vector3 = entry["pos"]
+		var side: float = float(entry["side"])
+		_add_decor_sprite("prop_torch", tp, 3.1, Color.WHITE, 0.0)
+		var glow := SpriteFactory.billboard("fx_glow", Vector2(4.2, 4.2), Color(1.0, 0.62, 0.28, 0.4), true)
+		var light_pos: Vector3
+		if side == 0.0:
+			glow.position = Vector3(tp.x, 3.55, _wall_face_z + 0.82)
+			light_pos = Vector3(tp.x, 3.3, _wall_face_z + 1.5)
+		else:
+			glow.position = Vector3(tp.x - side * 0.35, 3.55, tp.z)
+			light_pos = Vector3(tp.x - side * 1.05, 3.3, tp.z)
 		decor_root.add_child(glow)
 		var light := OmniLight3D.new()
-		light.position = Vector3(tx, 3.4, -3.5)
+		light.position = light_pos
 		light.light_color = config.light_color.lerp(Color(1.0, 0.62, 0.3), 0.65)
 		light.light_energy = 2.4
-		light.omni_range = 8.5
+		light.omni_range = 9.0
 		light.omni_attenuation = 1.25
 		light.shadow_enabled = false
+		light.visible = false
 		decor_root.add_child(light)
+		_torch_lights.append({"node": light, "pos": light_pos})
 
-	# Theme props along the left margin and the back corners of the play field
+	# Theme props along the back wall bays and the side margins of the play field
 	var prop_heights := {
 		"prop_barrel": 1.65, "prop_crate": 1.5, "prop_gargoyle": 2.3, "prop_pillar": 4.2,
 		"prop_banner": 2.4, "prop_bookshelf": 3.1, "prop_cauldron": 1.55, "prop_throne": 3.0,
 		"prop_table": 1.45, "prop_weapons_rack": 1.85, "prop_bones": 0.95, "prop_gold_pile": 1.15,
 		"prop_alembic": 1.9, "prop_torch": 2.2,
 	}
-	var slots: Array = [
-		{"pos": Vector3(-11.3, 0.0, -1.85), "max_h": 2.45, "flip": false},
-		{"pos": Vector3(-11.25, 0.0, 1.0), "max_h": 2.2, "flip": false},
-		{"pos": Vector3(-11.3, 0.0, 3.65), "max_h": 2.2, "flip": false},
-		{"pos": Vector3(-6.3, 0.0, -4.12), "max_h": 1.72, "flip": false},
-		{"pos": Vector3(0.8, 0.0, -4.12), "max_h": 1.72, "flip": false},
-		{"pos": Vector3(4.0, 0.0, -4.12), "max_h": 1.9, "flip": true},
-	]
+	var slots: Array = []
+	# back wall even bays (skips the banner bays so props never cover banners)
+	for i in range(0, _n_back_bays, 2):
+		slots.append({"pos": Vector3(_wall_x_min + (float(i) + 0.5) * _back_bay_w, 0.0, _wall_face_z + 0.88), "max_h": 1.75, "flip": false})
+	# side margins
+	var side_z := [Z_MIN + 4.2, Z_MIN + 11.5, Z_MIN + 18.8]
+	for sIdx in side_z.size():
+		slots.append({"pos": Vector3(X_MIN - 0.72, 0.0, float(side_z[sIdx])), "max_h": 2.25, "flip": false})
+		slots.append({"pos": Vector3(X_MAX + 0.72, 0.0, float(side_z[sIdx])), "max_h": 2.25, "flip": true})
 	var usable_props: Array = []
 	for p in config.props:
 		if str(p) != "prop_banner" and str(p) != "prop_pillar" and str(p) != "prop_torch":
 			usable_props.append(str(p))
-	for i in range(mini(slots.size(), usable_props.size())):
-		var ref: String = str(usable_props[i])
-		if not prop_heights.has(ref):
-			continue
-		var slot: Dictionary = slots[i]
-		var h: float = minf(float(prop_heights[ref]), float(slot["max_h"]))
-		var node := _add_decor_sprite(ref, slot["pos"], h, Color.WHITE, 0.0, bool(slot["flip"]))
-		# soft contact shadow so props sit in the room
-		var sh := SpriteFactory.make_shadow(h * 0.66, h * 0.26, 0.55)
-		sh.position = slot["pos"] + Vector3(0, 0.03, 0)
-		decor_root.add_child(sh)
+	if not usable_props.is_empty():
+		for i in slots.size():
+			var ref: String = str(usable_props[i % usable_props.size()])
+			if not prop_heights.has(ref):
+				continue
+			var slot: Dictionary = slots[i]
+			var h: float = minf(float(prop_heights[ref]), float(slot["max_h"]))
+			_add_decor_sprite(ref, slot["pos"], h, Color.WHITE, 0.0, bool(slot["flip"]))
+			# soft contact shadow so props sit in the room
+			var sh := SpriteFactory.make_shadow(h * 0.66, h * 0.26, 0.55)
+			sh.position = slot["pos"] + Vector3(0, 0.03, 0)
+			decor_root.add_child(sh)
 
 	_build_ambient_particles()
+	_update_torch_lights()
 
 
 func _add_decor_sprite(tex_ref: String, pos: Vector3, height: float, tint: Color = Color.WHITE, y_off: float = 0.0, flip_h: bool = false) -> Sprite3D:
@@ -438,16 +943,21 @@ func _add_banner(pos: Vector3, height: float) -> void:
 
 func _build_ambient_particles() -> void:
 	var kind: String = config.ambient_particle
+	if _ambient_particles != null and is_instance_valid(_ambient_particles):
+		_ambient_particles.queue_free()
+	_ambient_particles = null
+	var view_w: float = _cam_half_w + 1.8
+	var view_d: float = _cam_half_depth + 2.2
 	var p := CPUParticles3D.new()
 	p.name = "AmbientParticles"
 	p.amount = 48
 	p.lifetime = 5.0
 	p.preprocess = 3.0
-	p.position = Vector3(-2.7, 3.0, 0.1)
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(8.6, 0.5, 4.4)
-	p.local_coords = true
+	p.emission_box_extents = Vector3(view_w, 0.5, view_d)
+	p.local_coords = false
 	p.one_shot = false
+	_ambient_base_y = 3.0
 	p.explosiveness = 0.0
 	p.randomness = 0.6
 	p.initial_velocity_min = 0.25
@@ -465,10 +975,10 @@ func _build_ambient_particles() -> void:
 	var col: Color = config.particle_color
 	match kind:
 		"rain":
-			p.amount = 120
+			p.amount = 130
 			p.lifetime = 1.3
-			p.position = Vector3(-2.7, 5.9, 0.2)
-			p.emission_box_extents = Vector3(9.5, 0.3, 5.2)
+			_ambient_base_y = 6.2
+			p.emission_box_extents = Vector3(view_w + 0.6, 0.3, view_d + 0.6)
 			p.direction = Vector3(0.12, -1, 0)
 			p.spread = 3.0
 			p.initial_velocity_min = 7.5
@@ -494,10 +1004,10 @@ func _build_ambient_particles() -> void:
 			mat.albedo_color = Color(col.r, col.g, col.b, 0.88)
 			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		"drips":
-			p.amount = 64
+			p.amount = 72
 			p.lifetime = 2.4
-			p.position = Vector3(-2.7, 4.4, 0.2)
-			p.emission_box_extents = Vector3(9.0, 0.2, 4.6)
+			_ambient_base_y = 4.4
+			p.emission_box_extents = Vector3(view_w, 0.2, view_d)
 			p.direction = Vector3(0, -1, 0)
 			p.spread = 5.0
 			p.initial_velocity_min = 1.2
@@ -510,10 +1020,10 @@ func _build_ambient_particles() -> void:
 			mat.albedo_color = Color(0.68, 0.86, 0.95, 0.5)
 			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		"motes":
-			p.amount = 42
+			p.amount = 46
 			p.lifetime = 6.0
-			p.position = Vector3(-2.7, 1.9, 0.1)
-			p.emission_box_extents = Vector3(9.0, 1.7, 4.6)
+			_ambient_base_y = 1.9
+			p.emission_box_extents = Vector3(view_w, 1.7, view_d)
 			p.direction = Vector3(0, 1, 0)
 			p.spread = 40.0
 			p.initial_velocity_min = 0.15
@@ -528,10 +1038,10 @@ func _build_ambient_particles() -> void:
 			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		_:
 			# embers / sparks
-			p.amount = 36
+			p.amount = 40
 			p.lifetime = 4.5
-			p.position = Vector3(-2.7, 1.4, 0.1)
-			p.emission_box_extents = Vector3(9.0, 1.0, 4.5)
+			_ambient_base_y = 1.4
+			p.emission_box_extents = Vector3(view_w, 1.0, view_d)
 			p.direction = Vector3(0, 1, 0)
 			p.spread = 35.0
 			p.initial_velocity_min = 0.2
@@ -547,7 +1057,28 @@ func _build_ambient_particles() -> void:
 	quad.material = mat
 	p.mesh = quad
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.position = Vector3(_cam_focus.x, _ambient_base_y, _cam_focus.z)
 	decor_root.add_child(p)
+	_ambient_particles = p
+
+
+## Keeps only the few torches nearest the follow camera lit (bounded WebGL light count).
+func _update_torch_lights() -> void:
+	if _torch_lights.is_empty():
+		return
+	var focus := Vector3(_cam_focus.x, 0.0, _cam_focus.z)
+	var ranked: Array = []
+	for entry in _torch_lights:
+		var node: OmniLight3D = entry["node"]
+		if not is_instance_valid(node):
+			continue
+		var p: Vector3 = entry["pos"]
+		var d: float = Vector2(p.x - focus.x, p.z - focus.z).length()
+		ranked.append({"node": node, "d": d})
+	ranked.sort_custom(func(a, b): return float(a["d"]) < float(b["d"]))
+	for i in ranked.size():
+		var node: OmniLight3D = ranked[i]["node"]
+		node.visible = i < CAMERA_LIGHT_COUNT and float(ranked[i]["d"]) < 24.0
 
 
 func _start_music() -> void:
@@ -564,10 +1095,19 @@ func _start_music() -> void:
 # ===========================================================================
 
 func _build_systems() -> void:
-	player = Janitor.new()
+	var janitor_scene := load("res://scenes/player/janitor.tscn") as PackedScene
+	if janitor_scene != null:
+		player = janitor_scene.instantiate() as Janitor
+	else:
+		player = Janitor.new()
 	player.name = "Janitor"
 	player.setup(self)
 	player.position = PLAYER_START
+	# debug-only teleport used for automated screenshots/tests: --debug-player=x,z
+	if GameManager.cli.has("debug-player"):
+		var pparts: PackedStringArray = str(GameManager.cli["debug-player"]).split(",")
+		if pparts.size() >= 2:
+			player.position = clamp_to_arena(Vector3(float(pparts[0]), 0.0, float(pparts[1])), 0.6)
 	entities_root.add_child(player)
 
 	modifier_manager = ModifierManager.new()
@@ -586,6 +1126,7 @@ func _build_systems() -> void:
 	add_child(hud)
 
 	player.recompute_stats()
+	var starting_chaos := modifier_manager.apply_starting_chaos(mini(GameManager.ng_plus_level, 3))
 	# only poll during the shift
 	var first_delay: float = float(GameManager.cli.get("first-poll", config.poll_interval))
 	if not GameManager.cli.has("first-poll") and str(GameManager.cli.get("start-phase", "")) == "poll":
@@ -605,8 +1146,17 @@ func _build_systems() -> void:
 		hud.show_banner(room_title, str(config.subtitle), config.accent_color, 2.4)
 	if is_infinite:
 		chat_director.emit_chat_line("chat, let's find out how long he lasts")
-	# prime first ambient line
+	elif GameManager.ng_plus_level > 0:
+		chat_director.emit_chat_line("NG+%d grind!! Fresh loop, same cursed castle." % GameManager.ng_plus_level)
+	if not starting_chaos.is_empty():
+		chat_director.emit_chat_line("NG+ CHAOS CHIPS: %s active at clock-in!" % ", ".join(starting_chaos))
 	chat_director.emit_chat_line("shift's starting, chat behave")
+	if GameManager.ng_plus_level > 0:
+		print("[NG_PLUS] level=%d enemy_hp=%.2f enemy_damage=%.2f reward=%.2f elite_weight=%.2f chaos_chips=%d" % [
+			GameManager.ng_plus_level, 1.0 + 0.65 * GameManager.ng_plus_level,
+			1.0 + 0.25 * GameManager.ng_plus_level, 1.0 + 0.20 * GameManager.ng_plus_level,
+			1.0 + minf(0.25, 0.05 * GameManager.ng_plus_level), starting_chaos.size(),
+		])
 
 
 func _initial_spawns() -> void:
@@ -703,16 +1253,40 @@ func _process_boss_phase(delta: float) -> void:
 func _update_camera(delta: float) -> void:
 	if camera == null:
 		return
+	# 1) Desired focus: player plus the HUD-safe anchor offset and a little look-ahead.
+	if player != null and is_instance_valid(player):
+		var desired := player.position + Vector3(_cam_anchor_offset.x, 0.0, _cam_anchor_offset.y)
+		var lead: Vector3 = player._move_smoothed * CAMERA_LOOKAHEAD
+		desired.x += lead.x
+		desired.z += lead.z
+		desired.x = clampf(desired.x, _cam_target_min.x, _cam_target_max.x)
+		desired.z = clampf(desired.z, _cam_target_min.y, _cam_target_max.y)
+		desired.y = 0.0
+		_cam_target = desired
+		if not _cam_initialized:
+			_cam_focus = desired
+			_cam_initialized = true
+		else:
+			var k := 1.0 - exp(-CAMERA_FOLLOW_SMOOTH * delta)
+			_cam_focus.x = lerpf(_cam_focus.x, desired.x, k)
+			_cam_focus.z = lerpf(_cam_focus.z, desired.z, k)
+			_cam_focus.y = 0.0
+	# 2) Follow camera translation (orthographic oblique view), plus screen shake.
+	_cam_base_pos = _cam_focus + CAMERA_OFFSET
+	camera.position = _cam_base_pos
+	camera.look_at(_cam_focus, Vector3.UP)
 	if _shake_time > 0.0 and GameManager.screen_shake_enabled():
 		_shake_time -= delta
-		var k := clampf(_shake_time / maxf(0.001, _shake_total), 0.0, 1.0)
-		var s := _shake_strength * k * 0.42
+		var sk := clampf(_shake_time / maxf(0.001, _shake_total), 0.0, 1.0)
+		var s := _shake_strength * sk * 0.42
 		var off := Vector3(rng.randf_range(-s, s), rng.randf_range(-s * 0.45, s * 0.45), rng.randf_range(-s * 0.55, s * 0.55))
 		camera.position = _cam_base_pos + off
-		if _shake_time <= 0.0:
-			camera.position = _cam_base_pos
-	else:
-		camera.position = _cam_base_pos
+	# 3) Ambient particles and nearby torch lights travel with the view.
+	if _ambient_particles != null and is_instance_valid(_ambient_particles):
+		_ambient_particles.position = Vector3(_cam_focus.x, _ambient_base_y, _cam_focus.z)
+	if _torch_sort_focus.distance_squared_to(_cam_focus) > 0.36:
+		_torch_sort_focus = _cam_focus
+		_update_torch_lights()
 
 
 func add_shake(amount: float) -> void:
@@ -755,14 +1329,24 @@ func enter_boss_phase() -> void:
 	_clear_telegraphs(false)
 	_clear_warning_lines()
 	_clear_beams()
-	# spawn boss
-	var spawn_pos := BOSS_SPAWN_A if player.position.z > -0.2 else BOSS_SPAWN_B
-	spawn_pos.x = clampf(player.position.x * 0.35 + (-2.5) * 0.65, X_MIN + 2.2, X_MAX - 2.2)
+	# spawn boss on the half of the arena opposite the player
+	var spawn_pos := BOSS_SPAWN_A if player.position.z > ARENA_CENTER.z else BOSS_SPAWN_B
+	spawn_pos.x = clampf(lerpf(player.position.x, ARENA_CENTER.x, 0.65), X_MIN + 2.2, X_MAX - 2.2)
 	spawn_pos = clamp_enemy(spawn_pos, 1.2)
 	boss = BOSS_SCENE.instantiate() as ArenaBoss
 	var hp_override: float = config.boss_hp
-	var hp_mult := (0.65 if short_shift else 1.0) * (0.85 if spotless_advantage else 1.0)
-	boss.setup(self, config.boss_id, spawn_pos, hp_override, config.enemy_damage_scale * (0.88 if short_shift else 1.0), hp_mult)
+	var ng_hp_mult := 1.0 + 0.65 * float(GameManager.ng_plus_level)
+	var ng_damage_mult := 1.0 + 0.25 * float(GameManager.ng_plus_level)
+	# Short Shift is 3:00 total (120 s shift + 60 s boss); the 7.8x larger arena adds approach
+	# and kiting time, so the short-preview boss is scaled down and its HP is capped so even
+	# the late-room bosses (up to 3600 HP) fit inside the 60 s overtime for any build.
+	var short_boss_mult := 1.0
+	var short_boss_dmg := 1.0
+	if short_shift:
+		short_boss_mult = minf(0.45, SHORT_BOSS_HP_CAP / maxf(1.0, hp_override))
+		short_boss_dmg = 0.8
+	var hp_mult := short_boss_mult * (0.85 if spotless_advantage else 1.0) * ng_hp_mult
+	boss.setup(self, config.boss_id, spawn_pos, hp_override, config.enemy_damage_scale * short_boss_dmg * ng_damage_mult, hp_mult)
 	entities_root.add_child(boss)
 	stats["peak_viewers"] = maxi(int(stats["peak_viewers"]), chat_director.peak_viewers)
 	AudioManager.play_music("boss")
@@ -812,7 +1396,7 @@ func on_boss_defeated(boss_node) -> void:
 	state = "victory_pending"
 	victory_timer = 1.35
 	stats["bosses_defeated"] = int(stats.get("bosses_defeated", 0)) + 1
-	var bpos: Vector3 = boss_node.position if boss_node != null else Vector3(-2.5, 0, 0)
+	var bpos: Vector3 = boss_node.position if boss_node != null else Vector3(ARENA_CENTER.x, 0.0, ARENA_CENTER.z)
 	boss = null
 	_clear_all_enemies()
 	_clear_projectiles()
@@ -823,6 +1407,7 @@ func on_boss_defeated(boss_node) -> void:
 	if player != null:
 		player.input_enabled = false
 		player.invuln = 99.0
+		player.play_victory()
 	spawn_burst_fx(bpos + Vector3(0, 1.6, 0), Color(1.0, 0.8, 0.35), 4.8)
 	spawn_ring_fx(bpos, 6.0, Color(1.0, 0.82, 0.4), 0.65)
 	spawn_ring_fx(bpos, 4.2, config.accent_color, 0.5)
@@ -1142,10 +1727,14 @@ func _update_wave_spawner(delta: float) -> void:
 	var pace: float = (0.76 + 0.46 * prog) * minf(1.42, room_factor) * spawn_mult
 	if (is_infinite and total_time < 45.0) or (not is_infinite and elapsed_shift < 45.0):
 		pace = minf(pace, 0.72)
+	# Bigger arena: wave pressure ramps sub-linearly once the opening is over.
+	var pressure_ramp: float = clampf(prog * 2.5, 0.0, 1.0)
+	pace *= lerpf(1.0, WAVE_DENSITY_MULT, pressure_ramp)
 	_wave_timer = clampf(1.65 / maxf(0.2, pace), 0.33, 2.2)
 	var budget: float = (1.55 + 3.75 * prog) * room_factor * 1.0
 	if (is_infinite and total_time < 45.0) or (not is_infinite and elapsed_shift < 45.0):
 		budget = minf(budget, 2.1)
+	budget *= 1.0 + (WAVE_DENSITY_MULT - 1.0) * 0.45 * pressure_ramp
 	# group spawn
 	var spent := 0.0
 	var spawned := 0
@@ -1153,6 +1742,7 @@ func _update_wave_spawner(delta: float) -> void:
 	var pressure_role_added := false
 	if prog > 0.32:
 		elite_chance = 0.035 + 0.065 * prog
+		elite_chance *= 1.0 + minf(0.25, 0.05 * float(GameManager.ng_plus_level))
 	var guard := 0
 	while spent < budget and guard < 12:
 		guard += 1
@@ -1220,25 +1810,28 @@ func _pick_from_pool(pool: Array) -> String:
 	return str(pool[pool.size() - 1].get("id", ""))
 
 
+## Picks an entry point on a ring just outside the current camera view so regular
+## enemies walk into frame from off-screen instead of crossing the whole big arena.
 func _pick_edge_spawn_pos(min_dist_from_player: float = 4.8) -> Vector3:
-	var best := Vector3(-2.5, 0.0, -4.5)
-	var best_d := -1.0
-	for i in 16:
-		# Spawn along one of the four borders of the play rectangle.
-		var side := rng.randi_range(0, 3)
-		var p: Vector3
-		match side:
-			0: p = Vector3(rng.randf_range(X_MIN + 0.8, X_MAX - 0.8), 0.0, Z_MIN + rng.randf_range(0.35, 1.3))
-			1: p = Vector3(rng.randf_range(X_MIN + 0.8, X_MAX - 0.8), 0.0, Z_MAX - rng.randf_range(0.35, 1.3))
-			2: p = Vector3(X_MIN + rng.randf_range(0.35, 1.3), 0.0, rng.randf_range(Z_MIN + 0.8, Z_MAX - 0.8))
-			_: p = Vector3(X_MAX - rng.randf_range(0.35, 1.3), 0.0, rng.randf_range(Z_MIN + 0.8, Z_MAX - 0.8))
+	var best := Vector3(ARENA_CENTER.x, 0.0, ARENA_CENTER.z + _cam_half_depth + 2.0)
+	best = clamp_enemy(best, 1.0)
+	var best_score := -INF
+	for i in 24:
+		var ang := rng.randf_range(0.0, TAU)
+		var rx := rng.randf_range(_cam_half_w + 1.5, _cam_half_w + 5.0)
+		var rz := rng.randf_range(_cam_half_depth + 1.3, _cam_half_depth + 4.2)
+		var raw := Vector3(_cam_focus.x + cos(ang) * rx, 0.0, _cam_focus.z + sin(ang) * rz)
+		var p := clamp_enemy(raw, 0.9)
+		var outside: bool = absf(p.x - _cam_focus.x) > _cam_half_w + 0.5 or absf(p.z - _cam_focus.z) > _cam_half_depth + 0.5
 		var d := _planar_dist(p, player.position) if player != null else 99.0
-		if d >= min_dist_from_player:
-			return clamp_enemy(p)
-		if d > best_d:
-			best_d = d
+		if outside and d >= min_dist_from_player:
+			return p
+		# Fallback prefers points that are still off-screen and as far from the player as possible.
+		var score := (3.0 if outside else 0.0) + minf(d, 12.0) * 0.3 + rng.randf() * 0.2
+		if score > best_score:
+			best_score = score
 			best = p
-	return clamp_enemy(best)
+	return best
 
 
 func _enemy_scaling_mods(extra: Dictionary = {}) -> Dictionary:
@@ -1250,16 +1843,16 @@ func _enemy_scaling_mods(extra: Dictionary = {}) -> Dictionary:
 		mods["xp"] = 1.0 + minf(1.0, total_time / 360.0 * 0.45)
 		mods["gold"] = 1.0 + minf(0.8, total_time / 360.0 * 0.3)
 	else:
-		mods["hp"] = config.enemy_hp_scale
-		mods["dmg"] = config.enemy_damage_scale
+		mods["hp"] = config.enemy_hp_scale * (1.0 + 0.65 * float(GameManager.ng_plus_level))
+		mods["dmg"] = config.enemy_damage_scale * (1.0 + 0.25 * float(GameManager.ng_plus_level))
 		mods["speed"] = config.enemy_speed_scale
 		if short_shift:
 			# Short Shift is a 3-minute showcase with no perks: slightly gentler combat.
 			mods["hp"] *= 0.92
 			mods["dmg"] *= 0.86
 		# Later rooms have tankier foes, so they also grant more XP/gold to keep pacing.
-		mods["xp"] = 1.0 + (config.enemy_hp_scale - 1.0) * 0.8
-		mods["gold"] = 1.0 + (config.enemy_hp_scale - 1.0) * 0.35
+		mods["xp"] = (1.0 + (config.enemy_hp_scale - 1.0) * 0.8) * (1.0 + 0.20 * float(GameManager.ng_plus_level))
+		mods["gold"] = (1.0 + (config.enemy_hp_scale - 1.0) * 0.35) * (1.0 + 0.20 * float(GameManager.ng_plus_level))
 	for k in extra.keys():
 		mods[k] = float(extra[k])
 	return mods
@@ -1296,20 +1889,47 @@ func spawn_boss_add(enemy_id: String, pos: Vector3) -> ArenaEnemy:
 # MESSES / CLEANING
 # ===========================================================================
 
+## Next playfield sector (round-robin over a 3 x 2 grid) for arena-wide dirt seeding.
+func _next_mess_sector_rect() -> Rect2:
+	var cells: int = MESS_SECTORS_X * MESS_SECTORS_Z
+	var idx: int = _mess_cursor % cells
+	_mess_cursor = (_mess_cursor + 1) % cells
+	var col: int = idx % MESS_SECTORS_X
+	var row: int = idx / MESS_SECTORS_X
+	var cw: float = _arena_w / float(MESS_SECTORS_X)
+	var cd: float = _arena_d / float(MESS_SECTORS_Z)
+	return Rect2(X_MIN + float(col) * cw, Z_MIN + float(row) * cd, cw, cd)
+
+
 func _spawn_mess(initial: bool = false) -> void:
 	if not is_infinite and clean_count + messes.size() >= config.mess_quota:
 		return
 	if messes.size() >= MAX_MESSES_ACTIVE:
 		return
+	# Most dirt lands near the player so the follow camera stays busy; the rest rotates
+	# across the arena sectors so the bigger floor still feels lived-in.
+	var near_player: bool = player != null and (initial or rng.randf() < MESS_NEAR_PLAYER_SHARE)
+	var sector := Rect2()
+	if not near_player:
+		sector = _next_mess_sector_rect()
+	var margin := 1.25
 	var pos := Vector3.ZERO
 	var found := false
-	for attempt in 18:
+	for attempt in 20:
 		if initial and player != null:
 			var angle: float = rng.randf_range(0.0, TAU)
-			var distance: float = rng.randf_range(3.0, 4.8)
-			pos = clamp_to_arena(player.position + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance))
+			var distance: float = rng.randf_range(3.2, 5.2)
+			pos = clamp_to_arena(player.position + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance * 0.82), 1.2)
+		elif near_player:
+			var angle2: float = rng.randf_range(0.0, TAU)
+			var distance2: float = rng.randf_range(MESS_NEAR_MIN, MESS_NEAR_MAX)
+			pos = clamp_to_arena(player.position + Vector3(cos(angle2) * distance2, 0.0, sin(angle2) * distance2 * 0.78), 1.2)
 		else:
-			pos = Vector3(rng.randf_range(X_MIN + 1.1, X_MAX - 1.1), 0.0, rng.randf_range(Z_MIN + 1.1, Z_MAX - 1.1))
+			pos = Vector3(
+				rng.randf_range(sector.position.x + margin, sector.end.x - margin),
+				0.0,
+				rng.randf_range(sector.position.y + margin, sector.end.y - margin)
+			)
 		if player != null and _planar_dist(pos, player.position) < (2.0 if initial else 2.6):
 			continue
 		var ok := true
@@ -1322,6 +1942,7 @@ func _spawn_mess(initial: bool = false) -> void:
 			break
 	if not found and not initial:
 		return
+	_mess_spawn_counter += 1
 	var radius := rng.randf_range(0.9, 1.2)
 	var holder := Node3D.new()
 	holder.position = pos + Vector3(0, 0.045, 0)
@@ -1557,7 +2178,9 @@ func spawn_enemy_projectile(origin: Vector3, dir: Vector3, spd: float, dmg: floa
 	fx_root.add_child(holder)
 	var glow := SpriteFactory.billboard("fx_glow", Vector2(1.25, 1.25), Color(color.r, color.g, color.b, 0.75), true)
 	holder.add_child(glow)
-	var core := SpriteFactory.billboard("fx_spark", Vector2(0.68, 0.68), color.lightened(0.25), false)
+	var core: Node3D = SpriteFactory.fx_model("fx_spark", 0.68)
+	if core == null:
+		core = SpriteFactory.billboard("fx_spark", Vector2(0.68, 0.68), color.lightened(0.25), false)
 	core.position = Vector3(0, 0, 0.01)
 	holder.add_child(core)
 	projectiles.append({
@@ -1621,13 +2244,19 @@ func spawn_telegraph(pos: Vector3, radius: float, delay: float, effect: String, 
 	var col: Color = color_override if color_override != null else Color(1.0, 0.4, 0.3, 0.82)
 	if data.has("color"):
 		col = data["color"]
-	var node := SpriteFactory.ground_quad("fx_telegraph", Vector2(radius * 2.2, radius * 2.2), Color(col.r, col.g, col.b, 0.86), true, 0.062)
+	var node: Node3D = null
+	var base_scale := 1.0
+	if SpriteFactory.has_fx_model("fx_telegraph"):
+		node = SpriteFactory.fx_model("fx_telegraph", radius * 2.2)
+		base_scale = radius * 2.2
+	if node == null:
+		node = SpriteFactory.ground_quad("fx_telegraph", Vector2(radius * 2.2, radius * 2.2), Color(col.r, col.g, col.b, 0.86), true, 0.062)
 	node.position = Vector3(pos.x, 0.062, pos.z)
 	fx_root.add_child(node)
 	telegraphs.append({
 		"node": node, "pos": Vector3(pos.x, 0.0, pos.z), "radius": radius, "remaining": delay, "total": delay,
 		"effect": effect, "data": data.duplicate(true), "color": col, "owner": str(data.get("owner", "boss")),
-		"phase": rng.randf() * TAU,
+		"phase": rng.randf() * TAU, "base_scale": base_scale,
 	})
 
 
@@ -1636,12 +2265,12 @@ func _update_telegraphs(delta: float) -> void:
 	while i < telegraphs.size():
 		var t: Dictionary = telegraphs[i]
 		t["remaining"] = float(t["remaining"]) - delta
-		var node: MeshInstance3D = t["node"]
+		var node: Node3D = t["node"]
 		if is_instance_valid(node):
 			var frac: float = clampf(1.0 - float(t["remaining"]) / maxf(0.01, float(t["total"])), 0.0, 1.0)
 			var pulse := 1.0 + 0.05 * sin(Time.get_ticks_msec() * 0.008 + float(t["phase"]))
-			node.scale = Vector3.ONE * (0.72 + 0.28 * frac) * pulse
-			node.transparency = clampf((1.0 - frac) * 0.25, 0.0, 0.25)
+			node.scale = Vector3.ONE * float(t.get("base_scale", 1.0)) * (0.72 + 0.28 * frac) * pulse
+			SpriteFactory.set_fx_transparency(node, clampf((1.0 - frac) * 0.25, 0.0, 0.25))
 		if float(t["remaining"]) <= 0.0:
 			if is_instance_valid(node):
 				node.queue_free()
@@ -1717,14 +2346,23 @@ func spawn_hazard(pos: Vector3, radius: float, duration: float, kind: String, te
 	var owner: String = str(opts.get("owner", "ambient"))
 	var additive := kind in ["lava", "acid"]
 	var tex := texture if not texture.is_empty() else "mess_acid"
-	var node := SpriteFactory.ground_quad(tex, Vector2(radius * 2.35, radius * 2.35), Color(color.r, color.g, color.b, 0.9), additive, 0.05)
-	node.position = Vector3(pos.x, 0.05, pos.z)
-	node.rotation.z = rng.randf_range(0.0, TAU)
+	var node: Node3D = null
+	var base_scale := 1.0
+	if SpriteFactory.has_fx_model(tex):
+		node = SpriteFactory.fx_model(tex, radius * 2.35)
+		base_scale = radius * 2.35
+	if node != null:
+		node.position = Vector3(pos.x, 0.0, pos.z)
+		node.rotation.y = rng.randf_range(0.0, TAU)
+	else:
+		node = SpriteFactory.ground_quad(tex, Vector2(radius * 2.35, radius * 2.35), Color(color.r, color.g, color.b, 0.9), additive, 0.05)
+		node.position = Vector3(pos.x, 0.05, pos.z)
+		node.rotation.z = rng.randf_range(0.0, TAU)
 	fx_root.add_child(node)
 	hazards.append({
 		"node": node, "pos": Vector3(pos.x, 0.0, pos.z), "radius": radius, "kind": kind, "dps": dps, "slow": slow,
 		"duration": duration, "remaining": duration, "total": duration, "owner": owner, "phase": rng.randf() * TAU,
-		"color": color, "pop": 0.0,
+		"color": color, "pop": 0.0, "base_scale": base_scale,
 	})
 
 
@@ -1733,7 +2371,7 @@ func _update_hazards(delta: float) -> void:
 	while i < hazards.size():
 		var h: Dictionary = hazards[i]
 		h["remaining"] = float(h["remaining"]) - delta
-		var node: MeshInstance3D = h["node"]
+		var node: Node3D = h["node"]
 		if float(h["remaining"]) <= 0.0:
 			if is_instance_valid(node):
 				node.queue_free()
@@ -1742,9 +2380,9 @@ func _update_hazards(delta: float) -> void:
 		if is_instance_valid(node):
 			var frac: float = clampf(float(h["remaining"]) / maxf(0.01, float(h["total"])), 0.0, 1.0)
 			var fade := clampf(frac * 6.0, 0.0, 1.0) * (0.86 + 0.08 * sin(Time.get_ticks_msec() * 0.005 + float(h["phase"])))
-			node.transparency = 1.0 - fade
+			SpriteFactory.set_fx_transparency(node, 1.0 - fade)
 			var pulse := 1.0 + 0.025 * sin(Time.get_ticks_msec() * 0.004 + float(h["phase"]))
-			node.scale = Vector3.ONE * pulse
+			node.scale = Vector3.ONE * float(h.get("base_scale", 1.0)) * pulse
 		if player and player.alive and is_combat_active():
 			var d := _planar_dist(h["pos"], player.position)
 			if d <= float(h["radius"]) * 0.9:
@@ -1988,6 +2626,13 @@ func _update_ambient_hazards(delta: float) -> void:
 			AudioManager.play_sfx("warn", 0.8, -6.0, 0.4)
 
 
+## Enemies far outside the follow view sprint back into the action.
+func enemy_catchup_mult(pos: Vector3, player_dist: float) -> float:
+	if player_dist > OFFSCREEN_CATCHUP_DIST and is_offscreen(pos, 0.5):
+		return OFFSCREEN_CATCHUP_MULT
+	return 1.0
+
+
 func _near_player_pos(min_d: float, max_d: float) -> Vector3:
 	var p := player.position
 	for attempt in 8:
@@ -2223,13 +2868,14 @@ func _planar_dist(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-func _add_transient(node: Node3D, life: float, scale0: float, scale1: float, fade_in: bool = false, spin_z: float = 0.0, y_start: float = 0.0, vel: Vector3 = Vector3.ZERO) -> void:
+func _add_transient(node: Node3D, life: float, scale0: float, scale1: float, fade_in: bool = false, spin_z: float = 0.0, y_start: float = 0.0, vel: Vector3 = Vector3.ZERO, spin_y: float = 0.0) -> void:
 	node.visible = true
-	node.transparency = 0.0 if fade_in else 0.0
+	SpriteFactory.set_fx_transparency(node, 0.0)
 	fx_root.add_child(node)
 	transients.append({
 		"node": node, "t": 0.0, "life": life, "s0": scale0, "s1": scale1, "fade_in": fade_in,
 		"spin": spin_z, "base_y": node.position.y, "vel": vel, "base_rot_z": node.rotation.z,
+		"spin_y": spin_y, "base_rot_y": node.rotation.y,
 	})
 	if transients.size() > 90:
 		var old: Dictionary = transients[0]
@@ -2244,16 +2890,18 @@ func _update_transients(delta: float) -> void:
 		var tr: Dictionary = transients[i]
 		tr["t"] = float(tr["t"]) + delta
 		var p: float = clampf(float(tr["t"]) / maxf(0.01, float(tr["life"])), 0.0, 1.0)
-		var node: MeshInstance3D = tr["node"]
+		var node: Node3D = tr["node"]
 		if not is_instance_valid(node):
 			transients.remove_at(i)
 			i -= 1
 			continue
 		var ease_p := 1.0 - pow(1.0 - p, 2.0)
 		node.scale = Vector3.ONE * lerpf(float(tr["s0"]), float(tr["s1"]), ease_p)
-		node.transparency = p if not bool(tr["fade_in"]) else maxf(0.0, 1.0 - p * 1.15)
+		SpriteFactory.set_fx_transparency(node, p if not bool(tr["fade_in"]) else maxf(0.0, 1.0 - p * 1.15))
 		if float(tr["spin"]) != 0.0:
 			node.rotation.z = float(tr["base_rot_z"]) + float(tr["spin"]) * p
+		if float(tr.get("spin_y", 0.0)) != 0.0:
+			node.rotation.y = float(tr.get("base_rot_y", 0.0)) + float(tr.get("spin_y", 0.0)) * p
 		var vel: Vector3 = tr["vel"]
 		if vel.length_squared() > 0.01:
 			node.position += vel * delta
@@ -2265,58 +2913,97 @@ func _update_transients(delta: float) -> void:
 
 
 func spawn_slash_fx(origin: Vector3, dir: Vector3, reach: float, tint: Color = Color(0.86, 0.74, 1.0, 0.95)) -> void:
-	var node := SpriteFactory.billboard("fx_slash", Vector2(1.0, 1.0), tint, true)
 	var ang := atan2(-dir.z, dir.x)
 	var pos := origin + dir * (reach * 0.2) + Vector3(0, 1.05, 0)
+	var size := 2.1 + reach * 0.18
+	# Optional 3D model: res://assets/models/fx/fx_slash.glb (falls back to 2D billboard).
+	if SpriteFactory.has_fx_model("fx_slash"):
+		var model := SpriteFactory.fx_model("fx_slash", size * 0.78)
+		if model != null:
+			model.position = pos
+			model.rotation = Vector3(0, 0, ang)
+			_add_transient(model, 0.2, size * 0.78, size * 1.04, false, 0.9, 0.0, Vector3(dir.x * 1.4, 0, dir.z * 1.4))
+			return
+	var node := SpriteFactory.billboard("fx_slash", Vector2(1.0, 1.0), tint, true)
 	node.position = pos
 	node.rotation = Vector3(0, 0, ang)
 	# scale is set by transient relative to base; bake size via scale0/1
-	var size := 2.1 + reach * 0.18
 	node.scale = Vector3.ONE * size * 0.72
 	node.rotation = Vector3(0, 0, ang)
 	_add_transient(node, 0.2, size * 0.72, size * 1.04, false, 0.9, 0.0, Vector3(dir.x * 1.4, 0, dir.z * 1.4))
 
 
 func spawn_spin_fx(pos: Vector3, radius: float) -> void:
-	var c := pos + Vector3(0, 0.12, 0)
-	var ring := SpriteFactory.billboard("fx_ring", Vector2(1, 1), Color(0.72, 0.6, 1.0, 0.85), true)
-	ring.position = c + Vector3(0, 0.05, 0)
-	ring.scale = Vector3(radius * 1.5, radius * 1.5, 1.0)
-	_add_transient(ring, 0.32, radius * 1.5, radius * 2.35, false, 2.8)
-	for i in 2:
-		var slash := SpriteFactory.billboard("fx_slash", Vector2(1, 1), Color(0.82, 0.7, 1.0, 0.95), true)
-		slash.position = pos + Vector3(0, 1.05, 0)
-		slash.rotation = Vector3(0, 0, i * PI)
-		_add_transient(slash, 0.32, radius * 0.95, radius * 1.32, false, 3.6 if i == 0 else -3.6)
+	if SpriteFactory.has_fx_model("fx_ring"):
+		var ring_model := SpriteFactory.fx_model("fx_ring", radius * 1.5)
+		if ring_model != null:
+			ring_model.position = pos + Vector3(0, 0.05, 0)
+			_add_transient(ring_model, 0.32, radius * 1.5, radius * 2.35, false, 0.0, 0.0, Vector3.ZERO, 2.8)
+	else:
+		var c := pos + Vector3(0, 0.12, 0)
+		var ring := SpriteFactory.billboard("fx_ring", Vector2(1, 1), Color(0.72, 0.6, 1.0, 0.85), true)
+		ring.position = c + Vector3(0, 0.05, 0)
+		ring.scale = Vector3(radius * 1.5, radius * 1.5, 1.0)
+		_add_transient(ring, 0.32, radius * 1.5, radius * 2.35, false, 2.8)
+	if SpriteFactory.has_fx_model("fx_slash"):
+		for i in 2:
+			var slash_model := SpriteFactory.fx_model("fx_slash", radius * 0.95)
+			if slash_model == null:
+				break
+			slash_model.position = pos + Vector3(0, 1.05, 0)
+			slash_model.rotation = Vector3(0, 0, i * PI)
+			_add_transient(slash_model, 0.32, radius * 0.95, radius * 1.32, false, 3.6 if i == 0 else -3.6)
+	else:
+		for i in 2:
+			var slash := SpriteFactory.billboard("fx_slash", Vector2(1, 1), Color(0.82, 0.7, 1.0, 0.95), true)
+			slash.position = pos + Vector3(0, 1.05, 0)
+			slash.rotation = Vector3(0, 0, i * PI)
+			_add_transient(slash, 0.32, radius * 0.95, radius * 1.32, false, 3.6 if i == 0 else -3.6)
 	var glow := SpriteFactory.billboard("fx_glow", Vector2(1, 1), Color(0.62, 0.45, 1.0, 0.55), true)
 	glow.position = pos + Vector3(0, 0.9, 0)
 	_add_transient(glow, 0.3, radius * 1.2, radius * 2.1)
 
 
 func spawn_slam_fx(pos: Vector3, radius: float) -> void:
-	var ring := SpriteFactory.billboard("fx_ring", Vector2(1, 1), Color(1.0, 0.82, 0.42, 0.92), true)
-	ring.position = pos + Vector3(0, 0.1, 0)
-	_add_transient(ring, 0.36, radius * 0.8, radius * 2.35, false, 0.6)
+	if SpriteFactory.has_fx_model("fx_ring"):
+		var ring_model := SpriteFactory.fx_model("fx_ring", radius * 0.8)
+		if ring_model != null:
+			ring_model.position = pos + Vector3(0, 0.06, 0)
+			_add_transient(ring_model, 0.36, radius * 0.8, radius * 2.35, false, 0.0, 0.0, Vector3.ZERO, 0.6)
+	else:
+		var ring := SpriteFactory.billboard("fx_ring", Vector2(1, 1), Color(1.0, 0.82, 0.42, 0.92), true)
+		ring.position = pos + Vector3(0, 0.1, 0)
+		_add_transient(ring, 0.36, radius * 0.8, radius * 2.35, false, 0.6)
 	var glow := SpriteFactory.billboard("fx_glow", Vector2(1, 1), Color(1.0, 0.76, 0.36, 0.62), true)
 	glow.position = pos + Vector3(0, 0.9, 0)
 	_add_transient(glow, 0.3, radius * 0.9, radius * 2.0)
 	for i in 6:
 		var ang := TAU * float(i) / 6.0 + rng.randf_range(-0.2, 0.2)
 		var d := Vector3(cos(ang), 0, sin(ang) * 0.65)
-		var star := SpriteFactory.billboard("fx_spark", Vector2(1, 1), Color(1.0, 0.86, 0.5, 0.95), true)
+		var star: Node3D = SpriteFactory.fx_model("fx_spark", 0.42)
+		if star == null:
+			star = SpriteFactory.billboard("fx_spark", Vector2(1, 1), Color(1.0, 0.86, 0.5, 0.95), true)
 		star.position = pos + d * radius * 0.45 + Vector3(0, 0.55, 0)
 		_add_transient(star, 0.34, 0.42, 0.62, false, 2.0, 0.0, d * 4.6)
 
 
 func spawn_soap_fx(pos: Vector3, scale: float = 1.0) -> void:
 	var off := Vector3(rng.randf_range(-0.35, 0.35), rng.randf_range(0.15, 0.9), rng.randf_range(-0.25, 0.25))
-	var b := SpriteFactory.billboard("fx_bubble", Vector2(1, 1), Color(0.86, 0.95, 1.0, 0.88), false)
-	b.position = pos + off
 	var sz := 0.62 * scale * rng.randf_range(0.7, 1.25)
+	var b: Node3D = SpriteFactory.fx_model("fx_bubble", sz * 0.5)
+	if b == null:
+		b = SpriteFactory.billboard("fx_bubble", Vector2(1, 1), Color(0.86, 0.95, 1.0, 0.88), false)
+	b.position = pos + off
 	_add_transient(b, rng.randf_range(0.32, 0.52), sz * 0.5, sz * 1.2, false, 0.0, 0.0, Vector3(rng.randf_range(-0.5, 0.5), 1.1, rng.randf_range(-0.25, 0.25)))
 
 
 func spawn_ring_fx(pos: Vector3, radius: float, color: Color, duration: float = 0.32) -> void:
+	if SpriteFactory.has_fx_model("fx_ring"):
+		var ring_model := SpriteFactory.fx_model("fx_ring", radius * 0.3)
+		if ring_model != null:
+			ring_model.position = pos + Vector3(0, 0.06, 0)
+			_add_transient(ring_model, duration, radius * 0.3, radius * 2.0, false, 0.0)
+			return
 	var ring := SpriteFactory.billboard("fx_ring", Vector2(1, 1), Color(color.r, color.g, color.b, 0.9), true)
 	ring.position = pos + Vector3(0, 0.16, 0)
 	_add_transient(ring, duration, radius * 0.3, radius * 2.0, false, 0.0)
@@ -2333,7 +3020,9 @@ func spawn_burst_fx(pos: Vector3, color: Color, size: float = 1.0) -> void:
 	for i in 4:
 		var ang := rng.randf_range(0.0, TAU)
 		var dir := Vector3(cos(ang), 0.35, sin(ang) * 0.6)
-		var spark := SpriteFactory.billboard("fx_spark", Vector2(1, 1), Color(color.r, color.g, color.b, 0.95), true)
+		var spark: Node3D = SpriteFactory.fx_model("fx_spark", 0.26 * size)
+		if spark == null:
+			spark = SpriteFactory.billboard("fx_spark", Vector2(1, 1), Color(color.r, color.g, color.b, 0.95), true)
 		spark.position = pos + dir * 0.25 * size
 		_add_transient(spark, rng.randf_range(0.25, 0.42), 0.26 * size, 0.46 * size, false, rng.randf_range(-3.0, 3.0), 0.0, dir * rng.randf_range(2.2, 4.4) * size)
 
@@ -2494,7 +3183,7 @@ func get_bot_move() -> Vector2:
 		var need := 1.35 + (0.6 if hp_frac < 0.5 else 0.0) + minf(0.5, 0.08 * float(close_count))
 		desired += repel.normalized() * need if repel.length() > 0.05 else Vector3.ZERO
 		# while kiting, bias toward arena center to avoid corners
-		var center := Vector3(-2.5, 0.0, 0.3)
+		var center := Vector3(ARENA_CENTER.x, 0.0, ARENA_CENTER.z)
 		var to_center := center - pos
 		if to_center.length() > 4.5:
 			desired += to_center.normalized() * 0.55
@@ -2576,7 +3265,7 @@ func get_bot_move() -> Vector2:
 		desired.z -= 1.0
 	if desired.length() < 0.05:
 		# drift gently toward the arena center if idle
-		var c := Vector3(-2.7, 0.0, 0.45) - pos
+		var c := Vector3(ARENA_CENTER.x, 0.0, ARENA_CENTER.z) - pos
 		if c.length() > 1.0 and not boss_targeting:
 			desired = c.normalized() * 0.35
 	if desired.length() > 1.0:
@@ -2610,7 +3299,7 @@ func get_bot_dash_dir() -> Vector3:
 			dm.y = 0.0
 			if dm.length() > 0.1:
 				return dm.normalized()
-		return Vector3(-2.5 - pos.x, 0.0, 0.5 - pos.z).normalized()
+		return Vector3(ARENA_CENTER.x - pos.x, 0.0, ARENA_CENTER.z - pos.z).normalized()
 	danger.y = 0.0
 	# steer dash away from enemies but not into walls
 	var dir := danger.normalized()

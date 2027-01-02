@@ -108,6 +108,16 @@ var _last_hp: float = -1.0
 var confetti: Array = []
 var confetti_layer: Control
 
+# off-screen edge markers (boss / remaining dirt)
+const EDGE_MARKER_RECT := Rect2(32, 196, 1446, 724)
+class EdgeMarkerLayer extends Control:
+	var hud = null
+	func _draw() -> void:
+		if hud != null:
+			hud._draw_edge_markers(self)
+var _edge_layer: EdgeMarkerLayer = null
+var _edge_icon_tex: Dictionary = {}
+
 # overlays
 var upgrade_overlay: Control
 var upgrade_title: Label
@@ -288,6 +298,7 @@ func _build_ui() -> void:
 	_build_boss_bar()
 	_build_hint()
 	_build_banner_and_toast()
+	_build_edge_markers()
 
 	overlay_root = Control.new()
 	overlay_root.position = Vector2.ZERO
@@ -734,6 +745,7 @@ func _process(delta: float) -> void:
 	_update_hurt_flash(delta)
 	_update_confetti(delta)
 	_refresh_overlay_visibility()
+	_update_edge_markers()
 	if GameManager.cli.has("debug-pause-at") and not _dbg_pause_done and arena.total_time >= float(GameManager.cli["debug-pause-at"]) and (arena.state == "shift" or arena.state == "boss"):
 		_dbg_pause_done = true
 		_open_pause()
@@ -1252,6 +1264,128 @@ func _refresh_overlay_visibility() -> void:
 
 
 # ===========================================================================
+# OFF-SCREEN EDGE MARKERS (big arena)
+# ===========================================================================
+
+func _build_edge_markers() -> void:
+	_edge_icon_tex = {
+		"skull": load(UI_TEX["skull"]),
+		"dirt": load(UI_TEX["dirt"]),
+	}
+	_edge_layer = EdgeMarkerLayer.new()
+	_edge_layer.position = Vector2.ZERO
+	_edge_layer.size = Vector2(1920, 1080)
+	_edge_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_edge_layer.hud = self
+	_edge_layer.visible = false
+	root.add_child(_edge_layer)
+
+
+func _update_edge_markers() -> void:
+	if _edge_layer == null:
+		return
+	var any_overlay: bool = _upgrade_open or _pause_open or _result_shown or victory_instance != null
+	var active: bool = arena != null and (arena.state == "shift" or arena.state == "boss" or arena.state == "victory_pending")
+	_edge_layer.visible = active and not any_overlay
+	if _edge_layer.visible:
+		_edge_layer.queue_redraw()
+
+
+## Maps a ground position to the 1920 x 1080 HUD design space using the orthographic follow camera.
+func _world_to_design(world_pos: Vector3) -> Vector2:
+	var cam: Camera3D = arena.camera if arena != null else null
+	if cam == null:
+		return Vector2(960.0, 540.0)
+	var rel: Vector3 = world_pos - cam.global_position
+	var half_h: float = cam.size * 0.5
+	var half_w: float = half_h * (1920.0 / 1080.0)
+	return Vector2(
+		960.0 + rel.dot(cam.global_transform.basis.x) / half_w * 960.0,
+		540.0 - rel.dot(cam.global_transform.basis.y) / half_h * 540.0
+	)
+
+
+func _edge_marker_entries() -> Array:
+	var out: Array = []
+	if arena == null:
+		return out
+	var r: Rect2 = EDGE_MARKER_RECT
+	if arena.state == "boss" or arena.state == "victory_pending":
+		var b = arena.boss
+		if b != null and is_instance_valid(b) and b.alive:
+			var bscreen: Vector2 = _world_to_design(b.position)
+			if not r.has_point(bscreen):
+				out.append({"screen": bscreen, "color": Color("#ff7a59"), "icon": "skull", "label": "BOSS"})
+	if arena.state == "shift":
+		var pp: Vector3 = player.position if player != null else Vector3.ZERO
+		var best_screen = null
+		var best_d := INF
+		var offscreen := 0
+		for m in arena.messes:
+			if not is_instance_valid(m.get("node")):
+				continue
+			var mscreen: Vector2 = _world_to_design(m["pos"])
+			if r.has_point(mscreen):
+				continue
+			offscreen += 1
+			var mp: Vector3 = m["pos"]
+			var d: float = Vector2(mp.x - pp.x, mp.z - pp.z).length()
+			if d < best_d:
+				best_d = d
+				best_screen = mscreen
+		if best_screen != null:
+			out.append({
+				"screen": best_screen,
+				"color": Color("#f5b53b"),
+				"icon": "dirt",
+				"label": "DIRT" if offscreen <= 1 else "DIRT x%d" % offscreen,
+			})
+	return out
+
+
+func _draw_edge_markers(canvas: Control) -> void:
+	if canvas == null:
+		return
+	var r: Rect2 = EDGE_MARKER_RECT
+	var center: Vector2 = r.get_center()
+	var radius := 24.0
+	for e in _edge_marker_entries():
+		var dir: Vector2 = e["screen"] - center
+		if dir.length() < 1.0:
+			continue
+		dir = dir.normalized()
+		# Intersect the ray with the safe-rectangle border, then pull the badge inward so
+		# the arrow tip points right at the target direction without crossing the edge.
+		var t_x: float = (r.size.x * 0.5) / maxf(absf(dir.x), 0.0001)
+		var t_y: float = (r.size.y * 0.5) / maxf(absf(dir.y), 0.0001)
+		var edge_point: Vector2 = center + dir * minf(t_x, t_y)
+		var pos: Vector2 = edge_point - dir * (radius + 12.0)
+		var col: Color = e["color"]
+		var perp := Vector2(-dir.y, dir.x)
+		var tip: Vector2 = pos + dir * (radius + 16.0)
+		var left: Vector2 = pos + dir * (radius + 1.0) + perp * 11.0
+		var right: Vector2 = pos + dir * (radius + 1.0) - perp * 11.0
+		canvas.draw_colored_polygon(PackedVector2Array([tip, left, right]), col)
+		canvas.draw_circle(pos, radius + 3.5, Color(0.05, 0.035, 0.09, 0.92))
+		canvas.draw_circle(pos, radius, Color(col.r, col.g, col.b, 0.24))
+		canvas.draw_arc(pos, radius, 0.0, TAU, 32, col, 3.0, true)
+		var tex: Texture2D = _edge_icon_tex.get(str(e["icon"]), null)
+		if tex != null:
+			canvas.draw_texture_rect(tex, Rect2(pos - Vector2(15.0, 15.0), Vector2(30.0, 30.0)), false)
+		# Label pill pulled inward from the badge toward the playfield center.
+		var text: String = str(e["label"])
+		var fsize := 22
+		var tw: float = font_heading.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		var label_pos: Vector2 = pos - dir * (radius + 26.0 + tw * 0.5)
+		label_pos.x = clampf(label_pos.x, r.position.x + tw * 0.5 + 12.0, r.end.x - tw * 0.5 - 12.0)
+		label_pos.y = clampf(label_pos.y, r.position.y + 18.0, r.end.y - 18.0)
+		var pill := Rect2(label_pos - Vector2(tw * 0.5 + 12.0, 17.0), Vector2(tw + 24.0, 34.0))
+		canvas.draw_rect(pill, Color(0.05, 0.035, 0.09, 0.9), true)
+		canvas.draw_rect(pill, Color(col.r, col.g, col.b, 0.8), false, 2.0)
+		canvas.draw_string(font_heading, Vector2(label_pos.x - tw * 0.5, label_pos.y + 8.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color.WHITE)
+
+
+# ===========================================================================
 # RESULTS / ENDING
 # ===========================================================================
 
@@ -1318,6 +1452,8 @@ func show_room_clear(result: Dictionary, stats: Dictionary) -> void:
 	result_subtitle.text = "%s has been mopped. The floor sparkles. Chat is furious." % str(config.boss_name)
 	var peak: int = int(stats.get("peak_viewers", 0))
 	var extra := "Peak viewers %s  ·  Elites %d  ·  %s" % [_fmt_viewers(peak), int(stats.get("elites_killed", 0)), "Spotless bonus earned!" if bool(stats.get("perfect_clean", false)) else "Boss defeated in overtime."]
+	if int(result.get("overclock_rank", 0)) > 0:
+		extra += "  ·  NG+ Overclock Rank %d" % int(result["overclock_rank"])
 	result_info_label.text = extra
 	result_info_label.position.y = 440 if is_short else 514
 	result_info_label.size.y = 70

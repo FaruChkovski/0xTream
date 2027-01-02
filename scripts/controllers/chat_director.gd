@@ -106,9 +106,11 @@ func setup(arena_node, interval: float, duration: float, base_viewers: int) -> v
 	arena = arena_node
 	poll_interval = interval
 	poll_duration = duration
-	viewer_base = base_viewers
-	viewer_count = int(base_viewers * 0.85)
-	viewer_target = base_viewers
+	var ng_level := maxi(0, GameManager.ng_plus_level)
+	var hype_mult := 1.0 if ng_level == 0 else 1.5 * float(ng_level)
+	viewer_base = int(round(float(base_viewers) * hype_mult))
+	viewer_count = int(float(viewer_base) * 0.85)
+	viewer_target = viewer_base
 	peak_viewers = viewer_count
 	time_to_next_poll = interval
 	rng.seed = 0xC0FFEE + Time.get_ticks_msec()
