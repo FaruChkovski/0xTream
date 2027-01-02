@@ -200,6 +200,9 @@ func _build() -> void:
 	var perfect_txt := "Spotless bonus earned on at least one room. The mop remembers."
 	if int(stats_data.get("bosses_defeated", 0)) >= 7:
 		perfect_txt = "All seven bosses mopped. Chat has filed a formal complaint."
+	var oc_total: int = GameManager.get_total_overclock_ranks()
+	if oc_total > 0:
+		perfect_txt += "  ·  Overclock ranks %d/%d" % [oc_total, GameData.PERKS.size() * GameManager.MAX_OVERCLOCK_RANK]
 	_lbl(left, perfect_txt, Vector2(34, 548), Vector2(782, 34), false, 20, C_GOLD_LIGHT, HORIZONTAL_ALIGNMENT_CENTER, 0, true)
 
 	# right: credits + stamp

@@ -352,6 +352,9 @@ func _refresh_spotlight() -> void:
 		var prev_cfg: RoomConfig = room_configs[maxi(0, cfg.index - 2)]
 		status = "LOCKED FOR NG+%d  ·  Clear %s (or preview below)" % [GameManager.ng_plus_level, prev_cfg.display_name]
 		spotlight_refs["status"].add_theme_color_override("font_color", C_RED)
+	var oc_rank: int = GameManager.get_overclock_rank(cfg.id)
+	if oc_rank > 0 and (cleared.has(cfg.id) or is_unlocked):
+		status += "  ·  OC RANK %d/%d" % [oc_rank, GameManager.MAX_OVERCLOCK_RANK]
 	spotlight_refs["status"].text = status
 	if is_unlocked:
 		primary_btn.disabled = false
@@ -408,6 +411,12 @@ func _rebuild_room_rows() -> void:
 			sub += "  ·  cleared"
 		var sub_lbl := _lbl(b, sub, Vector2(98, 48), Vector2(560, 28), false, 17, C_MUTED)
 		sub_lbl.clip_text = true
+		# overclock rank badge + hover tooltip with the scaled perk bonus
+		var oc_rank: int = GameManager.get_overclock_rank(cfg.id)
+		if oc_rank > 0:
+			sub_lbl.size = Vector2(326, 28)
+			_lbl(b, "OVERCLOCK %d/%d" % [oc_rank, GameManager.MAX_OVERCLOCK_RANK], Vector2(430, 50), Vector2(222, 26), true, 15, C_PURPLE_LIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+			b.tooltip_text = "Overclock rank %d/%d — %s" % [oc_rank, GameManager.MAX_OVERCLOCK_RANK, GameManager.get_overclock_bonus_text(cfg.id)]
 		# right status
 		var stat_text := ""
 		var stat_col := C_MUTED
@@ -515,7 +524,7 @@ func _build_modals() -> void:
 		["02", "LIVE CHAT · EVERY 60 SECONDS", "Your viewers are simulated, relentless, and not on your side. Chat votes on three modifiers: buffs, monster swarms, or pranks like Floor is Lava. Polls last 8 seconds and gameplay never pauses. Active modifiers are shown under the timer.", C_PURPLE_LIGHT],
 		["03", "BOSS OVERTIME · 8:00 – 10:00", "Regular waves stop, temporary chat hazards are swept away and chat is muted. The Room Boss spawns with a 2:00 closing time. Dodge telegraphed attacks, survive phase two at half health (60% in NG+), and mop the boss before time runs out to unlock the next room and a permanent perk.", C_ORANGE],
 		["04", "MOVE, AIM & ATTACK", "WASD / arrows / left stick moves; aim with the mouse. Left-click = 3-hit Mop Combo. Right-click = 2-hit Bucket Combo (bash, then shockwave + shield). Q = Mop Spin, E = Bucket Slam, SPACE = Soap Dash. ESC pauses.", C_CYAN],
-		["05", "MODE 08 · 0xTREAM INFINITE & SHORT SHIFT", "Mode 8 has no closing time: chat votes every 45 seconds, chaos modifiers stack (up to 12 chaos stacks), and the arena shuffles theme every 60 seconds. Short Shift is a 3:00 preview of any room with no unlocks. Defeat The Demon CEO to unlock NG+, with fresh room progress, scaling, starting chaos chips, and perk overclocks.", C_GOLD_LIGHT],
+		["05", "MODE 08 · 0xTREAM INFINITE & SHORT SHIFT", "Mode 8 has no closing time: chat votes every 45 seconds, chaos modifiers stack (up to 12 chaos stacks), and the arena shuffles theme every 60 seconds. Short Shift is a 3:00 preview of any room with no unlocks. Defeat The Demon CEO to unlock NG+, with fresh room progress, scaling, starting chaos chips, and perk overclocks (ranks 1-5, shown on the room board and clear screen). Bosses use the whole arena: cross-arena charges, edge summons, laser grids and quadrant rain — read the telegraphed lanes.", C_GOLD_LIGHT],
 	]
 	var y := 138
 	for i in sections.size():

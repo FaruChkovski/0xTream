@@ -569,6 +569,13 @@ func _mouse_aim_point() -> Variant:
 
 func _aim_direction() -> Vector3:
 	if arena.bot_enabled:
+		# Boss Overtime: keep the combo pointed at the boss when it is in reach range so
+		# summoned adds cannot steal the whole damage window.
+		if arena.boss != null and is_instance_valid(arena.boss) and arena.boss.alive:
+			var bd: Vector3 = arena.boss.position - position
+			bd.y = 0.0
+			if bd.length() > 0.05 and bd.length() <= 6.2:
+				return bd.normalized()
 		var target = arena.find_nearest_target(position, 9.0)
 		if target != null:
 			var td: Vector3 = target.position - position

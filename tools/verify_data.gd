@@ -70,13 +70,33 @@ func _init() -> void:
 				found = true
 		if not found:
 			errors.append("no enemy uses archetype " + vid)
+	var boss_abilities: Array[String] = ["slam", "charge", "radial", "summon", "rain", "laser", "pull", "cross_charge", "quad_rain", "edge_summon", "magnet_burst", "laser_grid"]
+	var arena_abilities: Array[String] = ["cross_charge", "quad_rain", "edge_summon", "magnet_burst", "laser_grid"]
 	for bid in GameData.BOSSES.keys():
 		var b: Dictionary = GameData.BOSSES[bid]
 		if not FileAccess.file_exists("res://assets/sprites/%s.png" % b.sprite):
 			errors.append("boss %s sprite missing" % bid)
 		for ab in b.abilities:
-			if not ab in ["slam", "charge", "radial", "summon", "rain", "laser", "pull"]:
+			if not ab in boss_abilities:
 				errors.append("boss %s has unknown ability %s" % [bid, ab])
+		var p2: Array = b.get("phase2_abilities", [])
+		for ab in p2:
+			if not ab in boss_abilities:
+				errors.append("boss %s has unknown phase2 ability %s" % [bid, ab])
+		var has_arena_scale := false
+		for ab in b.abilities:
+			if ab in arena_abilities:
+				has_arena_scale = true
+		for ab in p2:
+			if ab in arena_abilities:
+				has_arena_scale = true
+		if not has_arena_scale:
+			errors.append("boss %s has no arena-scale ability" % bid)
+		if str(b.get("arena_mechanic", "")).is_empty():
+			errors.append("boss %s missing arena_mechanic" % bid)
+		var trail := str(b.get("charge_trail", ""))
+		if not trail.is_empty() and not trail in ["mud", "grease", "oil"]:
+			errors.append("boss %s has unknown charge_trail %s" % [bid, trail])
 		for sp in b.summon_pool:
 			if not GameData.ENEMIES.has(sp):
 				errors.append("boss %s summon pool unknown enemy %s" % [bid, sp])

@@ -71,6 +71,19 @@ var _intro_scale: float = 0.55
 var _recover_time: float = 0.5
 var _dead_handled: bool = false
 var _stagger_left: float = 0.0
+# --- arena-scale mechanics (v1.0: cross_charge / quad_rain / edge_summon / magnet_burst / laser_grid)
+var charge_trail: String = ""
+var arena_mechanic: String = ""
+var _charge_speed: float = 14.5
+var _charge_trail_timer: float = 0.0
+var _charge_leg_length: float = 0.0
+var _charge_from_cross: bool = false
+var _rain_mode: String = "player"
+var _rain_interval: float = 0.23
+var _quad_offset: int = 0
+var _edge_points: Array = []
+var _pull_burst_count: int = 0
+var _pull_speed: float = 3.5
 
 
 func setup(arena_node, id: String, pos: Vector3, hp_override: float, dmg_mult: float, hp_mult: float) -> void:
@@ -90,6 +103,18 @@ func setup(arena_node, id: String, pos: Vector3, hp_override: float, dmg_mult: f
 	rain_hazard = str(def.get("rain_hazard", "slow"))
 	accent = def.get("accent", Color(0.7, 0.5, 0.98))
 	hazard_color = def.get("hazard_color", Color(0.4, 0.8, 0.3))
+	charge_trail = str(def.get("charge_trail", ""))
+	arena_mechanic = str(def.get("arena_mechanic", ""))
+	_charge_speed = 14.5
+	_charge_trail_timer = 0.0
+	_charge_leg_length = 0.0
+	_charge_from_cross = false
+	_rain_mode = "player"
+	_rain_interval = 0.23
+	_quad_offset = 0
+	_edge_points.clear()
+	_pull_burst_count = 0
+	_pull_speed = 3.5
 	damage_scale = dmg_mult
 	max_hp = (hp_override if hp_override > 0.0 else float(def.get("hp", 1400.0))) * hp_mult
 	hp = max_hp
@@ -533,10 +558,24 @@ func _begin_ability(name: String, player: Janitor, dir_to_player: Vector3) -> vo
 			action_timer = 0.82
 			_charge_dir = dir_to_player
 			_charge_hit = false
+			_charge_speed = 14.5
+			_charge_from_cross = false
+			_charge_leg_length = 14.0
 			arena.spawn_warning_line(position + _charge_dir * 0.4, _charge_dir, 14.0, radius * 1.7, 0.82, Color(accent.r, accent.g, accent.b, 0.62))
 			if sprite:
 				sprite.flip_h = _charge_dir.x < 0.0
 			AudioManager.play_sfx("warn", 1.0, -3.0, 0.2)
+		"cross_charge":
+			action_timer = 0.86
+			_charge_dir = dir_to_player
+			_charge_hit = false
+			_charge_from_cross = true
+			_charge_speed = 22.0
+			_charge_leg_length = _distance_to_wall(position, _charge_dir)
+			arena.spawn_warning_line(position + _charge_dir * 0.4, _charge_dir, maxf(3.0, _charge_leg_length), radius * 1.85, 0.86, Color(accent.r, accent.g, accent.b, 0.76))
+			if sprite:
+				sprite.flip_h = _charge_dir.x < 0.0
+			AudioManager.play_sfx("warn", 0.9, -2.0, 0.2)
 		"radial":
 			action_timer = 0.72
 			var pdata := {"color": Color(accent.r, accent.g, accent.b, 0.8)}
@@ -550,14 +589,39 @@ func _begin_ability(name: String, player: Janitor, dir_to_player: Vector3) -> vo
 			AudioManager.play_sfx("warn", 0.9, -5.0, 0.2)
 		"rain":
 			action_timer = 0.42
+		"quad_rain":
+			action_timer = 0.48
+			_rain_mode = "quad"
+			arena.spawn_telegraph(position, radius + 1.8, 0.48, "visual", {"color": Color(accent.r, accent.g, accent.b, 0.45)}, accent)
+			AudioManager.play_sfx("warn", 0.95, -4.0, 0.2)
+		"edge_summon":
+			action_timer = 0.78
+			_build_edge_points(player)
+			_model_play_action("Summon", 2, 1.0, 1.3)
+			for ep in _edge_points:
+				arena.spawn_telegraph(ep, 1.75, 0.78, "visual", {"color": Color(accent.r, accent.g, accent.b, 0.8), "owner": "boss"}, accent)
+			AudioManager.play_sfx("warn", 0.95, -4.0, 0.2)
 		"laser":
 			action_timer = 0.9
 			_spawn_laser_beams()
 			AudioManager.play_sfx("warn", 0.75, -2.0, 0.2)
+		"laser_grid":
+			action_timer = 0.95
+			_spawn_laser_grid()
+			AudioManager.play_sfx("warn", 0.72, -2.0, 0.2)
 		"pull":
 			action_timer = 0.62
+			_pull_speed = 3.5
+			_pull_burst_count = 0
 			arena.spawn_warning_line(position, dir_to_player, maxf(2.0, (player.position - position).length()), 1.1, 0.62, Color(accent.r, accent.g, accent.b, 0.5))
 			AudioManager.play_sfx("warn", 1.2, -4.0, 0.2)
+		"magnet_burst":
+			action_timer = 0.7
+			_pull_speed = 4.2
+			_pull_burst_count = 12 + (4 if phase == 2 else 0)
+			_model_play_action("Summon", 2, 1.0, 0.7)
+			arena.spawn_warning_line(position, dir_to_player, maxf(2.0, (player.position - position).length()), radius * 1.5, 0.7, Color(accent.r, accent.g, accent.b, 0.58))
+			AudioManager.play_sfx("warn", 1.15, -3.0, 0.2)
 
 
 func _execute_ability(player: Janitor, dir_to_player: Vector3, dist: float) -> void:
@@ -571,7 +635,14 @@ func _execute_ability(player: Janitor, dir_to_player: Vector3, dist: float) -> v
 			action = "charge"
 			action_timer = 0.5
 			_charge_hit = false
+			_charge_speed = 14.5
+			_charge_from_cross = false
 			_charge_dir = dir_to_player if dist > 0.1 else _charge_dir
+		"cross_charge":
+			action = "charge"
+			action_timer = clampf(_charge_leg_length / 22.0, 0.18, 1.08)
+			_charge_hit = false
+			_charge_trail_timer = 0.0
 		"radial":
 			var count := 10 + (4 if phase == 2 else 0)
 			var offset: float = arena.rng.randf_range(0.0, TAU)
@@ -596,47 +667,92 @@ func _execute_ability(player: Janitor, dir_to_player: Vector3, dist: float) -> v
 			arena.add_shake(0.15)
 			action = "recover"
 			action_timer = 0.5
+		"edge_summon":
+			for ep in _edge_points:
+				var eid2: String = str(summon_pool[arena.rng.randi_range(0, summon_pool.size() - 1)])
+				arena.spawn_boss_add(eid2, ep)
+				arena.spawn_burst_fx(ep + Vector3(0, 0.45, 0), accent, 1.0)
+			arena.add_shake(0.22)
+			action = "recover"
+			action_timer = 0.55
 		"rain":
 			action = "rain"
+			_rain_mode = "player"
+			_rain_interval = 0.23
+			_quad_offset = 0
 			_rain_count = 8 + (3 if phase == 2 else 0)
 			_rain_left = _rain_count
 			_rain_timer = 0.05
-			action_timer = float(_rain_count) * 0.23 + 0.5
+			action_timer = float(_rain_count) * _rain_interval + 0.5
+		"quad_rain":
+			action = "rain"
+			_rain_mode = "quad"
+			_rain_interval = 0.15
+			_quad_offset = arena.rng.randi_range(0, 3)
+			_rain_count = 8 + (4 if phase == 2 else 0)
+			_rain_left = _rain_count
+			_rain_timer = 0.05
+			action_timer = float(_rain_count) * _rain_interval + 0.55
 		"laser":
 			action = "recover"
 			action_timer = 0.58
 			_model_play_action("Attack", 2, 1.0, 0.58)
+		"laser_grid":
+			action = "recover"
+			action_timer = 0.62
+			_model_play_action("Attack", 2, 1.0, 0.62)
 		"pull":
 			action = "pull"
 			action_timer = 0.8
+			_pull_hit = false
+			_pull_speed = 3.5
+			_pull_burst_count = 0
+		"magnet_burst":
+			action = "pull"
+			action_timer = 0.95
 			_pull_hit = false
 
 
 func _process_charge(delta: float, player: Janitor, dist: float) -> void:
 	action_timer -= delta
 	var before := position
-	position += _charge_dir * 14.5 * delta
+	position += _charge_dir * _charge_speed * delta
 	position = arena.clamp_enemy(position, radius * 0.4)
 	if not _charge_hit and (player.position - position).length() <= radius + 1.05:
 		_charge_hit = true
-		player.take_damage(_scaled(22.0))
+		player.take_damage(_scaled(22.0 if not _charge_from_cross else 16.0))
 		arena.add_shake(0.22)
+	# Arena-scale cross charge: the long dash paints a slow trail behind the boss.
+	if _charge_from_cross and charge_trail != "":
+		_charge_trail_timer -= delta
+		if _charge_trail_timer <= 0.0:
+			_charge_trail_timer = 0.17
+			var trail_slow := 0.58 if charge_trail != "oil" else 0.62
+			arena.spawn_hazard(position, 1.55, 4.2, charge_trail, "mess_%s" % charge_trail, Color.WHITE, {"dps": 0.0, "slow": trail_slow, "owner": "boss"})
 	if action_timer <= 0.0 or (position - before).length() < 0.01:
+		var was_cross := _charge_from_cross
 		action = "recover"
 		action_timer = 0.6
 		arena.add_shake(0.16)
 		arena.spawn_ring_fx(position, radius + 0.8, accent, 0.22)
+		if was_cross:
+			arena.add_shake(0.24)
+			arena.spawn_ring_fx(position, radius + 1.7, accent, 0.3)
+		_charge_from_cross = false
+		_charge_speed = 14.5
 
 
 func _process_rain(delta: float, player: Janitor) -> void:
 	action_timer -= delta
 	_rain_timer -= delta
 	if _rain_left > 0 and _rain_timer <= 0.0:
-		_rain_timer = 0.23
+		_rain_timer = _rain_interval
 		_rain_left -= 1
 		# Mostly target the player, sometimes scatter to cut off escape routes.
 		var target := player.position
-		if arena.rng.randf() < 0.38:
+		if _rain_mode == "quad":
+			target = _next_quad_target(player)
+		elif arena.rng.randf() < 0.38:
 			var ang: float = arena.rng.randf_range(0.0, TAU)
 			var r: float = arena.rng.randf_range(1.8, 4.2)
 			target += Vector3(cos(ang) * r, 0.0, sin(ang) * r)
@@ -663,15 +779,106 @@ func _process_pull(delta: float, player: Janitor, dist: float) -> void:
 	var to_boss := position - player.position
 	to_boss.y = 0.0
 	if to_boss.length() > 0.5:
-		player.position += to_boss.normalized() * 3.5 * delta
+		player.position += to_boss.normalized() * _pull_speed * delta
 		player.position = arena.clamp_to_arena(player.position)
 	if not _pull_hit and (player.position - position).length() <= radius + 1.15:
 		_pull_hit = true
 		player.take_damage(_scaled(15.0))
 	if action_timer <= 0.0:
-		action = "recover"
-		action_timer = 0.48
-		arena.add_shake(0.12)
+		if _pull_burst_count > 0:
+			# Scrap Magnet Burst: the yank ends in a shrapnel ring.
+			var count := _pull_burst_count
+			_pull_burst_count = 0
+			var offset: float = arena.rng.randf_range(0.0, TAU)
+			for i in count:
+				var ang: float = offset + TAU * float(i) / float(count)
+				var d := Vector3(cos(ang), 0.0, sin(ang))
+				arena.spawn_enemy_projectile(position + d * (radius * 0.7) + Vector3(0, 0.75, 0), d, 5.6, _scaled(8.0), accent)
+			arena.spawn_ring_fx(position, radius + 1.4, accent, 0.3)
+			arena.add_shake(0.24)
+			AudioManager.play_sfx("explosion", 1.25, -8.0, 0.1)
+			_model_play_action("Attack", 2, 1.0, 0.45)
+			action = "recover"
+			action_timer = 0.55
+		else:
+			action = "recover"
+			action_timer = 0.48
+			arena.add_shake(0.12)
+		_pull_speed = 3.5
+
+
+func _distance_to_wall(from: Vector3, dir: Vector3) -> float:
+	var margin: float = radius * 0.5 + 0.2
+	var best := 30.0
+	if dir.x > 0.001:
+		best = minf(best, (arena.X_MAX - margin - from.x) / dir.x)
+	elif dir.x < -0.001:
+		best = minf(best, (arena.X_MIN + margin - from.x) / dir.x)
+	if dir.z > 0.001:
+		best = minf(best, (arena.Z_MAX - margin - from.z) / dir.z)
+	elif dir.z < -0.001:
+		best = minf(best, (arena.Z_MIN + margin - from.z) / dir.z)
+	return maxf(best, 1.5)
+
+
+func _flat_dist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _build_edge_points(player: Janitor) -> void:
+	## Edge summon rings spawn at the arena corners (plus mid-edges in phase 2),
+	## mirrored across the arena when the player is standing on one.
+	_edge_points.clear()
+	var inset := 1.9
+	var cx: float = (arena.X_MIN + arena.X_MAX) * 0.5
+	var cz: float = (arena.Z_MIN + arena.Z_MAX) * 0.5
+	var xs: Array = [arena.X_MIN + inset, arena.X_MAX - inset]
+	var zs: Array = [arena.Z_MIN + inset, arena.Z_MAX - inset]
+	var candidates: Array = []
+	for z in zs:
+		for x in xs:
+			candidates.append(Vector3(x, 0.0, z))
+	if phase == 2:
+		candidates.append(Vector3(cx, 0.0, arena.Z_MIN + 1.4))
+		candidates.append(Vector3(cx, 0.0, arena.Z_MAX - 1.4))
+	var ppos: Vector3 = player.position
+	for c in candidates:
+		var p: Vector3 = arena.clamp_to_arena(c, 0.9)
+		if _flat_dist(p, ppos) < 4.0:
+			p = arena.clamp_to_arena(Vector3(2.0 * cx - p.x, 0.0, 2.0 * cz - p.z), 0.9)
+		if _flat_dist(p, ppos) < 3.4:
+			continue
+		var duplicate := false
+		for existing in _edge_points:
+			if _flat_dist(existing, p) < 2.2:
+				duplicate = true
+				break
+		if not duplicate:
+			_edge_points.append(p)
+	if _edge_points.is_empty():
+		# Fallback: farthest edge point from the player.
+		var farthest: Vector3 = candidates[0]
+		for c in candidates:
+			if _flat_dist(c, ppos) > _flat_dist(farthest, ppos):
+				farthest = c
+		_edge_points.append(arena.clamp_to_arena(farthest, 0.9))
+
+
+func _next_quad_target(player: Janitor) -> Vector3:
+	## Quadrant rain covers the whole arena in rotation while every third drop hunts the player.
+	_quad_offset += 1
+	if _quad_offset % 3 == 0:
+		var ang: float = arena.rng.randf_range(0.0, TAU)
+		var r: float = arena.rng.randf_range(1.6, 3.6)
+		return arena.clamp_to_arena(player.position + Vector3(cos(ang) * r, 0.0, sin(ang) * r))
+	var q: int = _quad_offset % 4
+	var cx: float = (arena.X_MIN + arena.X_MAX) * 0.5
+	var cz: float = (arena.Z_MIN + arena.Z_MAX) * 0.5
+	var qx: float = cx + (0.5 if (q == 0 or q == 3) else -0.5) * (arena.X_MAX - arena.X_MIN) * 0.5
+	var qz: float = cz + (0.5 if q < 2 else -0.5) * (arena.Z_MAX - arena.Z_MIN) * 0.5
+	var tx: float = qx + arena.rng.randf_range(-3.4, 3.4)
+	var tz: float = qz + arena.rng.randf_range(-2.2, 2.2)
+	return arena.clamp_to_arena(Vector3(tx, 0.0, tz), 1.0)
 
 
 func _spawn_laser_beams() -> void:
@@ -690,6 +897,27 @@ func _spawn_laser_beams() -> void:
 		for off in [-2.25, 2.25]:
 			var x: float = arena.clamp_beam_coord("v", px + float(off))
 			arena.spawn_beam("v", x, w, 0.9, 0.55, dmg, accent)
+
+
+func _spawn_laser_grid() -> void:
+	## Arena-wide lane grid: 2 (3 in phase 2) horizontal lanes and 4 vertical lanes,
+	## leaving wide safe corridors across the 40 x 23 playfield.
+	var w := 1.3
+	var dmg := _scaled(18.0)
+	var zr: float = arena.Z_MAX - arena.Z_MIN
+	var xr: float = arena.X_MAX - arena.X_MIN
+	var z_lanes: Array = [1.0 / 3.0, 2.0 / 3.0]
+	if phase == 2:
+		z_lanes = [0.25, 0.5, 0.75]
+	var x_lanes: Array = [0.2, 0.4, 0.6, 0.8]
+	var jitter_z: float = arena.rng.randf_range(-0.35, 0.35)
+	for f in z_lanes:
+		var z: float = clampf(arena.Z_MIN + zr * float(f) + jitter_z, arena.Z_MIN + 1.0, arena.Z_MAX - 1.0)
+		arena.spawn_beam("h", z, w, 0.95, 0.55, dmg, accent)
+	var jitter_x: float = arena.rng.randf_range(-0.5, 0.5)
+	for f in x_lanes:
+		var x: float = clampf(arena.X_MIN + xr * float(f) + jitter_x, arena.X_MIN + 1.0, arena.X_MAX - 1.0)
+		arena.spawn_beam("v", x, w, 0.95, 0.55, dmg, accent)
 
 
 func take_damage(amount: float, source_pos: Vector3 = Vector3.ZERO, opts: Dictionary = {}) -> float:
@@ -715,6 +943,10 @@ func _enter_phase2() -> void:
 	phase = 2
 	_hit_flash = 0.2
 	ability_cd_left = minf(ability_cd_left, 0.35)
+	var p2: Array = def.get("phase2_abilities", [])
+	if not p2.is_empty():
+		abilities = p2.duplicate()
+		ability_index = -1
 	arena.add_shake(0.5)
 	arena.spawn_ring_fx(position, radius + 2.6, accent, 0.45)
 	arena.on_boss_phase_changed(phase)

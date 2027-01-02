@@ -132,6 +132,7 @@ var result_stat_values: Array = []
 var result_info_label: Label
 var perk_panel: Panel
 var perk_icon: TextureRect
+var perk_header: Label
 var perk_title: Label
 var perk_desc: Label
 var result_primary_btn: Button
@@ -717,9 +718,9 @@ func _build_result_overlay() -> void:
 	perk_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	perk_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	perk_panel.add_child(perk_icon)
-	_lbl(perk_panel, "PERMANENT PERK UNLOCKED", Vector2(144, 20), Vector2(520, 28), "heading", 19, C_GOLD, HORIZONTAL_ALIGNMENT_LEFT)
-	perk_title = _lbl(perk_panel, "Rubber Boots", Vector2(144, 46), Vector2(700, 42), "heading", 34, C_TEXT)
-	perk_desc = _lbl(perk_panel, "", Vector2(144, 92), Vector2(900, 32), "body", 20, C_MUTED)
+	perk_header = _lbl(perk_panel, "PERMANENT PERK UNLOCKED", Vector2(144, 20), Vector2(920, 28), "heading", 19, C_GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	perk_title = _lbl(perk_panel, "Rubber Boots", Vector2(144, 46), Vector2(920, 42), "heading", 34, C_TEXT)
+	perk_desc = _lbl(perk_panel, "", Vector2(144, 92), Vector2(920, 32), "body", 20, C_MUTED)
 	# big flavor label for defeat / preview info if no perk
 	result_primary_btn = _make_button(panel, "NEXT ROOM", Vector2(270, 692), Vector2(340, 78), Color("#8b5cf6"), true, 28)
 	result_primary_btn.pressed.connect(_on_result_primary)
@@ -1452,8 +1453,16 @@ func show_room_clear(result: Dictionary, stats: Dictionary) -> void:
 	result_subtitle.text = "%s has been mopped. The floor sparkles. Chat is furious." % str(config.boss_name)
 	var peak: int = int(stats.get("peak_viewers", 0))
 	var extra := "Peak viewers %s  ·  Elites %d  ·  %s" % [_fmt_viewers(peak), int(stats.get("elites_killed", 0)), "Spotless bonus earned!" if bool(stats.get("perfect_clean", false)) else "Boss defeated in overtime."]
-	if int(result.get("overclock_rank", 0)) > 0:
-		extra += "  ·  NG+ Overclock Rank %d" % int(result["overclock_rank"])
+	var rank_gain: int = int(result.get("overclock_rank", 0))
+	var rid: String = str(result.get("room_id", ""))
+	var room_perk: Dictionary = result.get("room_perk", {})
+	if rank_gain > 0:
+		extra += "  ·  NG+%d Overclock Rank %d/%d" % [GameManager.ng_plus_level, rank_gain, GameManager.MAX_OVERCLOCK_RANK]
+	elif not is_short and GameManager.ng_plus_level > 0 and rid != "":
+		var cur_rank := GameManager.get_overclock_rank(rid)
+		if cur_rank > 0:
+			extra += "  ·  Overclock Rank %d/%d" % [cur_rank, GameManager.MAX_OVERCLOCK_RANK]
+		extra += "  ·  NG+%d" % GameManager.ng_plus_level
 	result_info_label.text = extra
 	result_info_label.position.y = 440 if is_short else 514
 	result_info_label.size.y = 70
@@ -1461,8 +1470,19 @@ func show_room_clear(result: Dictionary, stats: Dictionary) -> void:
 	if not perk.is_empty():
 		perk_panel.visible = true
 		perk_icon.texture = load(str(perk.get("icon", UI_TEX["star"]))) if ResourceLoader.exists(str(perk.get("icon", ""))) else load(UI_TEX["star"])
+		perk_header.text = "PERMANENT PERK UNLOCKED"
 		perk_title.text = str(perk.get("title", "Perk"))
 		perk_desc.text = str(perk.get("desc", ""))
+		result_info_label.position.y = 514
+	elif rank_gain > 0 and not room_perk.is_empty():
+		# NG+ overclock rank up: reuse the perk card as an overclock card.
+		perk_panel.visible = true
+		var icon_ref := str(room_perk.get("icon", UI_TEX["star"]))
+		perk_icon.texture = load(icon_ref) if ResourceLoader.exists(icon_ref) else load(UI_TEX["star"])
+		perk_header.text = "OVERCLOCK RANK UP  ·  NG+%d" % GameManager.ng_plus_level
+		perk_title.text = "%s  ·  Rank %d/%d" % [str(room_perk.get("title", "Perk")), rank_gain, GameManager.MAX_OVERCLOCK_RANK]
+		var now_txt := GameManager.get_overclock_bonus_text(rid, rank_gain)
+		perk_desc.text = "%s  ·  Overclock ×%.1f (was ×%.1f)" % [now_txt, GameManager.overclock_mult_for_rank(rank_gain), GameManager.overclock_mult_for_rank(maxi(0, rank_gain - 1))]
 		result_info_label.position.y = 514
 	else:
 		perk_panel.visible = false

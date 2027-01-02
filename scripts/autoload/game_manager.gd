@@ -14,6 +14,21 @@ const ARENA_SCENE := "res://scenes/arena/dungeon_arena.tscn"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const MAX_OVERCLOCK_RANK := 5
 const OVERCLOCK_BONUS_PER_RANK := 0.5
+## Base (rank 0) bonus of each room's permanent perk, keyed by room id.
+const PERK_BASE_BONUSES := {
+	"room_01_courtyard": {"move_speed_mult": 0.10},
+	"room_02_great_hall": {"gold_mult": 0.15},
+	"room_03_armory": {"max_hp_mult": 0.15},
+	"room_04_alchemy_lab": {"ability_damage_mult": 0.15},
+	"room_05_royal_library": {"xp_mult": 0.20},
+	"room_06_dungeon_cellar": {"pickup_radius_mult": 0.20, "clean_speed_mult": 0.10},
+	"room_07_throne_room": {"mop_damage_mult": 0.20},
+}
+const PERK_STAT_LABELS := {
+	"move_speed_mult": "Move Speed", "gold_mult": "Gold", "max_hp_mult": "Max HP",
+	"ability_damage_mult": "Ability Damage", "xp_mult": "XP", "pickup_radius_mult": "Pickup Radius",
+	"clean_speed_mult": "Cleaning Speed", "mop_damage_mult": "Mop Damage",
+}
 
 var save_data: Dictionary = {}
 var current_room_id: String = "room_01_courtyard"
@@ -434,14 +449,44 @@ func set_ng_plus_level(level: int) -> bool:
 	return true
 
 
-func _perk_bonus_multiplier(perk_id: String, base_bonus: float) -> float:
-	var room_id := ""
-	for rid in GameData.PERKS:
-		if str(GameData.PERKS[rid].get("id", "")) == perk_id:
-			room_id = str(rid)
-			break
-	var rank := int(save_data.get("overclock_ranks", {}).get(room_id, 0))
-	return 1.0 + base_bonus * (1.0 + OVERCLOCK_BONUS_PER_RANK * float(rank))
+## Current overclock rank of a room's permanent perk (0..MAX_OVERCLOCK_RANK).
+func get_overclock_rank(room_id: String) -> int:
+	return clampi(int(save_data.get("overclock_ranks", {}).get(room_id, 0)), 0, MAX_OVERCLOCK_RANK)
+
+
+## Bonus multiplier applied to the perk's base bonus: 1.0 at rank 0, +0.5 per rank.
+func overclock_mult_for_rank(rank: int) -> float:
+	return 1.0 + OVERCLOCK_BONUS_PER_RANK * float(clampi(rank, 0, MAX_OVERCLOCK_RANK))
+
+
+func format_percent(pct: float) -> String:
+	var rounded: float = round(pct * 10.0) / 10.0
+	if absf(rounded - round(rounded)) < 0.05:
+		return "%d%%" % int(round(rounded))
+	return "%.1f%%" % rounded
+
+
+## Human-readable bonus lines for a room's perk at the given rank (default: current rank).
+func get_overclock_bonus_lines(room_id: String, rank: int = -1) -> Array[String]:
+	var r := get_overclock_rank(room_id) if rank < 0 else clampi(rank, 0, MAX_OVERCLOCK_RANK)
+	var mult := overclock_mult_for_rank(r)
+	var out: Array[String] = []
+	for stat_key in PERK_BASE_BONUSES.get(room_id, {}):
+		var pct := float(PERK_BASE_BONUSES[room_id][stat_key]) * mult * 100.0
+		out.append("%s +%s" % [str(PERK_STAT_LABELS.get(stat_key, stat_key)), format_percent(pct)])
+	return out
+
+
+func get_overclock_bonus_text(room_id: String, rank: int = -1) -> String:
+	var lines := get_overclock_bonus_lines(room_id, rank)
+	return " · ".join(PackedStringArray(lines))
+
+
+func get_total_overclock_ranks() -> int:
+	var total := 0
+	for rid in ROOM_ORDER:
+		total += get_overclock_rank(rid)
+	return total
 
 
 func room_unlock_index(room_id: String) -> int:
@@ -457,17 +502,14 @@ func get_perk_stats() -> Dictionary:
 		"move_speed_mult": 1.0, "gold_mult": 1.0, "max_hp_mult": 1.0, "ability_damage_mult": 1.0,
 		"xp_mult": 1.0, "pickup_radius_mult": 1.0, "clean_speed_mult": 1.0, "mop_damage_mult": 1.0,
 	}
-	for pid in save_data.get("perks", []):
-		match pid:
-			"rubber_boots": s["move_speed_mult"] *= _perk_bonus_multiplier("rubber_boots", 0.10)
-			"golden_spatula": s["gold_mult"] *= _perk_bonus_multiplier("golden_spatula", 0.15)
-			"rustproof_bucket": s["max_hp_mult"] *= _perk_bonus_multiplier("rustproof_bucket", 0.15)
-			"stable_formula": s["ability_damage_mult"] *= _perk_bonus_multiplier("stable_formula", 0.15)
-			"speed_reader": s["xp_mult"] *= _perk_bonus_multiplier("speed_reader", 0.20)
-			"night_vision":
-				s["pickup_radius_mult"] *= _perk_bonus_multiplier("night_vision", 0.20)
-				s["clean_speed_mult"] *= _perk_bonus_multiplier("night_vision", 0.10)
-			"ceo_severance": s["mop_damage_mult"] *= _perk_bonus_multiplier("ceo_severance", 0.20)
+	var owned: Array = save_data.get("perks", [])
+	for rid in ROOM_ORDER:
+		var perk: Dictionary = GameData.PERKS.get(rid, {})
+		if perk.is_empty() or not owned.has(perk.get("id", "")):
+			continue
+		var mult := overclock_mult_for_rank(get_overclock_rank(rid))
+		for stat_key in PERK_BASE_BONUSES.get(rid, {}):
+			s[stat_key] = float(s.get(stat_key, 1.0)) * (1.0 + float(PERK_BASE_BONUSES[rid][stat_key]) * mult)
 	return s
 
 
@@ -485,13 +527,15 @@ func record_room_clear(room_id: String, mode: String, stats: Dictionary) -> Dict
 		"overclock_rank": 0,
 	}
 	var prev_perks: Array = save_data.get("perks", []).duplicate()
-	result["perk"] = GameData.PERKS.get(room_id, {})
+	var room_perk: Dictionary = GameData.PERKS.get(room_id, {})
+	result["room_id"] = room_id
+	result["room_perk"] = room_perk
+	result["perk"] = {}
 	result["next_room_id"] = get_next_room_id(room_id)
 	if mode == "campaign":
-		if not result["perk"].is_empty() and not prev_perks.has(result["perk"]["id"]):
-			save_data["perks"].append(result["perk"]["id"])
-		else:
-			result["perk"] = {}
+		if not room_perk.is_empty() and not prev_perks.has(room_perk["id"]):
+			save_data["perks"].append(room_perk["id"])
+			result["perk"] = room_perk
 		if room_id == ROOM_ORDER[ROOM_ORDER.size() - 1]:
 			result["campaign_finished"] = true
 			if ng_plus_level == 0:
@@ -526,13 +570,15 @@ func record_room_clear(room_id: String, mode: String, stats: Dictionary) -> Dict
 			var tiers_for_room: Array = claimed.get(room_id, [])
 			if not tiers_for_room.has(ng_plus_level):
 				var ranks: Dictionary = save_data.get("overclock_ranks", {})
-				var rank := mini(MAX_OVERCLOCK_RANK, int(ranks.get(room_id, 0)) + 1)
-				ranks[room_id] = rank
-				save_data["overclock_ranks"] = ranks
+				var old_rank := int(ranks.get(room_id, 0))
+				if old_rank < MAX_OVERCLOCK_RANK:
+					var rank := old_rank + 1
+					ranks[room_id] = rank
+					save_data["overclock_ranks"] = ranks
+					result["overclock_rank"] = rank
 				tiers_for_room.append(ng_plus_level)
 				claimed[room_id] = tiers_for_room
 				save_data["overclock_tiers"] = claimed
-				result["overclock_rank"] = rank
 		save_profile()
 	return result
 

@@ -33,7 +33,7 @@ const BORDER_WIDTH := 0.95
 const BORDER_TILE_LENGTH := 2.4
 const RUG_SIZE := Vector2(15.5, 4.2)
 const MEDALLION_SIZE := Vector2(12.5, 12.5)
-const SHORT_BOSS_HP_CAP := 560.0
+const SHORT_BOSS_HP_CAP := 320.0
 const RUG_THEMES := ["great_hall", "throne_room", "infinite"]
 const MAX_ACTIVE_ENEMIES := 85
 const MAX_MESSES_ACTIVE := 9
@@ -1215,9 +1215,14 @@ func _process(delta: float) -> void:
 			_trace_bucket = tb
 			if state in ["shift", "boss", "victory_pending"]:
 				var bhp := -1.0
+				var baction := "-"
+				var bdist := -1.0
 				if boss != null and is_instance_valid(boss):
 					bhp = boss.hp
-				print("[TRACE] t=%.1f state=%s hp=%.1f sh=%.1f lvl=%d enemies=%d boss_hp=%.0f clean=%d/%d xp=%.0f/%.0f gold=%d mods=%d" % [total_time, state, player.hp if player != null else 0.0, player.shield if player != null else 0.0, player.level if player != null else 0, _alive_enemy_count(), bhp, clean_count, config.mess_quota, player.xp if player != null else 0.0, player.xp_to_next if player != null else 0.0, player.gold if player != null else 0, modifier_manager.active.size()])
+					baction = str(boss.action) + ":" + str(boss.current_ability)
+					if player != null:
+						bdist = _planar_dist(player.position, boss.position)
+				print("[TRACE] t=%.1f state=%s hp=%.1f sh=%.1f lvl=%d enemies=%d boss_hp=%.0f boss=%s dist=%.1f clean=%d/%d xp=%.0f/%.0f gold=%d mods=%d" % [total_time, state, player.hp if player != null else 0.0, player.shield if player != null else 0.0, player.level if player != null else 0, _alive_enemy_count(), bhp, baction, bdist, clean_count, config.mess_quota, player.xp if player != null else 0.0, player.xp_to_next if player != null else 0.0, player.gold if player != null else 0, modifier_manager.active.size()])
 
 
 func _process_shift(delta: float) -> void:
@@ -1343,8 +1348,8 @@ func enter_boss_phase() -> void:
 	var short_boss_mult := 1.0
 	var short_boss_dmg := 1.0
 	if short_shift:
-		short_boss_mult = minf(0.45, SHORT_BOSS_HP_CAP / maxf(1.0, hp_override))
-		short_boss_dmg = 0.8
+		short_boss_mult = minf(0.32, SHORT_BOSS_HP_CAP / maxf(1.0, hp_override))
+		short_boss_dmg = 0.55
 	var hp_mult := short_boss_mult * (0.85 if spotless_advantage else 1.0) * ng_hp_mult
 	boss.setup(self, config.boss_id, spawn_pos, hp_override, config.enemy_damage_scale * short_boss_dmg * ng_damage_mult, hp_mult)
 	entities_root.add_child(boss)
@@ -1355,6 +1360,11 @@ func enter_boss_phase() -> void:
 	var sub := "%s  ·  Defeat the boss before closing time!" % str(config.boss_title)
 	if spotless_advantage:
 		sub = "SPOTLESS ADVANTAGE! Boss starts at 85% HP."
+	var mech := str(GameData.BOSSES.get(config.boss_id, {}).get("arena_mechanic", ""))
+	if not mech.is_empty():
+		sub += "  ·  %s" % mech
+	if GameManager.ng_plus_level > 0:
+		sub = "NG+%d  ·  %s" % [GameManager.ng_plus_level, sub]
 	hud.show_banner("BOSS OVERTIME: %s" % str(config.boss_name).to_upper(), sub, Color(1.0, 0.55, 0.3), 2.6)
 	chat_director.push_event_message("boss")
 	spawn_ring_fx(spawn_pos, 3.6, Color(1.0, 0.5, 0.25), 0.45)
@@ -1847,11 +1857,11 @@ func _enemy_scaling_mods(extra: Dictionary = {}) -> Dictionary:
 		mods["dmg"] = config.enemy_damage_scale * (1.0 + 0.25 * float(GameManager.ng_plus_level))
 		mods["speed"] = config.enemy_speed_scale
 		if short_shift:
-			# Short Shift is a 3-minute showcase with no perks: slightly gentler combat.
+			# Short Shift is a 3-minute showcase with no perks: slightly gentler combat and faster upgrades.
 			mods["hp"] *= 0.92
 			mods["dmg"] *= 0.86
 		# Later rooms have tankier foes, so they also grant more XP/gold to keep pacing.
-		mods["xp"] = (1.0 + (config.enemy_hp_scale - 1.0) * 0.8) * (1.0 + 0.20 * float(GameManager.ng_plus_level))
+		mods["xp"] = (1.0 + (config.enemy_hp_scale - 1.0) * 0.8) * (1.0 + 0.20 * float(GameManager.ng_plus_level)) * (1.35 if short_shift else 1.0)
 		mods["gold"] = (1.0 + (config.enemy_hp_scale - 1.0) * 0.35) * (1.0 + 0.20 * float(GameManager.ng_plus_level))
 	for k in extra.keys():
 		mods[k] = float(extra[k])
@@ -2443,7 +2453,7 @@ func spawn_warning_line(start_pos: Vector3, dir: Vector3, length: float, width: 
 	var strip := SpriteFactory.ground_strip(Vector2(length, width), color, true, 0.066)
 	strip.position = Vector3(0, 0.066, 0)
 	pivot.add_child(strip)
-	warning_lines.append({"node": pivot, "strip": strip, "remaining": delay, "total": delay})
+	warning_lines.append({"node": pivot, "strip": strip, "remaining": delay, "total": delay, "start": Vector3(start_pos.x, 0.0, start_pos.z), "dir": dir, "length": length, "width": width})
 
 
 func _update_warning_lines(delta: float) -> void:
@@ -3159,7 +3169,10 @@ func get_bot_move() -> Vector2:
 		vb.y = 0.0
 		var db := vb.length()
 		var safe_min: float = boss.radius + 1.55
-		var target_dist: float = boss.radius + 2.25
+		# Hover inside the bot's mop trigger range (count_enemies_near = mop_range * 0.92 + boss.radius * 0.5)
+		# so it actually swings during boss overtime instead of straddling the edge of reach.
+		var bot_mop_range: float = float(player.stats.get("mop_range", 3.2))
+		var target_dist: float = clampf(bot_mop_range * 0.87 + boss.radius * 0.5, safe_min + 0.3, boss.radius + 2.25)
 		if db < 0.01:
 			desired += Vector3(1, 0, 0)
 		elif db < safe_min:
@@ -3181,6 +3194,9 @@ func get_bot_move() -> Vector2:
 	if close_count > 0:
 		# move into safer, more open space instead of just backing into a wall
 		var need := 1.35 + (0.6 if hp_frac < 0.5 else 0.0) + minf(0.5, 0.08 * float(close_count))
+		# While fighting the boss, do not let summoned adds pull the bot out of mop range.
+		if boss_targeting:
+			need *= 0.5
 		desired += repel.normalized() * need if repel.length() > 0.05 else Vector3.ZERO
 		# while kiting, bias toward arena center to avoid corners
 		var center := Vector3(ARENA_CENTER.x, 0.0, ARENA_CENTER.z)
@@ -3253,6 +3269,50 @@ func get_bot_move() -> Vector2:
 			if absf(dx) < 2.8:
 				var fx := 1.0 - absf(dx) / 2.8
 				desired.x += (2.6 if dx >= 0.0 else -2.6) * fx * (1.0 + 0.5 * fx)
+	# stay out of lingering boss hazards (charge trails, acid flasks); shift-phase ambient
+	# hazards are already handled by the kiting block above. Slow-only pools only push when
+	# the bot is near their core so melee uptime does not collapse.
+	for h in hazards:
+		if str(h.get("owner", "")) != "boss":
+			continue
+		var h_dps: float = float(h.get("dps", 0.0))
+		if float(h["slow"]) >= 1.0 and h_dps <= 0.0:
+			continue
+		var hv2: Vector3 = pos - h["pos"]
+		hv2.y = 0.0
+		var hd: float = hv2.length()
+		var damaging: bool = h_dps > 0.0
+		var hr: float = float(h["radius"]) + (0.85 if damaging else 0.2)
+		if hd < hr and hd > 0.01:
+			var hs := 1.0 - hd / hr
+			desired += hv2.normalized() * ((1.5 + 1.4 * hs) if damaging else (0.75 + 0.6 * hs))
+	# avoid telegraphed charge lanes (boss charge / cross charge warning lines)
+	for w in warning_lines:
+		var wstart: Vector3 = w.get("start", Vector3.ZERO)
+		var wdir: Vector3 = w.get("dir", Vector3.RIGHT)
+		var wlen: float = float(w.get("length", 0.0))
+		var wwidth: float = float(w.get("width", 1.0))
+		if wlen <= 0.01:
+			continue
+		var relp: Vector3 = pos - wstart
+		relp.y = 0.0
+		var along: float = relp.dot(wdir)
+		if along < -0.6 or along > wlen + 0.6:
+			continue
+		var lateral: Vector3 = relp - wdir * along
+		var lat_d: float = lateral.length()
+		var clear: float = wwidth * 0.5 + 1.15
+		if lat_d < clear:
+			var side: Vector3
+			if lat_d > 0.08:
+				side = lateral / lat_d
+			else:
+				side = Vector3(-wdir.z, 0.0, wdir.x)
+				if rng.randf() < 0.5:
+					side = -side
+			var urgency2 := 1.0 - lat_d / clear
+			desired += side * (2.6 + 1.6 * urgency2)
+			desired -= wdir * 0.5 * urgency2
 	# wall avoidance
 	var margin_x := 1.0
 	if pos.x < X_MIN + margin_x:

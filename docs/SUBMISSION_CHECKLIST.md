@@ -19,7 +19,9 @@ _Asmongold's AI Game Jam 2027 — official window January 1–February 1, 2027. 
 
 ### Gameplay — complete and bot-verified
 - [x] Campaign: 7 sequential 10-minute rooms (8:00 shift + 2:00 boss overtime)
-- [x] Seven unique bosses with 2 phases and 7 shared telegraphed ability types
+- [x] Seven unique bosses with 2 phases and shared telegraphed abilities + **v1.0 arena-scale mechanics**: `cross_charge` (full-arena lane dash + trail), `quad_rain` (quadrant flasks/anvils), `edge_summon` (mirrored arena-edge summons), `magnet_burst` (arena-long pull + shrapnel ring), `laser_grid` (arena-wide safe corridors), plus per-boss `phase2_abilities` cycles
+- [x] **v1.0 New Game+**: NG+ tiers 0-N with per-tier room tracks/records, legacy save migration, 65% HP / 25% damage / 20% gold-XP scaling, faster phase 2, starting chaos chips, 5-rank perk overclock (+50% base bonus per rank) surfaced on the room board, spotlight status/tooltip, clear card and campaign ending
+- [x] **v1.0 flat-damage rebalance**: 18 HP / 1 mop damage baseline, 2-15 HP / 1-5 damage enemies, +1-flat damage upgrades, Short Shift boss fit tuning
 - [x] Live Chat votes every 60s (Campaign) / 45s (Mode 8) / 30s (Short Shift)
 - [x] 17 Chat modifiers, 12-stack chaos cap in Mode 8, persistent timer/stack manager, prank sweep at Boss Overtime
 - [x] Cleaning with dirt quota, Spotless Advantage (100% → boss 85% HP), 9 room/chat hazard variants
@@ -28,38 +30,43 @@ _Asmongold's AI Game Jam 2027 — official window January 1–February 1, 2027. 
 - [x] 7 permanent perks, automatic rewards, apply in later rooms and Mode 8
 - [x] Mode 08: 0xTREAM Infinite with 60s arena theme rotation and local best records
 - [x] Short Shift 3:00 preview for all 7 rooms with no save/reward side effects
-- [x] Main menu with room board, selected-shift spotlight, boss preview, How To Play, Settings (audio + fullscreen + shake + damage numbers + erase progress), Credits & AI modal
+- [x] Main menu with room board, tier selector (NG+), overclock rank badges, selected-shift spotlight, boss preview, How To Play, Settings (audio + fullscreen + shake + damage numbers + erase progress), Credits & AI modal
 - [x] Pause overlay with controls, restart, quit
-- [x] Room clear, defeat, infinite results and full Campaign ending screen
-- [x] Save profile JSON (unlocks, clears, best times, perks, Mode 8 bests, settings)
+- [x] Room clear (with NG+ Overclock Rank Up card), defeat, infinite results and full Campaign ending screen
+- [x] Save profile JSON (unlocks/tracks per NG+ tier, clears, best times, perks, overclock ranks/tiers, Mode 8 bests, settings)
 - [x] Keyboard + gamepad input map, responsive 16:9 HUD, fixed 1920×1080 virtual canvas
 
 ### Art, Audio, Pipeline
-- [x] Janitor + 19 enemy sprite files + 7 boss illustrations (procedural originals)
-- [x] 8 floor + 8 wall textures, 3 rugs, 14 props, 7 messes + 2 hazard textures, 9 FX sprites
-- [x] 21 UI icons, portrait, app icon (PNG + ICO), menu backdrop captured from the live game
-- [x] 28 SFX + 4 seamless music loops (all synthesized, ~11.7 MB WAV)
+- [x] Janitor + 19 enemy sprite files + 7 boss illustrations (procedural originals, kept as automatic fallback)
+- [x] **v1.0 3D characters live**: animated GLBs for the janitor, all 20 enemy definitions and all 7 bosses (review queue applied)
+- [x] **v1.0 3D FX live**: 16 animated FX/mess/hazard GLBs via `SpriteFactory.fx_model()`
+- [x] **v1.0 arena art live**: 8 modular wall atlases, floor variation overlay, border strip/corner kit, 5 floor medallions, 3 rugs, refreshed walls/props/menu backdrop/all UI icons/app icon/portrait
+- [x] 8 floor + 8 wall textures, 3 rugs, 14 props, 7 messes + 2 hazard textures, 9 FX sprites (2D fallbacks)
+- [x] **v1.0 soundtrack rework**: 4 new seamless music loops (menu 46.8s, shift 40.0s, boss 43.6s, infinite 36.9s) + 28 SFX (all synthesized)
 - [x] OFL font licences included in `assets/fonts/`
 - [x] `tools/process_sprites.py` tested on single + 2×2 sheet inputs (preserves interior green, despills edges)
 - [x] `docs/GEMINI_PROMPTS.md` prompt pack ready for future generated art swaps
 
 ### QA
-- [x] `verify_data.gd`: **OK** (8 rooms, 20 enemies, 7 bosses, 17 modifiers, 15 upgrades, 7 perks, all assets)
-- [x] Short Shift bot runs: **7/7 rooms cleared** (final run: `tools/run_smoke_tests.py` — see `artifacts/final_smoke.txt`)
-- [x] Campaign bot runs with perks: **7/7 rooms cleared** (≈498–516 s each)
-- [x] Mode 8 bot soak: survived 330+ simulated seconds with arena rotations, stacked modifiers, no script errors; smoke harness verifies 200 s (`--debug-end-at`) with 3+ active modifiers
+- [x] `verify_data.gd`: **OK** (8 rooms, 20 enemies, 7 bosses, 17 modifiers, 15 upgrades, 7 perks, all assets, boss arena mechanics)
+- [x] **v1.0 unit/static verifications**: `verify_arena_map.gd` OK (101 checks); `verify_ng_plus.gd` OK (legacy migration, tier unlocks, overclock rank cap/helpers, room-board badge + tooltip); `verify_boss_arena_depth.gd` OK (147 checks, 0 errors: catalog, 7-boss phase-2 swaps, cross_charge, quad_rain, edge_summon, magnet_burst, laser_grid); `verify_character_models.gd` OK (383 checks, all 22 enemy/boss GLBs); `verify_fx_models.gd` OK (16/16); `verify_janitor_model_scene.gd` OK
+- [x] Review queue: **101/101 pending candidates applied** via the approval loop (0 pending remain; 168 total reviews logged)
+- [x] Short Shift bot runs: **7/7 rooms cleared** — full smoke **9/9 PASS** (Room 1 138.0 s, Room 2 134.1 s, Room 3 129.1 s, Room 4 135.6 s, Room 5 157.4 s, Room 6 130.8 s, Room 7 133.9 s; 0 script errors)
+- [x] Campaign bot runs with perks: **7/7 rooms cleared** (507.2–558.5 s each, 0 script errors; logs in `artifacts/test_logs/campaign_*.log`)
+- [x] NG+1 campaign bot run (Room 1, all perks): **VICTORY** at 527.2 s, 0 script errors; overclock rank-up card captured (`docs/screenshots/overclock.png`)
+- [x] Mode 8 bot run: 200 s simulated with 3 stacked modifiers, 0 script errors
 - [x] Upgrade overlay flow tested via auto-pick harness (pause → pick → resume)
-- [x] Save round-trip tested (Room 1 campaign debug win wrote `unlocked_room: 2` + `rubber_boots`; menu reflected 1/7 cleared)
-- [x] Pause/settings click-through on a real mouse (code reviewed; all overlays captured in `artifacts/screens/`)
-- [ ] Full 70-minute uninterrupted human playthrough (bot coverage exists for every room)
-- [x] Web build smoke test in a browser: loads to the main menu, no console errors, clicking CLOCK IN starts Room 1 and the game renders + runs (tested via local HTTP server)
-- [x] Windows build launch test: exported `DungeonCorp.exe` launched windowed, rendered the menu and booted Room 4 Short Shift from the packaged PCK
+- [x] Save round-trip tested (Room 1 campaign debug win wrote `unlocked_room: 2` + `rubber_boots`; NG+1 clear wrote overclock rank; menu reflected progress)
+- [x] Pause/settings click-through on a real mouse (code reviewed; all overlays refreshed in `docs/screenshots/`)
+- [ ] Full 70-minute uninterrupted human playthrough (bot coverage exists for every room + NG+1 sample)
+- [x] Web export rebuilt (`builds/web/`, no-threads template). Earlier build browser-smoke-tested; v1.0 build rebuilt with 3D assets and PCK/WASM expanded (see §Builds).
+- [x] Windows x64 export launch test: packaged `DungeonCorp.exe` booted Room 3 headless from its PCK, activated the 3D janitor model, 0 script errors
 
 ### Builds
-- [x] Web export (`builds/web/`, no-threads template, ~54 MB unpacked / 19.3 MB zip)
-- [x] Windows x64 export (`builds/windows/DungeonCorp.exe` + `DungeonCorp.pck`, 45.8 MB zip)
-- [x] Final rebuilds after last code/docs changes (both exports regenerated after the Short Shift grace tuning)
-- [x] Zip artifacts for submission: `builds/0xtream_DungeonCorp_web.zip` and `builds/0xtream_DungeonCorp_windows.zip` (includes `README.txt`)
+- [x] Web export (`builds/web/`, no-threads template; index.wasm 32.0 MB, index.pck 30.6 MB)
+- [x] Windows x64 export (`builds/windows/DungeonCorp.exe` 104.5 MB + `DungeonCorp.pck` 30.6 MB)
+- [x] Final rebuilds after last code/docs changes (both exports regenerated for v1.0)
+- [x] Zip artifacts for submission: `builds/0xtream_DungeonCorp_web.zip` (38.2 MB) and `builds/0xtream_DungeonCorp_windows.zip` (64.6 MB)
 
 ## 3. Trailer Plan (60–70 seconds, 1080p)
 

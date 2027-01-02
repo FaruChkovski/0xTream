@@ -113,7 +113,11 @@ func setup(arena_node, interval: float, duration: float, base_viewers: int) -> v
 	viewer_target = viewer_base
 	peak_viewers = viewer_count
 	time_to_next_poll = interval
-	rng.seed = 0xC0FFEE + Time.get_ticks_msec()
+	if GameManager.cli.has("bot") or GameManager.cli.has("seed"):
+		# Deterministic chat polls for bot smoke tests / seeded runs (matches ArenaController).
+		rng.seed = 0xC0FFEE + (hash(GameManager.current_room_id) & 0xFFFF) + int(GameManager.cli.get("seed", "0"))
+	else:
+		rng.seed = 0xC0FFEE + Time.get_ticks_msec()
 	_ambient_timer = 1.8
 	_viewer_timer = 0.4
 
@@ -330,7 +334,8 @@ func emit_chat_from(username: String, text: String) -> void:
 
 
 func push_event_message(event: String, data: Dictionary = {}) -> void:
-	var now := Time.get_ticks_msec() / 1000.0
+	# Game-time cooldown keeps seeded/bot runs deterministic (and pauses with the game).
+	var now: float = float(arena.total_time) if arena != null else Time.get_ticks_msec() / 1000.0
 	var cooldown := 0.0
 	var pool: Array[String] = []
 	match event:
