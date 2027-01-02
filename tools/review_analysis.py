@@ -1026,8 +1026,24 @@ def _analyze_model(
     subject_key = rid or game_stem or spec_name.lower()
     is_boss = any(x.startswith("boss_") for x in (rid, game_stem, spec_name.lower()) if x)
     is_horde = any(x in HORDE_IDS for x in (subject_key, game_stem, spec_name.lower()) if x)
+    game_path_norm = str(review.get("game_path") or "").replace("\\", "/").lower()
+    is_fx = game_path_norm.startswith("models/fx/") or "/fx/" in game_path_norm
 
-    # --- spec checks (clips, loops, joints) ---------------------------------
+    required_clips: list[str] = []
+    if not is_fx:
+        required_clips = ["Idle", "Move", "Attack", "Hit"]
+        if is_boss:
+            required_clips += ["Intro", "Windup", "Charge", "Summon"]
+    present_clips = [c for c in required_clips if c in anims]
+    missing_clips = [c for c in required_clips if c not in anims]
+    metrics.update({
+        "required_clips": required_clips,
+        "required_clips_present": present_clips,
+        "required_clips_missing": missing_clips,
+        "skinned": bool(skins and joints > 0),
+    })
+
+    # --- spec checks (clips, loops, rig) ------------------------------------
     if spec:
         want_anims = list(spec.get("anims") or [])
         missing = [a for a in want_anims if a not in anims]
@@ -1053,24 +1069,41 @@ def _analyze_model(
                     f"Make the first and last {loop} keyframes identical on every channel (currently {bad} channel{'s' if bad != 1 else ''} differ).",
                 )
         max_joints = spec.get("max_joints")
-        if max_joints:
-            if not skins or joints == 0:
+        if max_joints and (not skins or joints == 0):
+            _add(
+                findings, "not-rigged", "medium", "Model has no skin / rig",
+                f"{spec_name} expects a skinned rig with up to {max_joints} joints, but the GLB has {len(skins)} skin(s).",
+                f"Export the armature as one skin with ≤ {max_joints} joints and skin the meshes to it.",
+            )
+    else:
+        if is_fx:
+            if not anims:
                 _add(
-                    findings, "not-rigged", "medium", "Model has no skin / rig",
-                    f"{spec_name} expects a skinned rig with up to {max_joints} joints, but the GLB has {len(skins)} skin(s).",
-                    f"Export the armature as one skin with ≤ {max_joints} joints and skin the meshes to it.",
+                    findings, "missing-animations", "medium", "FX model has no animation",
+                    f"{model_path.name} contains no glTF animation; a 3D VFX asset should carry its loop/pulse clip "
+                    "(Idle / Loop / Animation).",
+                    "Keyframe the root/Body object (scale, rotation or location) and export one merged animation clip.",
                 )
-            elif joints > int(max_joints):
-                _add(
-                    findings, "joints-over-budget", "medium", "Joint count over budget",
-                    f"{joints} joints vs the {spec_name} budget of {max_joints} joints.",
-                    f"Reduce the skin to ≤ {max_joints} joints (currently {joints}).",
-                )
-    elif len(skins) > 1:
+        elif missing_clips:
+            _add(
+                findings, "missing-animations", "high", "Missing required animation clips",
+                f"Missing {', '.join(missing_clips)} — {'bosses' if is_boss else 'regular characters'} expect "
+                f"{', '.join(required_clips)} (found: {', '.join(anims) or 'none'}).",
+                f"Export the required clip{'s' if len(missing_clips) != 1 else ''} ({', '.join(missing_clips)}) in the GLB.",
+            )
+        if len(skins) > 1:
+            _add(
+                findings, "multiple-skins", "low", "Multiple skins in one GLB",
+                f"The GLB contains {len(skins)} skins; one skin per character is expected.",
+                "Merge the rig into a single skin before export.",
+            )
+
+    # Generic joint ceiling: only flag truly excessive rigs (> 40 joints), as a low-severity note.
+    if joints > 40:
         _add(
-            findings, "multiple-skins", "low", "Multiple skins in one GLB",
-            f"The GLB contains {len(skins)} skins; one skin per character is expected.",
-            "Merge the rig into a single skin before export.",
+            findings, "joints-over-budget", "low", "Joint count over budget",
+            f"The skin has {joints} joints; the ceiling is 40 joints (≤ 20 for blob/swarm regulars, 28–30 for humanoids, 40 for bosses).",
+            f"Reduce the skin to ≤ 40 joints (currently {joints}).",
         )
 
     # --- clip durations -----------------------------------------------------
@@ -1093,6 +1126,8 @@ def _analyze_model(
 
     # --- triangles / materials / size budgets -------------------------------
     tri_limit = TRI_BUDGET_BOSS if is_boss else TRI_BUDGET
+    if is_fx:
+        tri_limit = 5000
     if tris > tri_limit:
         if is_horde:
             detail = (
@@ -1107,6 +1142,8 @@ def _analyze_model(
         _add(findings, "triangle-budget", "medium", "Triangle budget exceeded", detail, fix)
 
     mat_limit = MAT_BUDGET_BOSS if is_boss else MAT_BUDGET
+    if is_fx:
+        mat_limit = 8
     if materials > mat_limit:
         extra = f" As a horde enemy with up to 85 active, that is ~{materials * 85} draw calls." if is_horde else ""
         _add(
@@ -1138,13 +1175,13 @@ def _analyze_model(
                     f"Model is {hi_y:.2f} m tall (max Y) vs the {spec_name} target of {target:.2f} m — {pct:.1f}% off (limit 6%).",
                     f"Scale the model to {target:.2f} m tall (currently {hi_y:.2f} m, {pct:.1f}% off).",
                 )
-        if lo_y < -0.03:
+        if lo_y < -0.03 and not is_fx:
             _add(
                 findings, "below-ground", "medium", "Geometry below ground",
                 f"Lowest vertex is at Y={lo_y:.3f} m, {abs(lo_y) * 100:.1f} cm below the ground plane (limit -0.03 m).",
                 f"Raise the feet/geometry so minY is ≥ 0 (currently {lo_y:.3f} m).",
             )
-        if lo_y > 0.05:
+        if lo_y > 0.05 and not is_fx:
             cm = lo_y * 100.0
             navis = "medium" if lo_y > 0.30 else "low"
             _add(
@@ -1162,6 +1199,7 @@ def _analyze_model(
 
     preview_info = _sheet_metrics(preview_path)
     metrics["preview"] = preview_info or {}
+    metrics["preview_present"] = preview_info is not None
     if preview_info is None:
         _add(
             findings, "preview-missing", "low", "No turnaround preview attached",

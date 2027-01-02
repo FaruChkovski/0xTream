@@ -136,9 +136,11 @@ Level-up pauses the game and presents 3 weighted eligible cards (with fallback s
 
 ## 8. Art Inventory
 
-- **Characters:** janitor + 20 enemy sprite definitions (19 unique sprite files, one palette variant reuses Boil Goblin via tint).
-- **Bosses:** 7 unique 640px illustrations.
-- **World:** 8 floor textures, 8 wall textures (including bookshelf wall), 3 rugs, 14 prop billboards, 7 mess puddles, 2 extra hazard textures (lava, dust), 9 FX textures.
+- **Characters (3D):** animated cel-shaded GLBs in `assets/models/characters/` take over from the 2D sprite whenever the file exists (`enemy.gd` / `boss.gd` fall back to the Sprite3D billboard otherwise). Live: `skeleton`, `crypt_skeleton`, `spike_imp`, `boil_goblin` (+ `janitor.glb` during the janitor 3D pass). Pending approval (review candidates, not yet in `assets/`): the other 15 regular enemies and all 7 bosses. Each GLB is one skinned mesh (weapon split optional) with `Idle/Move/Attack/Hit` clips (+ `Intro/Windup/Charge/Summon` for bosses), ≤ 6k tris / ≤ 6 materials for regular mobs and ≤ 15k tris / ≤ 10 materials for bosses, ink outline shell, flat emission palette.
+- **Characters (2D fallback):** janitor + 20 enemy sprite definitions (19 unique sprite files, one palette variant reuses Boil Goblin via tint).
+- **Bosses (2D fallback):** 7 unique 640px illustrations.
+- **FX (3D):** 16 animated GLB candidates under review as `models/fx/<name>.glb` (`fx_spark`, `fx_slash`, `fx_ring`, `fx_bubble`, `fx_telegraph`, `fx_flame`, `fx_dust`, `hazard_lava`, `hazard_dust`, `mess_mud`, `mess_grease`, `mess_acid`, `mess_oil`, `mess_gold`, `mess_slime`, `mess_ink`), one merged loop/swing clip each. `SpriteFactory.has_fx_model()` / `fx_model()` + `arena_controller.gd` use a GLB only when it is present in `assets/models/fx/`, so the 2D billboards/textures remain the live fallback until approval. `fx_glow` and `fx_shadow` stay 2D (light and blob shadow).
+- **World:** 8 floor textures, 8 wall textures (including bookshelf wall), 3 rugs, 14 prop billboards, 7 mess puddles, 2 extra hazard textures (lava, dust), 9 FX textures (2D fallbacks / particle textures).
 - **UI:** 21 icons, janitor portrait, app icon (PNG + ICO), main menu backdrop captured from the live library arena.
 - Raw inputs use `art_src/` (Godot-ignored). Procedural generator contact sheets live in `artifacts/` during development.
 

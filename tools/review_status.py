@@ -8,7 +8,7 @@ GET /api/reviews endpoint both read the same structure from this module:
       "generated": "2027-01-01T12:00:00Z",
       "counts": {
         "awaiting-approval": 1, "improve": 0, "approved": 0, "applied": 0,
-        "pending": 1, "total": 1
+        "superseded": 0, "pending": 1, "total": 1
       },
       "reviews": [
         {
@@ -17,6 +17,9 @@ GET /api/reviews endpoint both read the same structure from this module:
           "latest_iteration": 2, "iteration_count": 2, "notes": "...", "agent": "...",
           "created_at": "...", "updated_at": "...", "applied_at": "",
           "decision": { ... } | null,
+          "superseded": { "review_id": "...", "reason": "...", "superseded_by": "...",
+                          "agent": "...", "created_at": "..." } | null,
+          "superseded_by": "...", "reason": "...",
           "comparison_url": "reviews/<id>/iter-02/comparison.html",
           "preview_url": "reviews/<id>/iter-02/after/after.png",   # preview / image candidates
           "model_url": "reviews/<id>/iter-02/after/after.glb",     # GLB candidates (kind = "model")
@@ -32,6 +35,9 @@ Status rules (latest iteration wins):
   - latest decision is "improve"           -> "improve" (waiting for the next pass)
   - latest decision is "approved"          -> "approved" (ready to apply)
     unless apply_review.py already applied that exact iteration -> "applied"
+  - superseded.json exists in the review folder -> "superseded" (regardless of
+    the latest decision, except that an already "applied" review stays "applied").
+    Superseded reviews are NOT pending / awaiting-approval and sort last.
 """
 from __future__ import annotations
 
@@ -46,12 +52,13 @@ IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"}
 AUDIO_EXT = {".wav", ".ogg", ".mp3"}
 MODEL_EXT = {".glb"}
 
-STATUS_ORDER = ("awaiting-approval", "approved", "improve", "applied")
+STATUS_ORDER = ("awaiting-approval", "approved", "improve", "applied", "superseded")
 STATUS_LABELS = {
     "awaiting-approval": "Pending approval",
     "improve": "Improve requested",
     "approved": "Approved — ready to apply",
     "applied": "Applied",
+    "superseded": "Superseded",
 }
 STATUS_RANK = {key: i for i, key in enumerate(STATUS_ORDER)}
 
@@ -204,6 +211,23 @@ def _summarize_review(review_root: Path, entry: Path) -> dict | None:
     else:
         status = "awaiting-approval"
 
+    superseded_fp = entry / "superseded.json"
+    superseded = _load_json(superseded_fp) if superseded_fp.is_file() else {}
+    if superseded and status != "applied":
+        status = "superseded"
+    superseded_or_none = (
+        {
+            "review_id": str(superseded.get("review_id") or rid),
+            "iteration": superseded.get("iteration", superseded.get("latest_iteration")),
+            "latest_iteration": superseded.get("latest_iteration", superseded.get("iteration")),
+            "reason": str(superseded.get("reason") or ""),
+            "superseded_by": str(superseded.get("superseded_by") or ""),
+            "agent": str(superseded.get("agent") or ""),
+            "created_at": str(superseded.get("created_at") or ""),
+        }
+        if superseded else None
+    )
+
     decision = None
     if latest["decision"]:
         decision = {
@@ -217,6 +241,7 @@ def _summarize_review(review_root: Path, entry: Path) -> dict | None:
         latest["created_at"],
         latest["decision_at"],
         str(meta.get("applied_at") or "") if status == "applied" else "",
+        str(superseded.get("created_at") or "") if superseded else "",
     ]
     updated_at = max((t for t in timestamps if t), default="")
 
@@ -235,6 +260,9 @@ def _summarize_review(review_root: Path, entry: Path) -> dict | None:
         "updated_at": updated_at,
         "applied_at": str(meta.get("applied_at") or "") if status == "applied" else "",
         "decision": decision,
+        "superseded": superseded_or_none,
+        "superseded_by": str(superseded.get("superseded_by") or "") if superseded else "",
+        "reason": str(superseded.get("reason") or "") if superseded else "",
         "comparison_url": latest["comparison_url"],
         "before_url": latest["before_url"],
         "after_url": latest["after_url"],
@@ -273,7 +301,7 @@ def collect_reviews(root: str | Path) -> dict:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     counts["total"] = len(reviews)
     counts["pending"] = counts["awaiting-approval"]
-    # Sort: awaiting-approval first, then approved, improve, applied; newest first inside each group.
+    # Sort: awaiting-approval first, then approved, improve, applied, superseded; newest first inside each group.
     reviews.sort(key=lambda r: r["id"])
     reviews.sort(key=lambda r: str(r.get("updated_at") or ""), reverse=True)
     reviews.sort(key=lambda r: STATUS_RANK.get(r["status"], 99))

@@ -560,6 +560,7 @@ def build_project_overview(entries: list[dict], total_logs: int, total_size: int
     counts = reviews_payload.get("counts", {})
     pending_count = int(counts.get("pending", 0))
     applied_count = int(counts.get("applied", 0))
+    superseded_count = int(counts.get("superseded", 0))
     cat_bits = []
     for c in CATEGORIES:
         n = sum(1 for e in entries if e["cat"] == c)
@@ -583,7 +584,7 @@ def build_project_overview(entries: list[dict], total_logs: int, total_size: int
         page = page.replace(k, v)
     out = ASSETS.parent / "project_overview.html"
     out.write_text(page, encoding="utf-8")
-    print(f"Wrote {out} ({out.stat().st_size / 1024:.1f} KB) — project overview ({applied_count} applied, {pending_count} pending).")
+    print(f"Wrote {out} ({out.stat().st_size / 1024:.1f} KB) — project overview ({applied_count} applied, {pending_count} pending, {superseded_count} superseded).")
 
 
 def main():
@@ -598,6 +599,7 @@ def main():
     reviews_payload = review_status.collect_reviews(ROOT / "art_src")
     review_analysis.enrich_payload(ROOT / "art_src", reviews_payload)
     pending_count = int(reviews_payload["counts"].get("pending", 0))
+    superseded_count = int(reviews_payload["counts"].get("superseded", 0))
     payload = {
         "generated": generated,
         "total": len(entries),
@@ -632,7 +634,7 @@ def main():
     for k, v in replacements.items():
         template = template.replace(k, v)
     OUT.write_text(template, encoding="utf-8")
-    print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB) with {len(entries)} unique assets (one card each), {total_logs} work log entries, {len(INFO)} descriptions, {pending_count} pending approval(s).")
+    print(f"Wrote {OUT} ({OUT.stat().st_size / 1024:.1f} KB) with {len(entries)} unique assets (one card each), {total_logs} work log entries, {len(INFO)} descriptions, {pending_count} pending approval(s), {superseded_count} superseded.")
     # Also write a small machine-readable index next to the HTML (no notes, no full log bodies).
     index = []
     for e in entries:

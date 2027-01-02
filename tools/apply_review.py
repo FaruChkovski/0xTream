@@ -140,6 +140,26 @@ def main(argv=None) -> int:
     if dec.get("decision") != "approved":
         print(f"ERROR: iter-{chosen:02d} decision is '{dec.get('decision')}' — only approved iterations can be applied.", file=sys.stderr)
         return 3
+    superseded_fp = review_root / "superseded.json"
+    if superseded_fp.is_file():
+        try:
+            sup = json.loads(superseded_fp.read_text(encoding="utf-8"))
+        except Exception:
+            sup = {}
+        try:
+            sup_iter = int(sup.get("iteration", sup.get("latest_iteration", 0)) or 0)
+        except Exception:
+            sup_iter = 0
+        if sup_iter <= 0:
+            sup_iter = max(iters)
+        if chosen <= sup_iter:
+            print(
+                f"ERROR: review {args.id} is superseded (see {superseded_fp}) — "
+                f"iter-{chosen:02d} cannot be applied. Build a later iteration or remove superseded.json with "
+                f"tools/mark_superseded.py --id {args.id} --unmark first.",
+                file=sys.stderr,
+            )
+            return 3
     after_dir = iter_dir / "after"
     candidate = select_candidate(after_dir, target.suffix, args.id)
     if candidate is None:

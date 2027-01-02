@@ -5,6 +5,14 @@ extends RefCounted
 static var _tex_cache: Dictionary = {}
 static var _mat_cache: Dictionary = {}
 static var _white_tex: ImageTexture
+static var _fx_model_exists_cache: Dictionary = {}
+static var _fx_model_scene_cache: Dictionary = {}
+const FX_MODEL_DIR := "res://assets/models/fx/"
+const FX_MODEL_NAMES: Array[String] = [
+	"fx_spark", "fx_slash", "fx_ring", "fx_bubble", "fx_telegraph", "fx_flame", "fx_dust",
+	"hazard_lava", "hazard_dust",
+	"mess_mud", "mess_grease", "mess_acid", "mess_oil", "mess_gold", "mess_slime", "mess_ink",
+]
 
 
 static func resolve_texture(ref: String) -> Texture2D:
@@ -138,3 +146,90 @@ static func ground_quad(tex_ref: String, size: Vector2, color: Color = Color.WHI
 ## Horizontal beam strip for lasers/charge warnings, centered at `center` on XZ.
 static func ground_strip(size: Vector2, color: Color, additive: bool = false, y: float = 0.055) -> MeshInstance3D:
 	return ground_quad("", size, color, additive, y)
+
+
+# ===========================================================================
+# 3D VFX GLB models (optional, approval-gated: res://assets/models/fx/<name>.glb)
+# ===========================================================================
+
+## True when an approved 3D VFX model exists at res://assets/models/fx/<name>.glb.
+static func has_fx_model(name: String) -> bool:
+	if name.is_empty():
+		return false
+	if _fx_model_exists_cache.has(name):
+		return bool(_fx_model_exists_cache[name])
+	var ok := ResourceLoader.exists(FX_MODEL_DIR + name + ".glb")
+	_fx_model_exists_cache[name] = ok
+	return ok
+
+
+## Instantiates the 3D VFX model for `name`, or returns null when no GLB is installed.
+## Shadows are disabled on every MeshInstance3D, the first animation clip is set to
+## loop and auto-played, and the root is scaled by `scale_f`. Never crashes.
+static func fx_model(name: String, scale_f: float = 1.0, autoplay: bool = true) -> Node3D:
+	if not has_fx_model(name):
+		return null
+	var path := FX_MODEL_DIR + name + ".glb"
+	var scene: PackedScene = null
+	if _fx_model_scene_cache.has(path):
+		scene = _fx_model_scene_cache[path] as PackedScene
+	else:
+		var res := load(path)
+		if res is PackedScene:
+			scene = res as PackedScene
+			_fx_model_scene_cache[path] = scene
+		else:
+			push_warning("SpriteFactory.fx_model: not a PackedScene: " + path)
+			return null
+	if scene == null:
+		push_warning("SpriteFactory.fx_model: failed to load: " + path)
+		return null
+	var inst := scene.instantiate()
+	if not (inst is Node3D):
+		push_warning("SpriteFactory.fx_model: root is not Node3D: " + path)
+		if inst != null:
+			inst.free()
+		return null
+	var root := inst as Node3D
+	_disable_shadows_recursive(root)
+	if autoplay:
+		var players := root.find_children("*", "AnimationPlayer", true, false)
+		if players.size() > 0:
+			var player := players[0] as AnimationPlayer
+			if player != null:
+				var clips := player.get_animation_list()
+				if clips.size() > 0:
+					var clip_name := str(clips[0])
+					var anim := player.get_animation(clip_name)
+					if anim != null:
+						anim.loop_mode = Animation.LOOP_LINEAR
+					player.play(clip_name)
+	root.scale = Vector3.ONE * scale_f
+	return root
+
+
+static func _disable_shadows_recursive(node: Node) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		_disable_shadows_recursive(child)
+
+
+## Sets GeometryInstance3D.transparency on `node` (if applicable) and all such descendants.
+## Works for both single billboard meshes and Node3D GLB roots.
+static func set_fx_transparency(node: Node, alpha: float) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).transparency = alpha
+	for child in node.get_children():
+		set_fx_transparency(child, alpha)
+
+
+## Names of FX models currently present in res://assets/models/fx/ (for logging/verification).
+static func fx_models_installed() -> Array[String]:
+	var found: Array[String] = []
+	for n in FX_MODEL_NAMES:
+		if has_fx_model(n):
+			found.append(n)
+	return found

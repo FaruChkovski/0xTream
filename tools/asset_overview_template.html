@@ -280,6 +280,13 @@ select:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3p
 .status-badge.status-improve { color: var(--purple-soft); background: rgba(167, 139, 250, .12); border-color: rgba(167, 139, 250, .45); }
 .status-badge.status-approved { color: var(--green); background: rgba(134, 229, 174, .1); border-color: rgba(134, 229, 174, .42); }
 .status-badge.status-applied { color: var(--blue); background: rgba(143, 215, 245, .09); border-color: rgba(143, 215, 245, .38); }
+.status-badge.status-superseded { color: var(--dim); background: rgba(255, 255, 255, .04); border-color: var(--line-2); }
+.review-card[data-status="superseded"] { border-color: var(--line); opacity: .78; }
+.review-card[data-status="superseded"] .review-thumb img { filter: grayscale(.55) drop-shadow(0 8px 12px rgba(0, 0, 0, .45)); }
+.review-card[data-status="superseded"] .review-thumb-tag { background: var(--line-2); color: var(--text); }
+.review-decision.superseded { border-color: var(--line-2); }
+.review-decision.superseded strong { color: var(--muted); }
+.review-decision.superseded code { color: var(--blue); background: #0e0a1c; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
 .review-iter { font-size: 12px; font-weight: 800; color: var(--muted); }
 .review-time { margin-left: auto; font-size: 12px; color: var(--dim); white-space: nowrap; }
 .review-title { margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 21px; line-height: 1.15; color: #fff; overflow-wrap: anywhere; }
@@ -469,6 +476,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
         <div class="stat"><strong id="statImprove">0</strong><span>improve requested</span></div>
         <div class="stat"><strong id="statApproved">0</strong><span>ready to apply</span></div>
         <div class="stat"><strong id="statApplied">0</strong><span>applied</span></div>
+        <div class="stat"><strong id="statSuperseded">0</strong><span>superseded</span></div>
       </div>
     </section>
     <div class="review-bar">
@@ -783,7 +791,8 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     { key: 'awaiting-approval', title: 'Awaiting your approval', hint: 'Open a comparison page, inspect Before vs After, then click Approve or Improve.', open: true },
     { key: 'improve', title: 'Improve requested — waiting for the next pass', hint: 'The agent builds the next iteration from your feedback. The live game stays untouched.', open: true },
     { key: 'approved', title: 'Approved — waiting to be applied', hint: 'An approved pass is copied into the game when the agent runs tools/apply_review.py.', open: true },
-    { key: 'applied', title: 'Applied reviews', hint: 'Already approved and copied into the live game.', open: false }
+    { key: 'applied', title: 'Applied reviews', hint: 'Already approved and copied into the live game.', open: false },
+    { key: 'superseded', title: 'Superseded', hint: 'Replaced by a newer asset or model — no longer pending and not applied from this review.', open: false }
   ];
   var pad2 = function (n) { n = Number(n) || 0; return (n < 10 ? '0' : '') + n; };
   function fmtTime(iso) {
@@ -793,6 +802,15 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     return d.toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
   function reviewDecisionHtml(r) {
+    if (r.status === 'superseded') {
+      var s = r.superseded || {};
+      var sw = s.created_at ? ' · ' + esc(fmtTime(s.created_at)) : '';
+      var reason = s.reason || r.reason || '';
+      var by = s.superseded_by || r.superseded_by || '';
+      return '<div class="review-decision superseded"><strong>Superseded</strong>' + sw +
+        (reason ? ' — ' + esc(reason) : '') +
+        (by ? ' <span>Superseded by: <code>' + esc(by) + '</code></span>' : '') + '</div>';
+    }
     if (r.status === 'awaiting-approval') {
       return '<div class="review-decision">No decision yet on iteration ' + pad2(r.latest_iteration) +
         '. Open the comparison page and click <strong>Approve</strong> or <strong>Improve</strong>.</div>';
@@ -839,6 +857,15 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     if (typeof m.fill_pct === 'number') bits.push('fill ' + m.fill_pct + '%');
     if (m.width && m.height) bits.push(m.width + '×' + m.height);
     if (typeof m.unique_colors === 'number') bits.push(m.unique_colors + ' colours');
+    if (m.format === 'GLB') {
+      if (typeof m.tris === 'number') bits.push(m.tris + ' tris');
+      if (typeof m.materials === 'number') bits.push(m.materials + ' materials');
+      if (typeof m.joints === 'number') bits.push(m.joints + ' joints');
+      var an = m.animations && typeof m.animations === 'object' ? Object.keys(m.animations).length : 0;
+      if (an) bits.push(an + ' clips');
+      if (typeof m.bytes === 'number') bits.push((m.bytes / 1024).toFixed(0) + ' KB');
+      return bits.length ? '<div class="ra-metrics">' + esc(bits.join(' · ')) + '</div>' : '';
+    }
     if (m.format) bits.push(m.format);
     return bits.length ? '<div class="ra-metrics">' + esc(bits.join(' · ')) + '</div>' : '';
   }
@@ -1088,7 +1115,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
   }
   function submitQuickVote(rid, kind, comment) {
     var r = findReview(rid);
-    if (!r || r.status === 'applied') return;
+    if (!r || r.status === 'applied' || r.status === 'superseded') return;
     comment = String(comment == null ? '' : comment).trim();
     if (kind === 'improve' && !comment) {
       setQuickVoteResult(rid, 'err', 'Write what the next pass should improve before sending Improve.');
@@ -1120,7 +1147,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     });
   }
   function quickVoteHtml(r) {
-    if (!r || r.status === 'applied') return '';
+    if (!r || r.status === 'applied' || r.status === 'superseded') return '';
     var id = esc(r.id);
     var local = getLocalVote(r);
     var out = '';
@@ -1209,6 +1236,8 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     $('#statImprove').textContent = String(counts['improve'] || 0);
     $('#statApproved').textContent = String(counts['approved'] || 0);
     $('#statApplied').textContent = String(counts['applied'] || 0);
+    var supStat = $('#statSuperseded');
+    if (supStat) supStat.textContent = String(counts['superseded'] || 0);
     var pill = $('#navApprovalsCount');
     if (pill) {
       var pending = counts['awaiting-approval'] || 0;
@@ -1222,7 +1251,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       var items = reviews.filter(function (r) { return r.status === group.key; });
       html += reviewSectionHtml(group, items);
     });
-    var activeCount = reviews.filter(function (r) { return r.status !== 'applied'; }).length;
+    var activeCount = reviews.filter(function (r) { return r.status !== 'applied' && r.status !== 'superseded'; }).length;
     if (!reviews.length) {
       html = '<div class="approvals-empty"><strong>No pending approvals.</strong>' +
         'When an agent prepares an upgrade candidate, its Before/After comparison lands here for your Approve or Improve click.' +

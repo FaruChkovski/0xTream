@@ -147,6 +147,19 @@ godot --headless --path . --export-release "Windows Desktop" builds/windows/Dung
 
 - Then commits the applied asset + rebuilt exports are refreshed and reports the result with the comparison/after screenshot.
 
+### 3D VFX models (FX hook)
+
+- **Candidates only (not live):** the 16 animated 3D VFX GLBs are authored under `art_src/work/fx3d/out/<name>/<name>.glb` (`fx_spark`, `fx_slash`, `fx_ring`, `fx_bubble`, `fx_telegraph`, `fx_flame`, `fx_dust`, `hazard_lava`, `hazard_dust`, `mess_mud`, `mess_grease`, `mess_acid`, `mess_oil`, `mess_gold`, `mess_slime`, `mess_ink`). They stay out of `assets/` until each is approved through the review loop.
+- **Hook contract:** once an approved GLB is applied to `res://assets/models/fx/<name>.glb` (and `--import` is run), `SpriteFactory.has_fx_model(name)` turns true and the arena switches that FX from its 2D billboard/ground quad to the 3D model automatically, per name. The GLB root is a `Node3D` with an `AnimationPlayer`; `SpriteFactory.fx_model(name, scale)` disables shadows, sets the first clip to loop and auto-plays it, and applies the scale. Transparency fades go through `SpriteFactory.set_fx_transparency(node, alpha)` so both 2D meshes and 3D GLB roots work. **No GLB = the existing 2D path runs unchanged** (dormant hook), and `player.gd`, `boss.gd`, enemy elite rings and GPUParticles keep their 2D textures.
+- **Verifier:**
+
+```powershell
+godot --headless --path . --script res://tools/verify_fx_models.gd
+```
+
+Prints one JSON line per FX name (installed / passed / meshes / clips / AABB extent / hook checks) plus a summary. Exits 0 when every installed model passes, or when none are installed (`no FX models installed; hook dormant`). Run `godot --headless --path . --import` after copying GLBs in, and `python tools/run_smoke_tests.py --quick` to confirm the wired arena code still runs.
+- **Approval gate:** GLBs only take effect after approval + `apply_review.py` + `--import`; never leave temporary copies in `assets/models/fx/`.
+
 ### Manual decision fallback (if a button cannot be clicked)
 
 Create `art_src/reviews/<id>/iter-NN/decision.json` by hand:
