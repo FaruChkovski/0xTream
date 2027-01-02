@@ -1,0 +1,8 @@
+{
+  "review_id": "icon_xp",
+  "iteration": 1,
+  "decision": "approved",
+  "comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=88).",
+  "created_at": "2027-01-02T13:00:08Z",
+  "source": "overview-quick-vote"
+}

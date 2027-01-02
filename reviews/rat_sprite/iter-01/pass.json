@@ -1,0 +1,15 @@
+{
+  "review_id": "rat_sprite",
+  "iteration": 1,
+  "title": "Castle Rat 2D sprite - painted polish (eye/ear glows, rims, sparkles)",
+  "game_path": "sprites/rat.png",
+  "kind": "image",
+  "created_at": "2027-01-02T04:07:41Z",
+  "notes": "Visual polish of sprites/rat.png (512x287 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, crimson eye glows, warm pink ear/tail rim glows, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "rat.png",
+  "after_original": "sprites_rat_after.png",
+  "before_desc": "512×287 px · 91.1 KB",
+  "after_desc": "512×287 px · 129.5 KB",
+  "new_asset": false
+}

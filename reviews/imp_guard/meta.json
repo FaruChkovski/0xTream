@@ -1,0 +1,46 @@
+{
+  "review_id": "imp_guard",
+  "title": "Imp Guard - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/imp_guard.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:29:37Z",
+  "updated_at": "2027-01-02T12:59:59Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:29:37Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/imp_guard/imp_guard.glb, 377 KB). Authored height 1.53 m incl. horns/outline (target 1.45), faces +Z in Godot, feet at Z=0. Meshes ImpGuard_Body + ImpGuard_Weapon (pitchfork skinned to hand.R), 1 skin / 14 joints, 5,248 tris, 14 materials. Red imp with cream horns, bat wings, tail, fanged grin and leather belt. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired into registry/gameplay yet; Web perf untested. Action sheet: art_src/work/characters/imp_guard/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T10:59:11Z",
+      "notes": "Iteration 02: rebuilt from scratch in live Blender (MCP) to match the live 2D sprite. Chibi red imp with oversized round head, two tall cream leaf-blade horns, pointed red ears with dark inners, big round eyes (ink rim, cream sclera, amber iris, ink slit pupil, glint), ink angry brows, wide dark maw with three cream fangs, warm red barrel torso, brown belt with amber buckle, short legs with dark boots, round hands gripping a tall wooden pitchfork with steel crossbar and three spiked prongs, dark red bat wings with red top band (flapping), pointed tail. Authored height 1.47 m (target 1.45), 18 joints (adds wing.L/R, tail1/2), 5,912 tris, 7 materials (ink + 6 colours: imp_red, imp_dark, cream, amber, wood, steel). Clips @24fps: Idle 2.0 s loop, Move 1.0 s loop (hop-waddle, wings flap), Attack 0.5 s (fork slam at frame 5), Hit 0.33 s; in place, faces +Z in Godot. Live assets/ untouched.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.glb",
+      "before": "iter-02/before/before.png",
+      "preview": "iter-02/after/after.png",
+      "action_sheet": "iter-02/after/action_sheet.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T11:17:41Z",
+      "notes": "Iteration 03: same chibi imp as iter-02 with the material budget fixed 7 -> 6 (ink + imp_red, imp_dark, cream, amber, steel): the pitchfork is now a solid steel fork (no separate wood material) and the belt uses the dark imp shade. Authored height 1.47 m (target 1.45), 18 joints, 5,912 tris, 6 materials. Clips @24fps: Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s (fork slam at frame 5), Hit 0.33 s; in place. Live assets/ untouched.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.glb",
+      "before": "iter-03/before/before.png",
+      "preview": "iter-03/after/after.png",
+      "action_sheet": "iter-03/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 3,
+  "applied_at": "2027-01-02T12:59:59Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

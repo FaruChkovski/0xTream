@@ -1,0 +1,19 @@
+{
+  "review_id": "demon_caster",
+  "iteration": 2,
+  "title": "Demon Caster - animated 3D GLB shooter",
+  "game_path": "models/characters/demon_caster.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:44:50Z",
+  "notes": "Iter-02 redesign: replaced the iter-01 purple-suited butler with a from-scratch chibi demon-imp matching the live sprite: oversized magenta head, lofted cream horns, two-tone pointed ears, gold-iris eyes, heavy ink brows, ink maw with three cream fangs, swept-back bat wings, spade-tipped tail, cream shirt, orange tie, gold buckle, plum shoes, raised right hand holding a gold flame spark and left hand gripping a brown briefcase with gold handle and clasp. Materials dropped from 13 to 6 by folding the suit into ink and horns/shirt/teeth/sclera into cream. Measured: 1.500 m tall, 20 joints, 5,840 tris, 6 materials, 413,404 bytes; clips at 24fps: Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s (strike frame 5), Hit 0.333 s.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "demon_caster.glb",
+  "before_desc": "502×512 px · 176.7 KB",
+  "after_desc": "binary glTF · 403.7 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 251.4 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 204.0 KB"
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_infinite",
+  "iteration": 1,
+  "title": "Mode 08 Infinite floor — Ember Forged Grates tile",
+  "game_path": "textures/floor_infinite.png",
+  "kind": "image",
+  "created_at": "2027-01-01T21:24:28Z",
+  "notes": "Reference tile: Ember Forged Grates. Dark warm stone-block surround with a large centered iron forge grate: riveted corner caps, beams and mid-beam bolts, 3x3 square iron bars over glowing ember cells with orange/yellow coals and warm bloom lighting the surrounding blocks. Replaces the old violet/cyan neon grid for the base Mode 08 theme. Tiled 2x2 preview: art_src/work/floor_structures/preview.png",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_infinite.png",
+  "after_original": "floor_infinite.png",
+  "before_desc": "512×512 px · 3.9 KB",
+  "after_desc": "512×512 px · 359.9 KB",
+  "new_asset": false
+}

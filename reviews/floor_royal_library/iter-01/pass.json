@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_royal_library",
+  "iteration": 1,
+  "title": "Royal Library floor — Mana Rune Mosaic tile",
+  "game_path": "textures/floor_royal_library.png",
+  "kind": "image",
+  "created_at": "2027-01-01T21:24:22Z",
+  "notes": "Reference tile: Mana Rune Mosaic. Interlocking circular rune medallions (large stone-ringed discs with cyan rune bands and a central glowing rune, smaller medallions on the edge midpoints) plus diamond rune tiles over a diagonal slate mosaic. 14 procedural rune glyphs with cyan glow/bloom, wrap-seamless. Replaces the old indigo diamond-lattice carpet. Tiled 2x2 preview: art_src/work/floor_structures/preview.png",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_royal_library.png",
+  "after_original": "floor_royal_library.png",
+  "before_desc": "512×512 px · 13.8 KB",
+  "after_desc": "512×512 px · 517.9 KB",
+  "new_asset": false
+}

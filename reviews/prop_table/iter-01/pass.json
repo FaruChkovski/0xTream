@@ -1,0 +1,15 @@
+{
+  "review_id": "prop_table",
+  "iteration": 1,
+  "title": "Banquet table prop - crisp repaint (roast turkey, candles, goblets, runner)",
+  "game_path": "textures/prop_table.png",
+  "kind": "image",
+  "created_at": "2027-01-02T03:08:35Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/prop_table.png (640x402 RGBA, transparent background). Same banquet-table silhouette with thicker ink outlines: 3-tone cel-shaded wooden tabletop, apron and legs with grain, red runner with gold trim + diamond ornaments, golden plates and brass candle holders, tall white candles with wax drips and layered flames + warm glow halos, gold goblets with red wine, silver platter with roast turkey (glaze highlights + drumstick bone), green garnish leaves, steam wisps and sparkles. Fully inside canvas with padding.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "prop_table.png",
+  "after_original": "textures_prop_table_after.png",
+  "before_desc": "640×402 px · 50.0 KB",
+  "after_desc": "640×402 px · 137.1 KB",
+  "new_asset": false
+}

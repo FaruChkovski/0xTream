@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_feast_sprite",
+  "iteration": 1,
+  "title": "The Feast Beast 2D sprite - painted polish (glows, rims, sparkles)",
+  "game_path": "sprites/boss_feast.png",
+  "kind": "image",
+  "created_at": "2027-01-02T02:07:48Z",
+  "notes": "Visual polish of sprites/boss_feast.png (640x559 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +6% contrast, unsharp mask crispness, warm candle/roast radial glow (both candles + ham), ghostly green flame glows left/right, gold rim light on lit upper-left and purple bounce rim on lower-right, plus gold/purple/green sparkles around the candles and aura. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_feast.png",
+  "after_original": "sprites_boss_feast_after.png",
+  "before_desc": "640×559 px · 334.3 KB",
+  "after_desc": "640×559 px · 440.3 KB",
+  "new_asset": false
+}

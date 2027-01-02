@@ -1,0 +1,15 @@
+{
+  "review_id": "imp_guard_sprite",
+  "iteration": 1,
+  "title": "Imp Guard 2D sprite - painted polish (eye/pitchfork/buckle glows, rims, sparkles)",
+  "game_path": "sprites/imp_guard.png",
+  "kind": "image",
+  "created_at": "2027-01-02T09:09:30Z",
+  "notes": "Visual polish of sprites/imp_guard.png (458x512 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, golden eye glows, cool steel glints on the pitchfork prongs, gold belt-buckle glow, warm red body glow, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/steel/lavender sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "imp_guard.png",
+  "after_original": "sprites_imp_guard_after.png",
+  "before_desc": "458×512 px · 179.6 KB",
+  "after_desc": "458×512 px · 250.7 KB",
+  "new_asset": false
+}

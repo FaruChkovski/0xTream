@@ -1,0 +1,15 @@
+{
+  "review_id": "app_icon",
+  "iteration": 1,
+  "title": "Application icon - painted polish (gold badge glow, helmet arc, sparkles)",
+  "game_path": "ui/icon.png",
+  "kind": "image",
+  "created_at": "2027-01-02T01:37:42Z",
+  "notes": "Visual polish of ui/icon.png (256x256 RGBA, identical alpha channel/rounded-square mask). Enhanced app icon: +10% vibrance, +6% contrast, unsharp mask crispness, gold glow around the helmet star badge, cool specular boost on helmet dome, subtle purple radial vignette for depth, gold/purple rim lights, crisp white/purple helmet gloss arcs, and gold/cyan sparkles around the rays.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon.png",
+  "after_original": "ui_icon_after.png",
+  "before_desc": "256×256 px · 53.4 KB",
+  "after_desc": "256×256 px · 86.2 KB",
+  "new_asset": false
+}

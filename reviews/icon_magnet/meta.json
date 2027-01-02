@@ -1,0 +1,24 @@
+{
+  "review_id": "icon_magnet",
+  "title": "Magnet icon - crisp red horseshoe magnet with gold sparkles",
+  "game_path": "ui/icon_magnet.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T08:09:42Z",
+  "updated_at": "2027-01-02T13:00:04Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T08:09:42Z",
+      "notes": "Crisp 4x-supersampled repaint of ui/icon_magnet.png (128x128 RGBA, transparent background). Bold ink-outlined red horseshoe magnet with 3-tone cel shading (bright red underlit rim/leg highlight, deep red body, dark inner arch shadow), white gloss arc + leg gloss, gold collar bands, steel pole tips with cel shading and white gloss, soft purple halo and three gold 4-point sparkles; fully inside canvas.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:04Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=88)."
+}

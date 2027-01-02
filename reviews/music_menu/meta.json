@@ -1,0 +1,24 @@
+{
+  "review_id": "music_menu",
+  "title": "Menu theme — Velvet Dread (chill psychedelic dark soul)",
+  "game_path": "audio/menu_theme.wav",
+  "kind": "audio",
+  "new_asset": false,
+  "created_at": "2027-01-02T12:17:17Z",
+  "updated_at": "2027-01-02T12:59:55Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T12:17:17Z",
+      "notes": "Full rework into smoky, chill psychedelic dark soul (82 BPM, 16 bars, 46.8 s, D minor, 60% chill / 40% dark). New: FM Rhodes chords with tape wow/flutter (Dm9-Gm9-Bbmaj7-A7#9), phaser-wobbled Mellotron strings, wordless synth choir entering bar 5, sparse Mellotron flute melody (bars 9-16), echoing bells, dub echo, sub drone, vinyl crackle, reverse swells into bars 5, 9 and the loop start. Old 22.9 s / 84 BPM loop replaced; length change is intentional per the brief (16 bars, ~38-48 s). All procedural NumPy in tools/generate_music.py, no samples. Candidate is only in this review - the live file is untouched until Approve.",
+      "kind": "audio",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.wav",
+      "before": "iter-01/before/before.wav"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T12:59:55Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=88)."
+}

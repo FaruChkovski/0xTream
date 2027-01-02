@@ -1,0 +1,46 @@
+{
+  "review_id": "boss_bones",
+  "title": "Warden Bones - animated 3D GLB boss (skeleton warden)",
+  "game_path": "models/characters/boss_bones.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-02T00:20:10Z",
+  "updated_at": "2027-01-02T12:59:58Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T00:20:10Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_bones/boss_bones.glb, 813 KB). Authored height 4.27 m incl. helmet candle flame (target 4.05), faces +Z in Godot, feet at Z=0. Meshes BossBones_Body + BossBones_Weapon (chain-wrapped right arm + huge steel hook, glowing cyan lantern in left hand), 1 skin / 14 joints, 12,656 tris, 19 materials. Colossal skeleton warden: oversized skull with glowing cyan eyes, iron morion helmet with gold band and cyan candle flame, dark ribcage cavity with chunky ribs and sternum, spiked rusted pauldrons, tattered dark guard cloak + purple sash, leather belt with gold buckle and two big old gold keys, chain rings around the arm, glowing cyan lantern with six posts. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s alias; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/boss_bones/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T00:44:40Z",
+      "notes": "iter-02 rebuilds Warden Bones to match the chunky chibi sprite: skull enlarged to roughly half the figure with big dark sockets, glowing cyan eyes and a wide grid-toothed grin; blue-steel dome helmet with pale band, gold pin, top spike and cyan flame; round spiked pauldrons with highlights and gold rivets; navy robe with high-contrast ivory rib arcs and a riveted chest plate with a cyan gem; gold knee/ankle joints on blue-steel boots; pale crook with hanging beads (right hand) and teal lantern with cyan glass, pale flame and gold arch handle (left hand). Materials cut from 19 to 10; new chibi rig `warden_bones`. Final: 14,048 tris, 10 materials, 14 joints, 8 clips (Idle/Move loops), height 4.109 m (minY 0.001 m), 867,112 bytes.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.glb",
+      "before": "iter-02/before/before.png",
+      "preview": "iter-02/after/after.png",
+      "action_sheet": "iter-02/after/action_sheet.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T11:28:12Z",
+      "notes": "iter-03 rebuilds Warden Bones to match the sprite: larger warm-ivory skull with dark sockets, glowing orange-red eyes, wide toothy grin with teal mouth glow; taller blue-steel dome with pale band, gold pin/clasp, spike and cyan flame; big round pauldrons with pale highlights and amber rivets; cream rib arcs under a steel chest plate with cyan-gem emblem; bone legs, wide stance, gold struts/bosses and steel slit boots; gold-trimmed belt with round gold skull buckle; indigo cloak lining; open grey anchor-hook with pale highlight and dark-violet bead chain/tassel (right hand); teal lantern with cyan glass, pale flame, gold handle and sparkles (left hand). Final: height 4.115 m (minY 0.007 m), 14 joints, 13,024 tris, 10 materials, 8 clips.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.glb",
+      "before": "iter-03/before/before.png",
+      "preview": "iter-03/after/after.png",
+      "action_sheet": "iter-03/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 3,
+  "applied_at": "2027-01-02T12:59:58Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

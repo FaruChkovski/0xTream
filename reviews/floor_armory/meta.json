@@ -1,0 +1,24 @@
+{
+  "review_id": "floor_armory",
+  "title": "Armory floor — Rust Rivet Plates tile",
+  "game_path": "textures/floor_armory.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-01T21:24:18Z",
+  "updated_at": "2027-01-01T21:31:02Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T21:24:18Z",
+      "notes": "Reference tile: Rust Rivet Plates. 2x2 heavy blue-grey steel plates with deep seams, bevel highlights, brushed scratches and four raised corner rivets per plate; oxidized rust patches hug the edges/corners and drip inward; one louver vent plate and one mesh-grid vent plate. Replaces the old 4x4 rust-blotched plate tile with a cleaner, readable layout. Tiled 2x2 preview: art_src/work/floor_structures/preview.png",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-01T21:31:02Z",
+  "applied_by_comment": "User replied 'go' in chat (approve all 8 floor tile passes)."
+}

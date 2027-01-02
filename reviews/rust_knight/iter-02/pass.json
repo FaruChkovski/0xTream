@@ -1,0 +1,15 @@
+{
+  "review_id": "rust_knight",
+  "iteration": 2,
+  "title": "Rust Knight - animated 3D GLB brute",
+  "game_path": "models/characters/rust_knight.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:39:34Z",
+  "notes": "Iteration 02 (Improve): chibi brute redesign matching the live sprite. Wide barrel chest and chestplate with prominent orange rust patches (chest plate, left pauldron, helm, gauntlets, boots), short thick greaved legs with big boots, huge steel pauldrons with spikes, gold belt buckle over a purple tunic/tabard and a ragged purple cape, big rounded steel helm with dark visor and two bright glowing orange round eyes, and two large ivory curved horns with brown bases and collars. The tall long-shafted halberd (wood shaft, gold wraps/collar, broad steel axe blade with bright edge, rear hook, top spike) is now held in the LEFT hand, set forward of the pauldron so it is fully visible and uncropped, and the Attack/Idle clips drive the left (weapon) arm. All 4 turnaround views share a 32-degree isometric-style camera pitch. Re-verified: authored height 1.98 m (target 1.95), 14 joints, 28,968 tris incl. outline shells, 26 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×469 px · 168.3 KB",
+  "after_desc": "1024×1092 px · 224.7 KB",
+  "new_asset": true
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "rug_great_hall",
+  "iteration": 1,
+  "title": "Great Hall rug - crisp repaint (gold frame, purple-gem medallions, woven depth)",
+  "game_path": "textures/rug_great_hall.png",
+  "kind": "image",
+  "created_at": "2027-01-02T02:07:58Z",
+  "notes": "Crisp 2x-supersampled repaint of textures/rug_great_hall.png (1024x256 RGBA, same rounded-rect transparent corners and size). Same runner silhouette and 7-medallion chain layout: bolder ink frame, layered gold border with highlight/shadow, warm wood-brown field with top cel band + bottom shade and faint woven diagonal hatch, gold inner frame with corner diamond studs, 7 gold diamond medallions with purple gem centers + gold sparkles, 6 oval chain links, end chevrons, soft top sheen sweep.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "rug_great_hall.png",
+  "after_original": "textures_rug_great_hall_after.png",
+  "before_desc": "1024×256 px · 7.0 KB",
+  "after_desc": "1024×256 px · 50.4 KB",
+  "new_asset": false
+}

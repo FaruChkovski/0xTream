@@ -1,0 +1,19 @@
+{
+  "review_id": "boss_mud",
+  "iteration": 4,
+  "title": "Sir Mud-a-Lot - animated 3D GLB boss (7 clips)",
+  "game_path": "models/characters/boss_mud.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:44:44Z",
+  "notes": "iter-04 declutter and performance trim. Rebuilt Sir Mud-a-Lot from clean low-poly lathes, prisms and low-segment spheres, keeping the iter-03 character read: steel bucket helm with gold rim, ink visor, glowing warm-yellow eyes, toothy grille, moss crown and sprouts, gold-banded mud pauldrons, round mud body with lighter mud belly band, steel chest plate with gold star, ragged purple tunic, gold buckle belt, stubby mud arms, steel-capped brown boots. Removed the flower staff, sparkles, cape and most trim; BossMud_Weapon now holds the deep-purple gold-rimmed gold-star shield (right hand) and a short hanging mud club (left hand). Final: height 3.765 m, 14 joints, 11,204 tris, 10 materials, 619,032 bytes, 8 clips @24fps, Idle/Move seamless loops.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "boss_mud.glb",
+  "before_desc": "640×563 px · 361.9 KB",
+  "after_desc": "binary glTF · 604.5 KB",
+  "new_asset": false,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 288.1 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "2048×1092 px · 540.3 KB"
+}

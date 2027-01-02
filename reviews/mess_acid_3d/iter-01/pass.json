@@ -1,0 +1,19 @@
+{
+  "review_id": "mess_acid_3d",
+  "iteration": 1,
+  "title": "Acid puddle decal - 3D animated GLB raised puddle",
+  "game_path": "models/fx/mess_acid.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:11:23Z",
+  "notes": "3D animated GLB: raised acid puddle - ink-outlined lime-green dome (1.0 x 0.78 m) with dark green inner pool, pale-lime and white gloss streaks, four bubbles and seven droplets. Merged clip 'Animation' 1.0 s bubble loop. 2,568 tris, 5 materials incl. ink, 74 KB. Horizontal, base at y=0. New asset models/fx/mess_acid.glb.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "mess_acid.png",
+  "after_original": "mess_acid.glb",
+  "before_desc": "512×384 px · 5.2 KB",
+  "after_desc": "binary glTF · 71.8 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 74.1 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 57.5 KB"
+}

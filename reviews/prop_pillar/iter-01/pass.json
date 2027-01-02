@@ -1,0 +1,15 @@
+{
+  "review_id": "prop_pillar",
+  "iteration": 1,
+  "title": "Stone pillar prop - crisp repaint (fluted column, gold studs, moss base)",
+  "game_path": "textures/prop_pillar.png",
+  "kind": "image",
+  "created_at": "2027-01-02T05:38:19Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/prop_pillar.png (256x768 RGBA, transparent background). Same tall pillar silhouette with bold ink outlines: two-tier base plinth + capital + top slab, fluted stone shaft with 3-tone cel highlight/groove columns, edge shadow + purple bounce, block seam lines and crack marks, two gold circular studs with highlights, moss patch clusters at the base, gold top rim arc, sparkles and a soft purple ambient halo. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "prop_pillar.png",
+  "after_original": "textures_prop_pillar_after.png",
+  "before_desc": "256×768 px · 17.1 KB",
+  "after_desc": "256×768 px · 49.6 KB",
+  "new_asset": false
+}

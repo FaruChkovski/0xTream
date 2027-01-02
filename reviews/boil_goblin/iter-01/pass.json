@@ -1,0 +1,15 @@
+{
+  "review_id": "boil_goblin",
+  "iteration": 1,
+  "title": "Boil Goblin - animated 3D GLB goblin chemist",
+  "game_path": "models/characters/boil_goblin.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:01:19Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boil_goblin/boil_goblin.glb, 533 KB). Authored height 1.53 m (target 1.50), faces +Z in Godot, feet at Z=0. Meshes BoilGoblin_Body + BoilGoblin_Weapon (Erlenmeyer flask with glowing green potion and rising bubbles skinned to hand.L; fume puffs in hand.R), 1 skin / 14 joints, 8,856 tris, 19 materials. Green goblin with huge brass goggles and glowing lenses, long pointed ears, spiky white hair, toothy grin, white lab coat with shadow tails, green tie and brass buckle, dark trousers and brown shoes. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (flask cast, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: no separate cast_windup/cast clips yet (Attack proxy), rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/boil_goblin/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boil_goblin.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "511×502 px · 227.3 KB",
+  "after_desc": "1024×1092 px · 132.1 KB",
+  "new_asset": true
+}

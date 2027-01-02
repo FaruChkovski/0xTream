@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_feast",
+  "iteration": 1,
+  "title": "The Feast Beast - animated 3D GLB boss (haunted banquet table)",
+  "game_path": "models/characters/boss_feast.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:17:16Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_feast/boss_feast.glb, 727 KB). Authored height 3.48 m (target 3.55), faces +Z in Godot, feet at Z=0. Mesh BossFeast_Body, 1 skin / 11 joints (root, body, tongue, arm.L/R, leg.FL/FR/BL/BR, flame.L/R), 14,112 tris, 22 materials. Haunted banquet table: long wood table with red/gold scalloped tablecloth, carved mouth with teeth + tongue, mismatched bulging eyes, tabletop loaded with roast turkey, pie, goblets, candles, plate and apples, ghostly green/purple flames behind, four chicken-drumstick legs, giant fork (left) and knife (right) arms. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop (drumstick stride), Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s alias; all in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired into gameplay/registry yet; Web perf untested. Action sheet: art_src/work/characters/boss_feast/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_feast.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "640×559 px · 334.3 KB",
+  "after_desc": "1024×1092 px · 182.2 KB",
+  "new_asset": true
+}

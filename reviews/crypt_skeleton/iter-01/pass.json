@@ -1,0 +1,15 @@
+{
+  "review_id": "crypt_skeleton",
+  "iteration": 1,
+  "title": "Crypt Skeleton - animated 3D GLB (cyan variant)",
+  "game_path": "models/characters/crypt_skeleton.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:13:43Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/crypt_skeleton/crypt_skeleton.glb, 422 KB). Cool-bone cyan-eyed variant sharing the Skeleton silhouette per migration plan (shared skeleton/palette banking). Authored height 1.58 m with outline (target 1.55), faces +Z in Godot, feet at Z=0. Meshes CryptSkeleton_Body + CryptSkeleton_Weapon, 1 skin / 14 joints, 5,976 tris, 13 materials (cyan rune band + wisp accents, purple_deep shorts). Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s, Hit 0.33s; in place, no root motion. Limitations: rigid weights per part, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/crypt_skeleton/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "crypt_skeleton.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "486×512 px · 142.0 KB",
+  "after_desc": "1024×1092 px · 104.9 KB",
+  "new_asset": true
+}

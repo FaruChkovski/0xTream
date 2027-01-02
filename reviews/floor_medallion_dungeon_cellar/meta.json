@@ -1,0 +1,24 @@
+{
+  "review_id": "floor_medallion_dungeon_cellar",
+  "title": "Floor medallion - Dungeon Cellar",
+  "game_path": "textures/floor_medallion_dungeon_cellar.png",
+  "kind": "image",
+  "new_asset": true,
+  "created_at": "2027-01-02T12:06:55Z",
+  "updated_at": "2027-01-02T12:59:55Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T12:06:55Z",
+      "notes": "NEW RGBA centre medallion (1024x1024, transparent corners) for themes without a rug: iron drainage wheel with chains, rivets, teal rune lights and a glowing keyhole seal at the centre. Laid at 12.5 x 12.5 m in the arena centre and drawn above the floor overlay. Verified in-game (artifacts/screens/art_r1_center.png, art_r3_wall etc.).",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T12:59:55Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

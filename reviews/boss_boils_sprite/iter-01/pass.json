@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_boils_sprite",
+  "iteration": 1,
+  "title": "Professor Boils 2D sprite - painted polish (potion glows, rims, sparkles)",
+  "game_path": "sprites/boss_boils.png",
+  "kind": "image",
+  "created_at": "2027-01-02T02:07:51Z",
+  "notes": "Visual polish of sprites/boss_boils.png (640x610 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, green potion-flask radial glow (right), purple test-tube glow (left), amber/green goggle glows, gold rim light on lit upper-left and purple bounce rim on lower-right, plus green/gold/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_boils.png",
+  "after_original": "sprites_boss_boils_after.png",
+  "before_desc": "640×610 px · 408.7 KB",
+  "after_desc": "640×610 px · 511.3 KB",
+  "new_asset": false
+}

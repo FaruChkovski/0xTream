@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_variation",
+  "iteration": 1,
+  "title": "Floor variation overlay (seamless, 24 x 18 m)",
+  "game_path": "textures/floor_variation.png",
+  "kind": "image",
+  "created_at": "2027-01-02T12:01:40Z",
+  "notes": "NEW optional seamless RGBA overlay (1024x768, tiled every 24x18 m world units, constant world density): soft mottle stains, subtle cracks, scuffs, small ink-outlined pebbles, muted moss tufts, a few sparkles and faint ring marks. Before = no overlay (transparent). Drawn under rugs, medallions and border strips so it never sits on top of them. Verified in-game in all 8 themes.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_variation.png",
+  "after_original": "floor_variation.png",
+  "before_desc": "1024×768 px · 3.1 KB",
+  "after_desc": "1024×768 px · 274.9 KB",
+  "new_asset": true
+}

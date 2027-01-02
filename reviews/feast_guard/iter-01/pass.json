@@ -1,0 +1,15 @@
+{
+  "review_id": "feast_guard",
+  "iteration": 1,
+  "title": "Feast Guard - animated 3D GLB brute",
+  "game_path": "models/characters/feast_guard.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:30:19Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/feast_guard/feast_guard.glb, 410 KB). Authored height 1.93 m incl. outline (target 1.85), faces +Z in Godot, feet at Z=0. Meshes FeastGuard_Body + FeastGuard_Weapon (giant fork skinned to hand.R, roast turkey leg to hand.L), 1 skin / 14 joints, 6,848 tris, 16 materials. Armored glutton: steel pot helmet with purple plume and glowing amber eyes, huge belly plate, red tabard with gold crossed-utensil emblem, spiked pauldrons, crimson armbands. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/feast_guard/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "feast_guard.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "511×476 px · 169.0 KB",
+  "after_desc": "1024×1092 px · 139.4 KB",
+  "new_asset": true
+}

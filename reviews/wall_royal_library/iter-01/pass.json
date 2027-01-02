@@ -1,0 +1,15 @@
+{
+  "review_id": "wall_royal_library",
+  "iteration": 1,
+  "title": "Royal Library wall - crisp tileable bookshelf wall with cel-shaded books",
+  "game_path": "textures/wall_royal_library.png",
+  "kind": "image",
+  "created_at": "2027-01-02T08:09:28Z",
+  "notes": "Crisp 2x-supersampled repaint of textures/wall_royal_library.png (512x512 RGBA, fully opaque alpha=255). Tileable 4-row wooden bookshelf wall (verified seamless in 2x2 tiling): dark wood-plank backing, ink-outlined warm wood shelf boards with cel highlight/shadow, grain lines and gold brackets; packed rows of varied books with ink outlines, 3-tone cel shading (left highlight strip, right shadow strip, top cap light), gold spine bands, gold diamond/star emblems, violet special books with gold stars, occasional leaning books, flat stacked books and candles with purple flames.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "wall_royal_library.png",
+  "after_original": "textures_wall_royal_library_after.png",
+  "before_desc": "512×512 px · 11.6 KB",
+  "after_desc": "512×512 px · 122.0 KB",
+  "new_asset": false
+}

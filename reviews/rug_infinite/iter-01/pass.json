@@ -1,0 +1,15 @@
+{
+  "review_id": "rug_infinite",
+  "iteration": 1,
+  "title": "Mode 08 Infinite rug - crisp neon cyber runner (cyan border, magenta gems)",
+  "game_path": "textures/rug_infinite.png",
+  "kind": "image",
+  "created_at": "2027-01-02T07:08:29Z",
+  "notes": "Crisp 2x-supersampled repaint of textures/rug_infinite.png (1024x256 RGBA, same rounded-rect transparent corners and size). Deep indigo-violet field with cel bands + subtle cyan cyber grid hatch, neon cyan layered border with highlights/shadow, inner cyan frame + corner diamond studs, 7 cyan diamond medallions with magenta neon gem centers + cyan sparkles, 6 oval chain links, end chevrons and top sheen.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "rug_infinite.png",
+  "after_original": "textures_rug_infinite_after.png",
+  "before_desc": "1024×256 px · 6.9 KB",
+  "after_desc": "1024×256 px · 61.7 KB",
+  "new_asset": false
+}

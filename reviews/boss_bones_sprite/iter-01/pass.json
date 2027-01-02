@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_bones_sprite",
+  "iteration": 1,
+  "title": "Warden Bones 2D sprite - painted polish (cyan lantern/eye glows, rims, sparkles)",
+  "game_path": "sprites/boss_bones.png",
+  "kind": "image",
+  "created_at": "2027-01-02T03:08:38Z",
+  "notes": "Visual polish of sprites/boss_bones.png (640x640 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, cyan glow around the lantern, both eyes and helmet candle flame, subtle purple cloak bounce glow, gold rim light on lit upper-left and purple bounce rim on lower-right, plus cyan/gold/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_bones.png",
+  "after_original": "sprites_boss_bones_after.png",
+  "before_desc": "640×640 px · 387.1 KB",
+  "after_desc": "640×640 px · 532.7 KB",
+  "new_asset": false
+}

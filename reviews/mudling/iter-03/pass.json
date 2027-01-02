@@ -1,0 +1,15 @@
+{
+  "review_id": "mudling",
+  "iteration": 3,
+  "title": "Mudling - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/mudling.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:07:30Z",
+  "notes": "Iteration 03 (Improve): kept iter-02 silhouette, proportions, moss placement, fangs and 32-degree camera. 1) Palette & lighting tie-in: wet-mud rim highlights shifted to warm gold (#F59E0B / gold-edge) speculars on the lit (-X) side and a subtle purple (#8B5CF6) ambient bounce on the shadow (+X) side (body, arms and puddle reflections). 2) Crispness: tendrils + floating dirt specks now live on a separate skinned Mudling_Details mesh with a deeper ink outline shell (0.032 -> 0.042) and full-radius colored cores so they stay readable at small zoom. 3) Wave-spawn optimization: rebuilt the body with clean low-poly lathes/spheres (no decimation artifacts) at 7,856 tris total including both outline shells (within the 6,000-8,000 budget) while preserving smooth shading and the iter-02 silhouette. Re-verified: height 1.38 m (target 1.35), 5 joints, 7,856 tris, 23 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-03/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×287 px · 102.6 KB",
+  "after_desc": "1024×1092 px · 200.8 KB",
+  "new_asset": true
+}

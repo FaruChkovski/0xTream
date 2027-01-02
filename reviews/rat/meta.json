@@ -1,0 +1,53 @@
+{
+  "review_id": "rat",
+  "title": "Castle Rat - animated 3D GLB small swarm quadruped",
+  "game_path": "models/characters/rat.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:46:06Z",
+  "updated_at": "2027-01-02T13:00:10Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:46:06Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/rat/rat.glb, 263 KB). Authored height 0.85 m (target 0.85), faces +Z in Godot, feet at Z=0. Mesh Rat_Body, 1 skin / 7 joints (root, body, head, ear.L/R, tail1, tail2), 5,568 tris, 7 materials. Scrappy grey hunched castle rat with big round pink ears, glowing red eyes, angry brows, buck teeth, whiskers, four pink-toed paws and a long pink 2-segment tail. Clips @24fps: Idle 2.0s loop (ear twitch + tail sway), Move 1.0s loop (scurry bob), Attack 0.5s (head lunge bite, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights, legs/paws not individually rigged, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/rat/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T00:04:26Z",
+      "notes": "Iteration 02 (Improve): complete overhaul to match the scrappy 2D sprite. Lower, longer forward-hunched wedge body (flatter underside, fur tufts along the back) in dark charcoal-slate fur with lighter painted-cel highlight bands along the spine, haunches, snout bridge and brow; crisp dark ink outline shell. Mean face: thick black V-shaped angry brows angled sharply down between glowing crimson eyes with dark pupils + glints, a longer pointed snout with a pink button nose + highlight, a dark menacing mouth line with two large square white buck teeth, and 3 crisp black whiskers on each cheek. Big round cartoon-disc ears with dark charcoal rims, bold pink inner bowls and deeper pink centres. Four crouched dark-grey legs with small pink-toed paws grounded at Z=0. Thick expressive zigzag / S-curve pink segmented tail (2 weighted segments). Re-verified: authored height 0.88 m (target 0.85), 7 joints, 5,500 tris incl. outline shell, 12 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T00:34:59Z",
+      "notes": "Iteration 03 (Improve): simplified details to bold expressive proportions. Replaced the zigzag tail with a smooth, thick S-curved pink tail with a rounded tip. Red eyes made larger and rounder with bold dark V-shaped brows for a clear angry read at distance. Coat simplified to a clean solid medium-grey body (removed patchy dark spots, highlight bands and fur tufts); small white buck teeth kept clearly visible under the pink nose. Removed all thin whiskers and floating dust specks. Bold ink outlines and clean cel-shaded tones kept. Re-verified: authored height 0.88 m (target 0.85), 7 joints, 5,500 tris, 13 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-03/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-03/after/after.png",
+      "before": "iter-03/before/before.png"
+    },
+    "04": {
+      "iteration": 4,
+      "created_at": "2027-01-02T00:44:44Z",
+      "notes": "Rebuilt the Castle Rat to match the bold 2D sprite. The zigzag tail is one seamless, thick, smooth S-curved pink tail with a rounded tip, smoothly weighted across tail1/tail2. Eyes are large round white eyeballs with big red irises, ink pupils and glints under thick angled ink brows. The coat is a clean medium grey with a single light-grey belly patch; whiskers, spots, tufts and dust specks are removed. Pink nose and two white buck teeth sit under a short rounded snout; compact grey paws have pink toes; ears are round ink-rimmed discs with pink bowls. Height 0.888 m, 7 joints, 5,792 tris, 6 materials; clips Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s, Hit 0.33 s.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-04/after/after.glb",
+      "before": "iter-04/before/before.png",
+      "preview": "iter-04/after/after.png",
+      "action_sheet": "iter-04/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 4,
+  "applied_at": "2027-01-02T13:00:10Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

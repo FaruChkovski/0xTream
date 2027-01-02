@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_shield",
+  "iteration": 1,
+  "title": "Shield icon - crisp cel-shaded purple heater shield with gold trim and star",
+  "game_path": "ui/icon_shield.png",
+  "kind": "image",
+  "created_at": "2027-01-02T04:38:00Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_shield.png (128x128 RGBA, transparent background). Bold ink outline, gold rim + inner purple 3-tone cel field with upper-left highlight facet and right shadow facet, inner dark hex emblem with ink border and gold 4-point star + white core, gold rim gloss arc, gold sparkles and soft purple halo. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_shield.png",
+  "after_original": "ui_icon_shield_after.png",
+  "before_desc": "128×128 px · 13.7 KB",
+  "after_desc": "128×128 px · 25.0 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "boil_goblin_sprite",
+  "iteration": 1,
+  "title": "Boil Goblin 2D sprite - painted polish (green flask glow, rims, sparkles)",
+  "game_path": "sprites/boil_goblin.png",
+  "kind": "image",
+  "created_at": "2027-01-02T01:37:35Z",
+  "notes": "Visual polish of sprites/boil_goblin.png (511x502 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, green potion-flask radial glow, warm amber goggle glow, gold rim light on lit upper-left and purple bounce rim on lower-right, plus green/gold/purple sparkles around the flask and hair. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boil_goblin.png",
+  "after_original": "sprites_boil_goblin_after.png",
+  "before_desc": "511×502 px · 227.3 KB",
+  "after_desc": "511×502 px · 289.3 KB",
+  "new_asset": false
+}

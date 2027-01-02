@@ -1,0 +1,19 @@
+{
+  "review_id": "mudling",
+  "iteration": 5,
+  "title": "Mudling - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/mudling.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:47:17Z",
+  "notes": "Rebuilt the mudling to the live sprite: a wide, low warm-brown mud loaf with a darker lower third, two round ear lobes, one chunky 3-point green tuft, two big white eyes with golden iris discs, glint and pupil dot, bold ink brow bars, and a wide ink maw with three sharp white teeth and a crimson-toned tongue. All purple pebbles, dirt specks, sparkles, scattered leaves, rocks and small drips are gone; four bold smooth drips hang off the flanks. 1.356 m tall (target 1.35), 5 joints, 5,272 tris, 6 materials (mudling_mud, mudling_shade, mudling_moss, mudling_white, mudling_amber, ink), clips Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s, Hit 0.33 s.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "mudling.glb",
+  "before_desc": "512×287 px · 102.6 KB",
+  "after_desc": "binary glTF · 196.4 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 171.9 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 135.0 KB"
+}

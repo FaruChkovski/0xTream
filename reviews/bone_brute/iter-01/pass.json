@@ -1,0 +1,15 @@
+{
+  "review_id": "bone_brute",
+  "iteration": 1,
+  "title": "Bone Brute - animated 3D GLB heavy skeleton",
+  "game_path": "models/characters/bone_brute.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:30:39Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/bone_brute/bone_brute.glb, 493 KB). Authored height 2.09 m incl. outline (target 2.05), faces +Z in Godot, feet at Z=0. Meshes BoneBrute_Body + BoneBrute_Weapon (giant boned club with knobs skinned to hand.R), 1 skin / 14 joints, 7,376 tris, 9 materials. Huge ribcage, oversized skull, glowing red eyes, rusted spiked pauldrons, leather shorts, bone club with rust band. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (club strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/bone_brute/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "bone_brute.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×502 px · 179.6 KB",
+  "after_desc": "1024×1092 px · 118.3 KB",
+  "new_asset": true
+}

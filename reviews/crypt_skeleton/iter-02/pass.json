@@ -1,0 +1,15 @@
+{
+  "review_id": "crypt_skeleton",
+  "iteration": 2,
+  "title": "Crypt Skeleton - animated 3D GLB (cyan variant)",
+  "game_path": "models/characters/crypt_skeleton.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:39:13Z",
+  "notes": "Iteration 02 (Improve): chibi redesign matching the live sprite. Oversized expressive skull with dark eye sockets, glowing cyan pupils + hot cores, bone brows, cheek crack, cool pale crypt-bone shading, jagged stitched teeth and reinforced jaw. Compact barrel ribcage with dark chest cavity, 3 chunky ribs and sternum. Short wide-set legs, chunky arms with rounded mitten hands and big feet. Tattered dark-purple loincloth with gold-trimmed V front panel, gold sash bands and a cyan-gem gold buckle. Wide notched iron-grey dagger (dark steel blade with side notch, bright edge, fuller) with brown wrapped hilt, gold guard and gold pommel in the right hand. All 4 turnaround views share a 32-degree isometric-style camera pitch and consistent framing. Re-verified: authored height 1.57 m (target 1.55), 14 joints, 24,320 tris incl. outline shells, 19 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place, no root motion. GLB + action sheet in iter-02/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "486×512 px · 142.0 KB",
+  "after_desc": "1024×1092 px · 189.0 KB",
+  "new_asset": true
+}

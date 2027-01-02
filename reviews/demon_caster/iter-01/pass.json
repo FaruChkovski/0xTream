@@ -1,0 +1,15 @@
+{
+  "review_id": "demon_caster",
+  "iteration": 1,
+  "title": "Demon Caster - animated 3D GLB shooter",
+  "game_path": "models/characters/demon_caster.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:30:00Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/demon_caster/demon_caster.glb, 485 KB). Authored height 1.58 m incl. outline (target 1.50), faces +Z in Godot, feet at Z=0. Meshes DemonCaster_Body + DemonCaster_Weapon (briefcase skinned to hand.L, snapping spark to hand.R), 1 skin / 14 joints, 6,584 tris, 13 materials. Magenta demon accountant in charcoal suit, white shirt, gold tie/pocket square, slicked black hair with gold streak, horns, pointed ears, wings, red eyes, fanged grin. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (cast spark, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: no separate cast_windup/cast clips yet (Attack is the cast proxy), rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/demon_caster/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "demon_caster.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "502×512 px · 176.7 KB",
+  "after_desc": "1024×1092 px · 113.5 KB",
+  "new_asset": true
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_skull",
+  "iteration": 1,
+  "title": "Skull icon - crisp glowing-eyed cel-shaded skull",
+  "game_path": "ui/icon_skull.png",
+  "kind": "image",
+  "created_at": "2027-01-02T04:07:24Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_skull.png (112x112 RGBA, transparent background). Bold ink outline, ivory 3-tone cel skull dome (highlight top-left + shadow right/jaw), dark eye sockets with layered amber-gold glow rings + hot white cores + rim highlights, nose cavity, forehead crack, ink-gapped ivory teeth block, gold sparkle glint, soft purple halo behind the skull. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_skull.png",
+  "after_original": "ui_icon_skull_after.png",
+  "before_desc": "112×112 px · 12.8 KB",
+  "after_desc": "112×112 px · 21.3 KB",
+  "new_asset": false
+}

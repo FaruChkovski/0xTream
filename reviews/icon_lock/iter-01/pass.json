@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_lock",
+  "iteration": 1,
+  "title": "Lock icon - crisp cel-shaded padlock with rivets and glow",
+  "game_path": "ui/icon_lock.png",
+  "kind": "image",
+  "created_at": "2027-01-02T04:37:35Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_lock.png (96x96 RGBA, transparent background). Bold ink outlines; steel shackle with arc highlight + inner shadow; purple 3-tone cel body with top/left highlights and right/bottom shadow; gold corner rivets with ink rings; dark keyhole with gold rim arc; gold sparkles; soft purple halo. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_lock.png",
+  "after_original": "ui_icon_lock_after.png",
+  "before_desc": "96×96 px · 4.9 KB",
+  "after_desc": "96×96 px · 14.2 KB",
+  "new_asset": false
+}

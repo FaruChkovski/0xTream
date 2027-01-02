@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_dirt",
+  "iteration": 1,
+  "title": "Dirt icon - crisp repainted glossy mud clod with craters",
+  "game_path": "ui/icon_dirt.png",
+  "kind": "image",
+  "created_at": "2027-01-02T07:38:00Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_dirt.png (128x128 RGBA, transparent background). Bold ink outline around organic mud blob, 3-tone cel shading (glossy top-left highlight patch + specular, mid brown, dark lower-right crescent), 3 ink-rimmed craters with tan rims + highlights, 3 ink-outlined mud crumbs around the base, gold 4-point sparkle. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_dirt.png",
+  "after_original": "ui_icon_dirt_after.png",
+  "before_desc": "128×128 px · 12.3 KB",
+  "after_desc": "128×128 px · 13.1 KB",
+  "new_asset": false
+}

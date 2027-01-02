@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_boot",
+  "iteration": 1,
+  "title": "Winged boot icon - crisp repaint (cel-shaded boot, feathers, gold cuff)",
+  "game_path": "ui/icon_boot.png",
+  "kind": "image",
+  "created_at": "2027-01-02T05:38:00Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_boot.png (128x128 RGBA, transparent background). Ink-outlined brown boot with 3-tone cel shading (highlight panels, mid, dark shadow/sole), gold cuff band with highlight, lace lines, 3 ink-outlined feather lobes with shading, gold stud, gold sparkle and pale motion lines. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_boot.png",
+  "after_original": "ui_icon_boot_after.png",
+  "before_desc": "128×128 px · 9.4 KB",
+  "after_desc": "128×128 px · 12.4 KB",
+  "new_asset": false
+}

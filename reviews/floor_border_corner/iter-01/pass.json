@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_border_corner",
+  "iteration": 1,
+  "title": "Playable border corner block",
+  "game_path": "textures/floor_border_corner.png",
+  "kind": "image",
+  "created_at": "2027-01-02T12:03:09Z",
+  "notes": "NEW RGBA corner block (256x256) for the four corners of the playable border: gold outer rail matching the strip, plum stone field, gold studs and an 8-point teal/cream star boss. Verified in-game (artifacts/screens/art_r3_corner2.png).",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_border_corner.png",
+  "after_original": "floor_border_corner.png",
+  "before_desc": "256×256 px · 334 B",
+  "after_desc": "256×256 px · 41.2 KB",
+  "new_asset": true
+}

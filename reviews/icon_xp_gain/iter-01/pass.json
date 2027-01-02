@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_xp_gain",
+  "iteration": 1,
+  "title": "XP boost icon - crisp stacked cel-shaded chevrons with sparkles",
+  "game_path": "ui/icon_xp_gain.png",
+  "kind": "image",
+  "created_at": "2027-01-02T08:38:16Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_xp_gain.png (128x128 RGBA, transparent background). Three stacked rounded chevrons (cyan, purple, lavender) with bold ink outlines, 3-tone cel shading (top highlight band, base, lower shadow band), white gloss stripes, soft purple halo behind the stack and two gold 4-point sparkles. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_xp_gain.png",
+  "after_original": "ui_icon_xp_gain_after.png",
+  "before_desc": "128×128 px · 16.3 KB",
+  "after_desc": "128×128 px · 29.5 KB",
+  "new_asset": false
+}

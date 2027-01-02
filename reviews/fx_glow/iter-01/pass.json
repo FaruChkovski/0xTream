@@ -1,0 +1,15 @@
+{
+  "review_id": "fx_glow",
+  "iteration": 1,
+  "title": "Glow sprite - working white radial glow (live alpha is 0 everywhere)",
+  "game_path": "textures/fx_glow.png",
+  "kind": "image",
+  "created_at": "2027-01-02T08:10:10Z",
+  "notes": "Repaint of textures/fx_glow.png (128x128 RGBA). Live original is pure white RGB with alpha=0 at every pixel (invisible), so all glow usages render nothing; candidate keeps pure white RGB (255,255,255) for tinting and provides a smooth radial alpha falloff: bright core (alpha up to 249) with soft halo to 0 at the outer edge and fully transparent corners. No color shift for modulate tints.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "fx_glow.png",
+  "after_original": "textures_fx_glow_after.png",
+  "before_desc": "128×128 px · 390 B",
+  "after_desc": "128×128 px · 4.4 KB",
+  "new_asset": false
+}

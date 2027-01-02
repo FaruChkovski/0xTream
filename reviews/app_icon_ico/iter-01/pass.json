@@ -1,0 +1,15 @@
+{
+  "review_id": "app_icon_ico",
+  "iteration": 1,
+  "title": "App icon (ICO) - crisp multi-size janitor repaint (16-256 px)",
+  "game_path": "ui/icon.ico",
+  "kind": "image",
+  "created_at": "2027-01-02T09:40:04Z",
+  "notes": "Crisp 4x-supersampled vector repaint of the Windows app icon ui/icon.ico (ICO with 16, 24, 32, 48, 64, 128, 256 px frames, same size set as the live ICO). Keeps the janitor portrait: deep violet rounded-square backdrop with cel diagonal rays, pot helmet with steel 3-tone cel shading, white gloss streak, dent mark, gold rim light and gold 4-point star badge, riveted helmet band, brown hair tufts, tired half-lidded eyes with under-eye bags, nose bulb, thick mustache with highlight/shadow lobes, band-aid on left cheek, purple shirt shoulders with cel highlight/shadow, leather harness strap with gold buckle, gold/white sparkles. Tiny frames (16/24/32) get a light unsharp crispen so the star badge, band and mustache read at taskbar size; corner alpha cleaned to 0.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon.ico",
+  "after_original": "ui_icon_after.ico",
+  "before_desc": "98.1 KB",
+  "after_desc": "104.1 KB",
+  "new_asset": false
+}

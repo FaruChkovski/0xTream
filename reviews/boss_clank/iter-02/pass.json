@@ -1,0 +1,19 @@
+{
+  "review_id": "boss_clank",
+  "iteration": 2,
+  "title": "Rustlord Clank - animated 3D GLB boss (furnace knight)",
+  "game_path": "models/characters/boss_clank.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:44:42Z",
+  "notes": "iter-02 rebuilds Rustlord Clank to match the live sprite: huge round torso-mounted pauldrons with ember rivets, a wider horned ivory helm with blazing orange visor eyes and mouth grille, and a deep-framed chest furnace with a glowing 3x3 grille. The left hand holds a big anvil-headed warhammer with glowing runes; the right forearm carries a round grey shield with an orange/yellow furnace core. Legs, boots and gauntlets are bulkier and lighter; purple tabard, side tassets and back cape replace the old cloth. Materials cut from 20 to 10. Final: height 3.852 m, 14 joints, 11,760 tris, 10 materials, 870,312 bytes; clips Attack, Charge, Hit, Idle (2.0 s loop), Intro, Move (1.0 s loop), Summon, Windup.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "boss_clank.glb",
+  "before_desc": "640×574 px · 392.5 KB",
+  "after_desc": "binary glTF · 849.9 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 284.5 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "2048×1092 px · 590.4 KB"
+}

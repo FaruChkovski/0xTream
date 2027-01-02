@@ -1,0 +1,19 @@
+{
+  "review_id": "fx_ring_3d",
+  "iteration": 1,
+  "title": "Shockwave / shield ring FX - 3D animated GLB ring",
+  "game_path": "models/fx/fx_ring.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:09:19Z",
+  "notes": "3D animated GLB: flat shockwave ring made of three concentric tori (thick pale-lavender main ring, light outer echo, violet inner echo). Merged clip 'Animation' 0.5 s pulse (scale 0.985-1.07 + slight z lift). 1,232 tris, 3 materials, 26 KB. Horizontal (Blender XY -> Godot XZ), 1.05 m outer diameter. New asset models/fx/fx_ring.glb; 2D quad remains until approval + FX hook.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "fx_ring.png",
+  "after_original": "fx_ring.glb",
+  "before_desc": "256×256 px · 3.2 KB",
+  "after_desc": "binary glTF · 25.5 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 76.7 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 48.8 KB"
+}

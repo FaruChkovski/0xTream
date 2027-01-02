@@ -1,0 +1,15 @@
+{
+  "review_id": "prop_torch",
+  "iteration": 1,
+  "title": "Standing torch prop - crisp repaint (layered flame, rune band, embers)",
+  "game_path": "textures/prop_torch.png",
+  "kind": "image",
+  "created_at": "2027-01-02T01:37:38Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/prop_torch.png (256x512 RGBA, transparent background). Same billboard composition with bolder dark-ink outlines, 3-tone cel shading on wooden shaft and flared pedestal, gold base trim, iron brazier with highlight/shadow bands, gold trim and rivets, purple rune band with gold diamond gem on the shaft, layered flame (orange outer + amber mid + yellow/cream core + side tongue), warm orange halo with purple ambience, rising ember sparks and white-hot sparkles. Fully inside canvas with padding.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "prop_torch.png",
+  "after_original": "textures_prop_torch_after.png",
+  "before_desc": "256×512 px · 64.4 KB",
+  "after_desc": "256×512 px · 77.5 KB",
+  "new_asset": false
+}

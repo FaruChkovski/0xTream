@@ -1,0 +1,15 @@
+{
+  "review_id": "imp_guard",
+  "iteration": 1,
+  "title": "Imp Guard - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/imp_guard.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:29:37Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/imp_guard/imp_guard.glb, 377 KB). Authored height 1.53 m incl. horns/outline (target 1.45), faces +Z in Godot, feet at Z=0. Meshes ImpGuard_Body + ImpGuard_Weapon (pitchfork skinned to hand.R), 1 skin / 14 joints, 5,248 tris, 14 materials. Red imp with cream horns, bat wings, tail, fanged grin and leather belt. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired into registry/gameplay yet; Web perf untested. Action sheet: art_src/work/characters/imp_guard/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "imp_guard.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "458×512 px · 179.6 KB",
+  "after_desc": "1024×1092 px · 123.4 KB",
+  "new_asset": true
+}

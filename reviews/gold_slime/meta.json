@@ -1,0 +1,44 @@
+{
+  "review_id": "gold_slime",
+  "title": "Gold Slime - animated 3D GLB swarm blob with jeweled crown",
+  "game_path": "models/characters/gold_slime.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:45:39Z",
+  "updated_at": "2027-01-02T13:00:09Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:45:39Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/gold_slime/gold_slime.glb, 200 KB). Authored height 1.08 m incl. crown (target 1.05), faces +Z in Godot, feet at Z=0. Mesh GoldSlime_Body, 1 skin / 4 joints (root, body, top, crown), 4,760 tris, 8 materials. Molten gold slime with bright highlights, embedded coins, smug half-lidded eyes and a sideways smirk, tiny jeweled crown (gold band, 3 crown spikes with crimson/cyan/purple gems + front gem), sparkles around the body. Clips @24fps: Idle 2.0s loop, Move 1.0s loop (hop), Attack 0.5s (lunge, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights on a soft blob, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/gold_slime/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T00:03:24Z",
+      "notes": "Iteration 02 (Improve): complete redesign to match the 2D sprite. Smooth glossy bell/dome body built as a lathe (wide base, narrower crown, no bumpy spheres/coins) on a clean flat golden-amber puddle skirt with lighter rim; rich warm gold #F59E0B with darker amber lower cel-shadow band + lower-face shadow oval; crisp white-yellow specular arcs + oval highlight on the upper-left forehead; translucent gel rim glow ring. Centered bullseye face: two large concentric dark/white/dark/white/dark ring eyes with glints, a wide curved dark-brown mouth band with 3 sharp white triangular teeth underneath, and golden-white bubble rings beside the right eye (+2 on the left). Bold 3-point gold crown: open ring band with rims + three pointed peaks wrapped in the dark ink outline shell, with crimson/purple jewel dots on the peaks and band. Gold 4-point sparkles around the dome. All 4 turnaround views share the consistent 32-degree camera with padding. Re-verified: authored height 1.06 m (target 1.05), 4 joints, 7,400 tris incl. outline shell, 12 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T00:51:47Z",
+      "notes": "Iteration 03 (targeted polish): rebuilt Gold Slime to match the 2D sprite. Squat, wider-than-tall golden-yellow blob (no puddle skirt) with a thin darker-amber bottom rim, a soft amber lower-face oval and a pale crescent gloss wrapped on the upper-left forehead. Dizzy bullseye eyes replaced by two clean round glowing pale-gold eyes (bold ink ring, big ink pupil, bright glints); small open smile with three pale teeth and a red tongue. Smaller tilted 3-point orange-gold crown with crimson gems; on-body and floating gold beads, orbs and four sparkles. Materials cut from 12 to 6; 5,508 tris (was 7,400). Height 1.037 m, 4 joints, clips Idle 2.0s loop, Move 1.0s loop, Attack 0.5s, Hit 0.33s; in place.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.glb",
+      "before": "iter-03/before/before.png",
+      "preview": "iter-03/after/after.png",
+      "action_sheet": "iter-03/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 3,
+  "applied_at": "2027-01-02T13:00:09Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

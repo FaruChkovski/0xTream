@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_boils",
+  "iteration": 1,
+  "title": "Professor Boils - animated 3D GLB boss (goblin chemist)",
+  "game_path": "models/characters/boss_boils.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:18:43Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_boils/boss_boils.glb, 770 KB). Authored height 4.04 m incl. hair spikes (target 3.90), faces +Z in Godot, feet at Z=0. Meshes BossBoils_Body + BossBoils_Weapon (huge bubbling green flask hand.L, giant test tube with fumes hand.R), 1 skin / 14 joints, 13,544 tris, 25 materials. Giant green goblin chemist: white lab coat with shadow tails and buttons, purple shirt, green tie, brass buckle, huge brass goggles with green swirling lenses, long pointed ears with gold earrings, wild white hair, yellow rubber gloves, dark trousers/brown shoes, toxic green/purple fog clouds behind shoulders. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s alias; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/boss_boils/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_boils.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "640×610 px · 408.7 KB",
+  "after_desc": "1024×1092 px · 148.9 KB",
+  "new_asset": true
+}

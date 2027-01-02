@@ -1,0 +1,19 @@
+{
+  "review_id": "hazard_lava_3d",
+  "iteration": 1,
+  "title": "Lava pool hazard - 3D animated GLB molten pool",
+  "game_path": "models/fx/hazard_lava.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:10:25Z",
+  "notes": "3D animated GLB: lava pool - ink-outlined orange dome (1.0 x 0.8 m, 7 cm high) with three protruding dark-red crust plates, a bright yellow molten core with hot cream centre, four rising glow bubbles and six rim droplets. Merged clip 'Animation' 1.0 s churn loop (bubbles rise 0-8.5 cm, droplets pop, pool breathes). 2,596 tris, 6 materials incl. ink, 75 KB. Horizontal, base at y=0. New asset models/fx/hazard_lava.glb.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "hazard_lava.png",
+  "after_original": "hazard_lava.glb",
+  "before_desc": "512×384 px · 4.8 KB",
+  "after_desc": "binary glTF · 72.9 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 79.3 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 57.8 KB"
+}

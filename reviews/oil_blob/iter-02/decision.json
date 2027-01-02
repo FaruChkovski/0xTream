@@ -1,0 +1,8 @@
+{
+  "review_id": "oil_blob",
+  "iteration": 2,
+  "decision": "improve",
+  "comment": "Clean up the silhouette and match the smooth, glossy look of the live game sprite:\n• Remove the protruding iridescent spike/horn from the back-left side so the body has a smooth, rounded dome silhouette.\n• Bring back the glossy light-cyan highlight band curving across the top forehead and add the small floating cyan bubbles around the sides.\n• Make the golden eyes slightly larger and closer together, and restore the small sad/droopy dark mouth below them so the face keeps its cute, expressive personality.\n• Keep the body color a rich deep indigo-purple with clean, bold ink outlines and flat cel-shaded sheen rather than dark matte shadows.",
+  "created_at": "2027-01-02T00:15:46Z",
+  "source": "review-page"
+}

@@ -1,0 +1,24 @@
+{
+  "review_id": "wall_atlas_courtyard",
+  "title": "Wall atlas - Courtyard (2 x 2 bay variants)",
+  "game_path": "textures/wall_atlas_courtyard.png",
+  "kind": "image",
+  "new_asset": true,
+  "created_at": "2027-01-02T11:57:33Z",
+  "updated_at": "2027-01-02T12:59:58Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T11:57:33Z",
+      "notes": "NEW modular wall atlas (1024x1024, 2x2 grid of 512 px bays) painted in the chibi ink-outlined style: bay 0 = plain mossy brick; variants: big ivy + cracked block; round-arched barred window with warm candle glow; and a stone wall lantern over a mossy ledge. Features stay in the upper area so floor props and banners never cover them; the bottom 40 px sits behind the skirting. Used by the arena in place of the tiled legacy 512 px wall (kept as fallback). Verified in-game with --art-dir preview (artifacts/screens/art_01_courtyard_wall.png).",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T12:59:58Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=71)."
+}

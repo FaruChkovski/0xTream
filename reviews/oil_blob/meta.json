@@ -1,0 +1,53 @@
+{
+  "review_id": "oil_blob",
+  "title": "Oil Blob - animated 3D GLB swarm blob",
+  "game_path": "models/characters/oil_blob.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:45:15Z",
+  "updated_at": "2027-01-02T13:00:09Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:45:15Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/oil_blob/oil_blob.glb, 175 KB). Authored height 0.94 m (target 1.00), faces +Z in Godot, feet at Z=0. Mesh OilBlob_Body, 1 skin / 4 joints (root, body, top, drip), 3,752 tris, 8 materials. Dark indigo-black oil blob with cyan/purple rainbow sheen ribbons, glossy top highlight, yellow glowing eyes with slit pupils, tar drips around base and a hanging tar tendril. Clips @24fps: Idle 2.0s loop, Move 1.0s loop (hop), Attack 0.5s (lunge, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights on a soft blob, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/oil_blob/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T00:05:25Z",
+      "notes": "Iteration 02 (Improve): redesign to match the live 2D sprite. Squashed, droopy, wide dome (0.90 m height, wider footprint) built as smooth lathes on a flat dark-indigo oil puddle skirt; deep indigo cel-shadow lower band. Grumpy downward-curved dark frown (5 crisp cel tiles) between glowing golden-yellow eyes with dark socket rings, dark vertical slit pupils, glints and a subtle warm glow ring. Smooth iridescent cyan (#38BDF8) -> purple (#8B5CF6) oil-sheen ribbons hugging the upper-left curve plus white gloss spots; gold specular reflections on the lit (-X) side of the puddle and purple bounce on the shadow (+X) side; 5 glossy oil droplets around the lower rim + hanging drip tendril (weighted) + 2 small floating cyan bubbles; crisp dark ink outline shell. Re-verified: authored height 0.924 m (target revised to 0.90 per feedback), 4 joints, 3,732 tris incl. outline shell (3,752 budget), 12 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T00:34:04Z",
+      "notes": "Iteration 03 (Improve): cleaned the silhouette to match the smooth glossy live sprite. Removed the protruding back-left oil drop/horn so the body reads as a smooth rounded dome. Added a glossy light-cyan highlight band curving across the top forehead with a crisp white sheen spot, and small floating light-cyan bubbles around the sides. Golden eyes enlarged and brought closer together with vertical slit pupils, small droopy dark mouth restored below them. Body now rich deep indigo-purple (#3D2E78) with flat cel sheen band and bold ink outlines. Re-verified: authored height 0.92 m (target 0.90), 4 joints, 4,196 tris, 14 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-03/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-03/after/after.png",
+      "before": "iter-03/before/before.png"
+    },
+    "04": {
+      "iteration": 4,
+      "created_at": "2027-01-02T00:49:42Z",
+      "notes": "Iteration 03 (Improve): rebuilt Oil Blob from the live sprite. Wide droopy deep indigo-purple dome (#402E6E) with a smooth hill-shaped cel shadow (#251946); clean rounded silhouette with no horn, flap or puddle. Glossy light-cyan crescent sheen with two crisp white spots on the upper-left forehead, bigger golden-yellow eyes (#FAD65C) closer together in bold ink sockets, a small sad dark frown below them, and four floating cyan bubbles (upper-left, right, two small right). Bold ink outline, flat cel colours, 6 materials. Verified: height 0.914 m (target 0.90), 4 joints, 4,548 tris, 6 materials, clips Idle 2.0s loop, Move 1.0s loop, Attack 0.5s, Hit 0.33s; faces +Z, in place. Review camera pitched 14 degrees to match the sprite front view.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-04/after/after.glb",
+      "before": "iter-04/before/before.png",
+      "preview": "iter-04/after/after.png",
+      "action_sheet": "iter-04/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 4,
+  "applied_at": "2027-01-02T13:00:09Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

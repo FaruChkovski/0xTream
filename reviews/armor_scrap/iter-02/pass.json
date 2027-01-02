@@ -1,0 +1,19 @@
+{
+  "review_id": "armor_scrap",
+  "iteration": 2,
+  "title": "Haunted Armor (armor_scrap) - animated 3D GLB spectral knight",
+  "game_path": "models/characters/armor_scrap.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:44:38Z",
+  "notes": "Rebuilt armor_scrap as a true chibi matching the live sprite: egg-shaped lavender-steel helm with a dark T-slit visor, two glowing cyan eyes and mouth grille, purple plume bun, rounded gorget, compact chest plate with glowing gem, wide oval shoulder pods with gold rivets/patches, small gauntlets, pale short sword moved to the raised left hand (viewer right), and a tattered purple tabard now reaching the ground (min Y 0.004, was floating 0.172 m). Materials cut 16 to 6 (steel, light, purple, gold, glow, ink); flat grey/blue replaced by a sprite-sampled lavender/purple/gold palette. Measured: height 1.501 m, 8 joints, 4,624 tris, 6 materials, 278,576 bytes; clips Idle 2.0 s, Move 1.0 s, Attack 0.5 s, Hit 0.333 s, loops seamless.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "armor_scrap.glb",
+  "before_desc": "463×512 px · 170.9 KB",
+  "after_desc": "binary glTF · 272.0 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 160.5 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 131.0 KB"
+}

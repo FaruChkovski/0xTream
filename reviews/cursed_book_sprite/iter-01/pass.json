@@ -1,0 +1,15 @@
+{
+  "review_id": "cursed_book_sprite",
+  "iteration": 1,
+  "title": "Cursed Book 2D sprite - painted polish (eye glow, rims, rune sparkles)",
+  "game_path": "sprites/cursed_book.png",
+  "kind": "image",
+  "created_at": "2027-01-02T01:08:10Z",
+  "notes": "Visual polish of sprites/cursed_book.png (512x477 RGBA, identical alpha channel). Enhanced existing painted sprite: +14% vibrance, +6% contrast, unsharp mask crispness, additive magenta glow hugging both eye centers, gold rim light on top-left page edges and purple rim on lower aura, plus floating gold/pink/purple rune sparkles around the book. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "cursed_book.png",
+  "after_original": "sprites_cursed_book_after.png",
+  "before_desc": "512×477 px · 171.6 KB",
+  "after_desc": "512×477 px · 242.3 KB",
+  "new_asset": false
+}

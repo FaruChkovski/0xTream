@@ -1,0 +1,19 @@
+{
+  "review_id": "boss_bones",
+  "iteration": 2,
+  "title": "Warden Bones - animated 3D GLB boss (skeleton warden)",
+  "game_path": "models/characters/boss_bones.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:44:40Z",
+  "notes": "iter-02 rebuilds Warden Bones to match the chunky chibi sprite: skull enlarged to roughly half the figure with big dark sockets, glowing cyan eyes and a wide grid-toothed grin; blue-steel dome helmet with pale band, gold pin, top spike and cyan flame; round spiked pauldrons with highlights and gold rivets; navy robe with high-contrast ivory rib arcs and a riveted chest plate with a cyan gem; gold knee/ankle joints on blue-steel boots; pale crook with hanging beads (right hand) and teal lantern with cyan glass, pale flame and gold arch handle (left hand). Materials cut from 19 to 10; new chibi rig `warden_bones`. Final: 14,048 tris, 10 materials, 14 joints, 8 clips (Idle/Move loops), height 4.109 m (minY 0.001 m), 867,112 bytes.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "boss_bones.glb",
+  "before_desc": "640×640 px · 387.1 KB",
+  "after_desc": "binary glTF · 846.8 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 277.7 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "2048×1092 px · 576.5 KB"
+}

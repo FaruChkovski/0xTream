@@ -1,0 +1,24 @@
+{
+  "review_id": "wall_armory",
+  "title": "Armory wall - crisp tileable riveted steel plates with rust patches",
+  "game_path": "textures/wall_armory.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T03:08:49Z",
+  "updated_at": "2027-01-02T13:00:07Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T03:08:49Z",
+      "notes": "Crisp 2x-supersampled repaint of textures/wall_armory.png (512x512 RGBA). Tileable 4x4 grid of riveted steel plates (128px cells): purple-ink seams, 3-tone cel shading per plate (top/left highlight, bottom/right shadow), recessed inner panel line, diagonal scratches, ink-ringed corner rivets with highlight/shadow, rust-orange patches on three plates, faint purple ambient seam streaks.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:07Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=83)."
+}

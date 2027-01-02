@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_coin",
+  "iteration": 1,
+  "title": "Coin icon - crisp gold coin with embossed star, studs and sparkles",
+  "game_path": "ui/icon_coin.png",
+  "kind": "image",
+  "created_at": "2027-01-02T09:08:31Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_coin.png (128x128 RGBA, transparent background). Soft gold halo, ink-outlined coin with 3-tone cel rim (highlight arc, base, shadow arc, white gloss sliver), 12 rim studs with ink rings and lit/shadow faces, recessed inner face with ink ring and cel shade layers, center 5-point star with bold ink outline and 3-step gold bevel + gloss sliver, white gloss arc/dot top-left, white 4-point sparkle top-right and gold sparkle bottom-left. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_coin.png",
+  "after_original": "ui_icon_coin_after.png",
+  "before_desc": "128×128 px · 16.8 KB",
+  "after_desc": "128×128 px · 29.4 KB",
+  "new_asset": false
+}

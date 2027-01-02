@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_chat",
+  "iteration": 1,
+  "title": "Live Chat bubble icon - crisp repaint (lavender window, dots, sparkle)",
+  "game_path": "ui/icon_chat.png",
+  "kind": "image",
+  "created_at": "2027-01-02T07:37:35Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_chat.png (128x128 RGBA, transparent background). Soft purple glow, ink-outlined speech bubble with tail, purple 3-tone cel body (highlight/shadow bands), inner lavender window with ink border + gloss + shadow band, three ink dots with purple highlights, gold 4-point sparkle. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_chat.png",
+  "after_original": "ui_icon_chat_after.png",
+  "before_desc": "128×128 px · 10.2 KB",
+  "after_desc": "128×128 px · 19.1 KB",
+  "new_asset": false
+}

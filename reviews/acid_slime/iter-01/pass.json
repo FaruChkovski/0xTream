@@ -1,0 +1,15 @@
+{
+  "review_id": "acid_slime",
+  "iteration": 1,
+  "title": "Acid Slime - animated 3D GLB swarm blob",
+  "game_path": "models/characters/acid_slime.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:44:54Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/acid_slime/acid_slime.glb, 191 KB). Authored height 1.02 m (target 1.05), faces +Z in Godot, feet at Z=0. Mesh AcidSlime_Body, 1 skin / 4 joints (root, body, top, bubble), 4,424 tris, 8 materials. Lime-green angry slime with glowing yellow eyes in dark sockets, slanted dark brows, four white fangs + crimson tongue, acid-glow bubbles on the back, toxic drips along the base. Clips @24fps: Idle 2.0s loop, Move 1.0s loop (hop), Attack 0.5s (lunge, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights on a soft blob, no death clip, not wired into registry/gameplay yet; Web perf untested. Action sheet: art_src/work/characters/acid_slime/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "acid_slime.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×314 px · 156.2 KB",
+  "after_desc": "1024×1092 px · 109.2 KB",
+  "new_asset": true
+}

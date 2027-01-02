@@ -1,0 +1,8 @@
+{
+  "review_id": "mudling",
+  "iteration": 2,
+  "decision": "improve",
+  "comment": "Keep the exact Iteration 02 silhouette, proportions, moss placement, fangs, and 32-degree camera setup, and apply these targeted polishes:\n1. Palette & Lighting Tie-In: Shift the glossy wet-mud rim highlights and base puddle reflections slightly toward a subtle purple (#8B5CF6) ambient bounce on the shadow side and a warm gold (#F59E0B) specular edge on the lit side so it sits naturally in Dungeon Corp's environment.\n2. Crispness & Readability: Deepen the dark ink outline slightly around the dripping mud tendrils and floating dirt specks so they stay readable at small gameplay zoom levels.\n3. Wave-Spawn Optimization: Decimate the underlying mesh to ~6,000–8,000 tris (including the outline shell) while preserving smooth shading and exact silhouettes for Mode 8 horde performance.",
+  "created_at": "2027-01-01T23:43:43Z",
+  "source": "review-page"
+}

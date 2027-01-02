@@ -1,0 +1,22 @@
+{
+  "review_id": "purple_mop",
+  "title": "Purple Mop — modular 3D weapon (4 parts, rigged, 4 clips)",
+  "game_path": "models/weapons/purple_mop.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-02T15:16:29Z",
+  "updated_at": "2027-01-02T15:16:29Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T15:16:29Z",
+      "notes": "NEW weapon asset (no live purple_mop exists yet; before = janitor sprite holding the current in-game mop). Built by the modular pipeline from 4 separate watertight parts and reassembled: grip (pale wood shaft + 3 violet cloth wrap bands, pivot at hand-grip centre), guard_or_mount (gold collar, band torus, 4 claw prongs, 4 scratched-steel studs), head_or_blade (8-lobe scalloped purple mop cloth, 40x16 smooth surface + glowing magic band), pommel_or_trim (gold collar + trim ring + faceted bulb + glowing gem tip, lowest vertex z -0.36). Length 1.250 m, 4,332 polished tris (4,276 re-imported, budget 4,500), 5 materials / 16 embedded 512px WebP maps, 5-bone rig (root->grip->{mount->head, pommel}), clips Idle 49f loop, Windup 13f, Attack 17f, Spin 25f loop @24fps. GLB re-import verified (ok). Sprite atlas candidate sprites/purple_mop_anim.png (1024x512, 4x2) is staged and gets its own review after this model is approved.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.glb",
+      "before": "iter-01/before/before.png",
+      "preview": "iter-01/after/after.png",
+      "action_sheet": "iter-01/after/action_sheet.png"
+    }
+  }
+}

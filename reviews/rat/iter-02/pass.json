@@ -1,0 +1,15 @@
+{
+  "review_id": "rat",
+  "iteration": 2,
+  "title": "Castle Rat - animated 3D GLB small swarm quadruped",
+  "game_path": "models/characters/rat.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:04:26Z",
+  "notes": "Iteration 02 (Improve): complete overhaul to match the scrappy 2D sprite. Lower, longer forward-hunched wedge body (flatter underside, fur tufts along the back) in dark charcoal-slate fur with lighter painted-cel highlight bands along the spine, haunches, snout bridge and brow; crisp dark ink outline shell. Mean face: thick black V-shaped angry brows angled sharply down between glowing crimson eyes with dark pupils + glints, a longer pointed snout with a pink button nose + highlight, a dark menacing mouth line with two large square white buck teeth, and 3 crisp black whiskers on each cheek. Big round cartoon-disc ears with dark charcoal rims, bold pink inner bowls and deeper pink centres. Four crouched dark-grey legs with small pink-toed paws grounded at Z=0. Thick expressive zigzag / S-curve pink segmented tail (2 weighted segments). Re-verified: authored height 0.88 m (target 0.85), 7 joints, 5,500 tris incl. outline shell, 12 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×287 px · 91.1 KB",
+  "after_desc": "1024×1092 px · 148.2 KB",
+  "new_asset": true
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "mess_grease",
+  "iteration": 1,
+  "title": "Grease puddle - crisp repaint (golden sheen layers, bubbles, droplets)",
+  "game_path": "textures/mess_grease.png",
+  "kind": "image",
+  "created_at": "2027-01-02T06:07:42Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/mess_grease.png (512x384 RGBA, transparent background). Same puddle footprint: thick ink outline, layered warm grease browns (deep base, mid golden-brown, bright cream-gold highlight, dark inner pools), glossy cream/gold reflection arcs + glints, purple lower-rim sheen, 4 ink-rimmed grease bubbles with highlights, 11 droplets with glints and gold sparkles. Fully inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "mess_grease.png",
+  "after_original": "textures_mess_grease_after.png",
+  "before_desc": "512×384 px · 4.8 KB",
+  "after_desc": "512×384 px · 114.1 KB",
+  "new_asset": false
+}

@@ -1,0 +1,19 @@
+{
+  "review_id": "rust_knight",
+  "iteration": 3,
+  "title": "Rust Knight - animated 3D GLB brute",
+  "game_path": "models/characters/rust_knight.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:44:46Z",
+  "notes": "Iter-03 polish + performance trim. Rebuilt the Rust Knight from clean low-poly parts: cool blue-grey steel with darker under-shells, huge layered round pauldrons with cream spikes, deep purple sleeves and skirt/tabard, gold buckle, rivets and cuffs, cream horns, and a dark T-visor with two glowing amber eyes (brown beard, orange rust patches, cape and micro-studs removed). The tall halberd sits further out in the left hand, grey blade with pale shine facet. Measured: height 2.01 m (target 1.95, +3%), feet at -0.02 m, 14 joints, 6,512 tris incl. outline (was 28,968), 6 materials (was 26), 354,580 bytes (was 1.19 MB). Clips: Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s, Hit 0.333 s.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "rust_knight.glb",
+  "before_desc": "512×469 px · 168.3 KB",
+  "after_desc": "binary glTF · 346.3 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 275.9 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 223.0 KB"
+}

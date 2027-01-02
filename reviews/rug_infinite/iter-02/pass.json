@@ -1,0 +1,15 @@
+{
+  "review_id": "rug_infinite",
+  "iteration": 2,
+  "title": "Rug - Infinite (reworked high-res runner)",
+  "game_path": "textures/rug_infinite.png",
+  "kind": "image",
+  "created_at": "2027-01-02T12:31:24Z",
+  "notes": "REWORKED rug (1848x504 RGBA, laid at 15.5 x 4.2 m in the wider arena): indigo neon runner with cyan/magenta glow rails, star nodes, pixel-chip pips and cyan fringe tassels. Same theme colours as the legacy 1024x256 runner, redrawn in the chibi ink-outlined style with bolder medallions and fringe. Verified in-game (artifacts/screens/art_r2_center.png, art_r7_center.png, art_r8_center.png).",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "rug_infinite.png",
+  "after_original": "rug_infinite.png",
+  "before_desc": "1024×256 px · 6.9 KB",
+  "after_desc": "1848×504 px · 279.9 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "music_menu",
+  "iteration": 1,
+  "title": "Menu theme — Velvet Dread (chill psychedelic dark soul)",
+  "game_path": "audio/menu_theme.wav",
+  "kind": "audio",
+  "created_at": "2027-01-02T12:17:17Z",
+  "notes": "Full rework into smoky, chill psychedelic dark soul (82 BPM, 16 bars, 46.8 s, D minor, 60% chill / 40% dark). New: FM Rhodes chords with tape wow/flutter (Dm9-Gm9-Bbmaj7-A7#9), phaser-wobbled Mellotron strings, wordless synth choir entering bar 5, sparse Mellotron flute melody (bars 9-16), echoing bells, dub echo, sub drone, vinyl crackle, reverse swells into bars 5, 9 and the loop start. Old 22.9 s / 84 BPM loop replaced; length change is intentional per the brief (16 bars, ~38-48 s). All procedural NumPy in tools/generate_music.py, no samples. Candidate is only in this review - the live file is untouched until Approve.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "menu_theme.wav",
+  "after_original": "menu_theme.wav",
+  "before_desc": "22.86s · stereo · 24 kHz · 2.09 MB",
+  "after_desc": "46.83s · stereo · 24 kHz · 4.29 MB",
+  "new_asset": false
+}

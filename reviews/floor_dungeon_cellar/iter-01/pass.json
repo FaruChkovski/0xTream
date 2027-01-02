@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_dungeon_cellar",
+  "iteration": 1,
+  "title": "Dungeon Cellar floor — Bone Catacomb Tiles tile",
+  "game_path": "textures/floor_dungeon_cellar.png",
+  "kind": "image",
+  "created_at": "2027-01-01T21:24:24Z",
+  "notes": "Reference tile: Bone Catacomb Tiles. 3x3 dark slate stone tiles with carved inner grooves, chipped edges, pits, cracks and etched corner ornaments; raised bone-cream inlays: diagonal and vertical long bones, skulls and forked wishbones in a repeating 3x3 relief pattern. Replaces the old rough cobble tile. Tiled 2x2 preview: art_src/work/floor_structures/preview.png",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_dungeon_cellar.png",
+  "after_original": "floor_dungeon_cellar.png",
+  "before_desc": "512×512 px · 36.3 KB",
+  "after_desc": "512×512 px · 296.8 KB",
+  "new_asset": false
+}

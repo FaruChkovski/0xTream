@@ -1,0 +1,35 @@
+{
+  "review_id": "food_scrap",
+  "title": "Angry Drumstick - animated 3D GLB flying swarm",
+  "game_path": "models/characters/food_scrap.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:46:34Z",
+  "updated_at": "2027-01-02T13:00:09Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:46:34Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/food_scrap/food_scrap.glb, 202 KB). Authored height 1.02 m (target 1.05), faces +Z in Godot, bones pinned so the drumstick hovers above its bone handle. Mesh FoodScrap_Body, 1 skin / 5 joints (root, meat, wing.L/R, bone), 4,496 tris, 9 materials. Crispy golden roast drumstick with glazed highlights, tiny white feathery angel wings, angry dark eyes with red pupils, brows, fangs and teeth, bone handle with double knobs and gold motion sparkles. Clips @24fps: Idle 2.0s loop (hover bob + wing flap), Move 1.0s loop (fly), Attack 0.5s (peck lunge, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/food_scrap/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T00:48:55Z",
+      "notes": "Rebuilt food_scrap from a round meatball into the sprite's wide golden drumstick: a tapered roast oval (1.12 m wide) with smooth wrap-on paint for the golden glaze, white specular, brown belly crescent and four roast spots; three-feather cream angel wings spread left and right; big ringed eyes with glints, bold V-brows and a fanged maroon maw; a triple-knuckle bone at the lower right; four-point sparkles. Rig keeps 5 joints (root, meat, wing.L/R, bone); wings now flap up/down in Idle (2.0 s) and Move (1.0 s), Attack (0.5 s, lunge on frame 5) and Hit (0.333 s) reworked. Verified ok: Y bounds 0.049–1.058 m (target 1.05), 5,256 tris, 6 materials, 299,728 bytes.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.glb",
+      "before": "iter-02/before/before.png",
+      "preview": "iter-02/after/after.png",
+      "action_sheet": "iter-02/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 2,
+  "applied_at": "2027-01-02T13:00:09Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

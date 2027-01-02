@@ -1,0 +1,19 @@
+{
+  "review_id": "fx_spark_3d",
+  "iteration": 1,
+  "title": "Spark / projectile FX - 3D animated GLB star",
+  "game_path": "models/fx/fx_spark.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:08:50Z",
+  "notes": "3D animated GLB: 4-point spark star built from three stacked stars (amber outer, hot-amber mid, white core) plus two depth spikes so it reads from the side. One merged clip 'Animation' 0.667 s twinkle pulse (scale 0.97-1.16 + 12 deg wobble). 140 tris, 3 materials, 9 KB. Camera-facing (Blender XZ -> +Z in Godot), 1.0 m across, origin at centre. New asset models/fx/fx_spark.glb; the 2D billboard stays live until approval + the FX hook.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "fx_spark.png",
+  "after_original": "fx_spark.glb",
+  "before_desc": "128×128 px · 846 B",
+  "after_desc": "binary glTF · 9.2 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 36.1 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 41.1 KB"
+}

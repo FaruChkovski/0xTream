@@ -1,0 +1,15 @@
+{
+  "review_id": "mudling",
+  "iteration": 1,
+  "title": "Mudling - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/mudling.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:13:43Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/mudling/mudling.glb, 280 KB). Authored height 1.33 m (target 1.35, outline included), faces +Z in Godot (Blender -Y), feet at Z=0. 1 skinned mesh Mudling_Body, 1 skin / 5 joints, 6,000 tris, 10 emission materials + inverted-hull ink outline. Clips @24fps: Idle 2.0s loop, Move 1.0s loop (hop), Attack 0.5s one-shot (strike on frame 5), Hit 0.33s one-shot; all in place, no root motion. Limitations: rigid-per-part weights, no death clip, not yet wired into character_rig/registry and no Web perf test. Full action sheet: art_src/work/characters/mudling/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "mudling.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×287 px · 102.6 KB",
+  "after_desc": "1024×1092 px · 101.9 KB",
+  "new_asset": true
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "wall_courtyard",
+  "iteration": 1,
+  "title": "Courtyard wall - crisp tileable mossy grey-green flagstones",
+  "game_path": "textures/wall_courtyard.png",
+  "kind": "image",
+  "created_at": "2027-01-02T06:37:59Z",
+  "notes": "Crisp 2x-supersampled repaint of textures/wall_courtyard.png (512x512 RGBA, fully opaque). Tileable staggered 4x4 mossy grey-green stone bricks (offset rows wrap cleanly), dark ink seams, 3-tone cel bricks with top/left bevel highlights and bottom/right shadow, inner panel line, speckles/pits, layered green moss patches on select bricks, hanging moss/vine strands on select bricks, ink cracks with light edges, subtle cool ambience on seams.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "wall_courtyard.png",
+  "after_original": "textures_wall_courtyard_after.png",
+  "before_desc": "512×512 px · 33.9 KB",
+  "after_desc": "512×512 px · 80.7 KB",
+  "new_asset": false
+}

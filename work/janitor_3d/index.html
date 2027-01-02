@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janitor 3D — Maintenance Unit (Blender build)</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--line:#28435f;--text:#eaf2fa;--muted:#93aec7;--gold:#f5b53b;--cyan:#7dd3fc;}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(1100px 700px at 80% -10%,#17314c 0%,transparent 60%),var(--bg);color:var(--text);font:16px/1.55 system-ui,'Segoe UI',sans-serif}
+a{color:var(--cyan)} code{background:#0a1422;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em}
+.wrap{max-width:1280px;margin:0 auto;padding:30px 26px 70px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px;letter-spacing:.2px} h2{font-size:21px;margin:34px 0 12px}
+.kicker{color:var(--gold);font-weight:800;letter-spacing:1.4px;text-transform:uppercase;font-size:12px}
+.sub{color:var(--muted);margin:0} .pill{display:inline-block;border:1px solid var(--line);background:rgba(17,28,46,.8);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--muted);margin:3px 4px 0 0}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px} @media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.32)}
+.card img{display:block;width:100%;height:auto} .pad{padding:18px 20px}
+.hero{width:100%;border-radius:16px;display:block;border:1px solid var(--line)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-block;text-decoration:none;font-weight:800;padding:10px 15px;border-radius:10px;border:1px solid var(--line);color:var(--text);background:#13233a}
+.btn.primary{background:linear-gradient(180deg,#ffdf8e,#f5b53b);color:#231605;border-color:#f5b53b}
+table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:8px 10px;border-bottom:1px solid #20364d;text-align:left} th{color:var(--muted);font-weight:700}
+.note{background:#102033;border-left:4px solid var(--cyan);padding:12px 15px;border-radius:8px;color:#c8dcef;margin-top:14px;font-size:14px}
+model-viewer{width:100%;height:520px;background:radial-gradient(500px 360px at 50% 42%,#213a57,#0d1828 70%);border-radius:14px;border:1px solid var(--line);--poster-color:transparent}
+ul{margin:8px 0 0 18px;padding:0} li{margin:4px 0;color:#c9d9e9}
+.warn{border-left-color:var(--gold);background:#231d10;color:#f2e2bd}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="kicker">0xTREAM // Character Asset Specification</div>
+      <h1>The Janitor <span style="color:var(--muted);font-weight:500">// Human Maintenance Unit</span></h1>
+      <p class="sub">3D model built in Blender from <code>Images src/janitor new 3d.jpeg</code> &nbsp;·&nbsp; rigged, skinned, exported as GLB.</p>
+      <div style="margin-top:10px">
+        <span class="pill">Procedural Blender 5.2 build</span><span class="pill">Rigged: 20 bones</span><span class="pill">140,632 tris</span><span class="pill">GLB 5.19 MB</span><span class="pill">3 actions</span>
+      </div>
+    </div>
+    <div class="btnrow" style="margin-top:4px">
+      <a class="btn primary" href="janitor_3d.glb" download>Download GLB</a>
+      <a class="btn" href="janitor_3d.blend" download>Download .blend</a>
+      <a class="btn" href="../../reviews/janitor_rework/iter-01/comparison.html">2D sprite review →</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><img src="renders/hero.png" alt="Janitor 3D hero render"><div class="pad"><b>Maintenance unit, ready for the night shift.</b> Safety-yellow / slate-navy jumpsuit, hazard bands, silver reflective cuffs, grey-olive knee pads, brown boots, olive cap + radio headset, twin-tank service backpack, tool belt, mop and mop tote.</div></div>
+    <div class="card pad">
+      <h2 style="margin-top:0">Inspect the GLB (live)</h2>
+      <model-viewer src="janitor_3d.glb" poster="renders/three_quarter.png" alt="Interactive Janitor 3D model" camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="0.6" exposure="1.1" environment-image="neutral" camera-orbit="28deg 78deg 2.9m"></model-viewer>
+      <p class="sub" style="font-size:13px;margin-top:10px">Needs internet for the <code>model-viewer</code> module; if offline, the poster + sheets below still work.</p>
+      <div class="note">Front axis: <code>-Y</code> in Blender, <code>+Z</code> after glTF Y-up conversion. Scale: metres. Rest pose: arms down, mop in <code>hand.R</code>, tote in <code>hand.L</code>.</div>
+    </div>
+  </div>
+
+  <h2>Turnaround sheet</h2>
+  <div class="card"><a href="turnaround_sheet.png"><img src="turnaround_sheet.png" alt="Four-view turnaround sheet"></a></div>
+
+  <h2>Animation + detail pass</h2>
+  <div class="card"><a href="actions_sheet.png"><img src="actions_sheet.png" alt="Walk, Mop Swing and head detail"></a></div>
+
+  <div class="grid" style="margin-top:26px">
+    <div class="card pad">
+      <h2 style="margin-top:0">Export contents</h2>
+      <table>
+        <tr><th>Meshes</th><td>Janitor_Body, Janitor_Bucket, Janitor_Mop (66 material primitives)</td></tr>
+        <tr><th>Skin</th><td>1 skin · 20 joints · rigid per-part weights (1.0)</td></tr>
+        <tr><th>Materials</th><td>55 Principled BSDF materials (no image textures)</td></tr>
+        <tr><th>Geometry</th><td>140,632 triangles · 85,798 exported vertices</td></tr>
+        <tr><th>Height</th><td>1.90 m to the top of the headset band (cap dome ≈ 1.89 m)</td></tr>
+      </table>
+      <h2>Actions</h2>
+      <table><tr><th>Name</th><th>Loop</th><th>Length</th><th>Export</th></tr><tr><td><code>Idle</code></td><td>2.04 s</td><td>49 frames @ 24 fps</td><td>60 channels</td></tr><tr><td><code>MopSwing</code></td><td>1.04 s</td><td>25 frames @ 24 fps</td><td>60 channels</td></tr><tr><td><code>Walk</code></td><td>1.04 s</td><td>25 frames @ 24 fps</td><td>60 channels</td></tr></table>
+    </div>
+    <div class="card pad">
+      <h2 style="margin-top:0">Design checklist (from the sheet)</h2>
+      <ul>
+        <li>Olive ball cap + grey headset earcups, headband and boom mic</li>
+        <li>Safety-yellow chest with navy lower band, folded navy collar, dark tee</li>
+        <li><b>0xTREAM</b> and <b>JANITOR</b> chest patches, STAFF ID badge, pocket zips</li>
+        <li>Hazard-striped upper arms and calves, silver reflective elbow cuffs</li>
+        <li>Quilted shoulder pads, brown harness straps with metal buckles</li>
+        <li>Belt with pouches, wrench, spanner, screwdriver, hammer, flashlight, green-screen scanner</li>
+        <li>Yellow cargo thigh panels + outer pockets, right thigh strap, grey-olive knee pads</li>
+        <li>Twin-tank service backpack with control box, LEDs, coolant window and hoses</li>
+        <li>Brown work gloves, chunky lace-up work boots, flat grey mop with violet clean-wash + grey mop tote with soapy water</li>
+      </ul>
+      <div class="note warn"><b>Review loop:</b> the 2D sprite candidate is waiting for your Approve at the review link above. The 3D model is a companion candidate under <code>art_src/work/janitor_3d/</code>; live <code>assets/</code> and game scripts are untouched until you approve how to integrate it.</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+</body>
+</html>

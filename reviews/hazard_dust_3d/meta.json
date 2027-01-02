@@ -1,0 +1,26 @@
+{
+  "review_id": "hazard_dust_3d",
+  "title": "Dust cloud hazard - 3D animated GLB swirling mound",
+  "game_path": "models/fx/hazard_dust.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-02T11:10:39Z",
+  "updated_at": "2027-01-02T13:00:01Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T11:10:39Z",
+      "notes": "3D animated GLB: dust cloud hazard - ink-outlined mound of eleven lavender/lilac spheres in four tones (0.9 m wide, 0.45 m tall), four rising motes and two white glint stars. Merged clip 'Animation' 1.167 s swirl loop (root spins 360 deg + breathing puffs + bobbing motes). 2,472 tris, 6 materials incl. ink, 81 KB. Horizontal, base at y=0. New asset models/fx/hazard_dust.glb.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.glb",
+      "before": "iter-01/before/before.png",
+      "preview": "iter-01/after/after.png",
+      "action_sheet": "iter-01/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:01Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

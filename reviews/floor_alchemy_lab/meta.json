@@ -1,0 +1,24 @@
+{
+  "review_id": "floor_alchemy_lab",
+  "title": "Alchemy Lab floor — Toxic Slime Puddles tile",
+  "game_path": "textures/floor_alchemy_lab.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-01T21:24:20Z",
+  "updated_at": "2027-01-01T21:31:04Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T21:24:20Z",
+      "notes": "Reference tile: Toxic Slime Puddles. Irregular rounded slate cobbles (some merged into wide slabs) with dark outlines, cracks and mottling; purple toxic slime fills the left channels and yellow-green slime the right channels, with five open pools containing glossy highlights and bubbles, slime spills around stone corners and droplets on the stones. Replaces the old teal flagstone tile. Tiled 2x2 preview: art_src/work/floor_structures/preview.png",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-01T21:31:04Z",
+  "applied_by_comment": "User replied 'go' in chat (approve all 8 floor tile passes)."
+}

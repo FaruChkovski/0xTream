@@ -1,0 +1,15 @@
+{
+  "review_id": "fx_spark",
+  "iteration": 1,
+  "title": "Spark / projectile FX - crisp 4-point star with hot core",
+  "game_path": "textures/fx_spark.png",
+  "kind": "image",
+  "created_at": "2027-01-02T02:37:43Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/fx_spark.png (128x128 RGBA, transparent background). Soft golden radial halo, long vertical/horizontal 4-point amber-gold star + shorter diagonal rays, white-hot inner star and core, small glints at the four tips. Fully inside canvas with alpha fading at edges.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "fx_spark.png",
+  "after_original": "textures_fx_spark_after.png",
+  "before_desc": "128×128 px · 846 B",
+  "after_desc": "128×128 px · 14.3 KB",
+  "new_asset": false
+}

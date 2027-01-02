@@ -1,0 +1,15 @@
+{
+  "review_id": "feast_guard_sprite",
+  "iteration": 1,
+  "title": "Feast Guard 2D sprite - painted polish (plume/emblem glows, rims, sparkles)",
+  "game_path": "sprites/feast_guard.png",
+  "kind": "image",
+  "created_at": "2027-01-02T02:37:54Z",
+  "notes": "Visual polish of sprites/feast_guard.png (511x476 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, red plume glow, gold chest emblem glow, amber helmet eye glows, warm roast glow, gold rim light on upper-left and purple bounce rim on lower-right, plus gold/purple/red sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "feast_guard.png",
+  "after_original": "sprites_feast_guard_after.png",
+  "before_desc": "511×476 px · 169.0 KB",
+  "after_desc": "511×476 px · 229.0 KB",
+  "new_asset": false
+}

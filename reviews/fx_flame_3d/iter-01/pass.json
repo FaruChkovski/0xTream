@@ -1,0 +1,19 @@
+{
+  "review_id": "fx_flame_3d",
+  "iteration": 1,
+  "title": "Cartoon flame FX - 3D animated GLB flame",
+  "game_path": "models/fx/fx_flame.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:09:57Z",
+  "notes": "3D animated GLB: standing cartoon flame - lathed orange outer flame with a curling tip and side tongue, amber middle flame, pale-cream core, amber base glow and four bobbing ember spheres. Merged clip 'Animation' 0.833 s burn loop (1.0-1.06 squash-stretch, +-3 deg lean, embers bob). 1,052 tris, 4 emissive materials, 30 KB. Base at origin, 1.0 m tall. New asset models/fx/fx_flame.glb (fx_flame was previously an unused texture).",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "fx_flame.png",
+  "after_original": "fx_flame.glb",
+  "before_desc": "128×160 px · 1.4 KB",
+  "after_desc": "binary glTF · 29.3 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 37.8 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 28.8 KB"
+}

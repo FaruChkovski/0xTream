@@ -1,0 +1,24 @@
+{
+  "review_id": "prop_weapons_rack",
+  "title": "Weapons rack prop - crisp repainted rack with halberd, sword, axe and star crest",
+  "game_path": "textures/prop_weapons_rack.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T02:37:51Z",
+  "updated_at": "2027-01-02T13:00:07Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T02:37:51Z",
+      "notes": "Crisp 4x-supersampled repaint of textures/prop_weapons_rack.png (445x512 RGBA, transparent background). Same prop silhouette/composition: ink-outlined wooden frame with lit/shadow cel planks, gold nail caps, left poleaxe (steel diamond head, gold collar, long shaft, purple star medallion with gold 4-point star + white core), center short sword (kite steel blade with lit left face + ridge, gold crossguard, wrapped grip, gold pommel), right battle axe (big bearded steel blade with bright edge, gold shaft bindings) and white blade glints. Full padding inside canvas.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:07Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=88)."
+}

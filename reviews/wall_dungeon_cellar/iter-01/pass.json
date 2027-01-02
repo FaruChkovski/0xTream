@@ -1,0 +1,15 @@
+{
+  "review_id": "wall_dungeon_cellar",
+  "iteration": 1,
+  "title": "Dungeon Cellar wall - crisp tileable dark slate bricks with damp moss and cracks",
+  "game_path": "textures/wall_dungeon_cellar.png",
+  "kind": "image",
+  "created_at": "2027-01-02T03:37:20Z",
+  "notes": "Crisp 2x-supersampled repaint of textures/wall_dungeon_cellar.png (512x512 RGBA, opaque). Tileable staggered 4x4 slate brick layout (offset rows wrap cleanly): dark purple ink seams, 3-tone cel slate bricks with top/left bevel highlights and bottom/right shadow, inner recessed panel outline, scattered speckles/pits, teal damp moss patches on select bricks, ink zigzag cracks with light edge on select bricks, subtle purple ambience on seams.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "wall_dungeon_cellar.png",
+  "after_original": "textures_wall_dungeon_cellar_after.png",
+  "before_desc": "512×512 px · 34.2 KB",
+  "after_desc": "512×512 px · 98.1 KB",
+  "new_asset": false
+}

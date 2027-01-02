@@ -1,0 +1,15 @@
+{
+  "review_id": "gold_slime",
+  "iteration": 2,
+  "title": "Gold Slime - animated 3D GLB swarm blob with jeweled crown",
+  "game_path": "models/characters/gold_slime.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:03:24Z",
+  "notes": "Iteration 02 (Improve): complete redesign to match the 2D sprite. Smooth glossy bell/dome body built as a lathe (wide base, narrower crown, no bumpy spheres/coins) on a clean flat golden-amber puddle skirt with lighter rim; rich warm gold #F59E0B with darker amber lower cel-shadow band + lower-face shadow oval; crisp white-yellow specular arcs + oval highlight on the upper-left forehead; translucent gel rim glow ring. Centered bullseye face: two large concentric dark/white/dark/white/dark ring eyes with glints, a wide curved dark-brown mouth band with 3 sharp white triangular teeth underneath, and golden-white bubble rings beside the right eye (+2 on the left). Bold 3-point gold crown: open ring band with rims + three pointed peaks wrapped in the dark ink outline shell, with crimson/purple jewel dots on the peaks and band. Gold 4-point sparkles around the dome. All 4 turnaround views share the consistent 32-degree camera with padding. Re-verified: authored height 1.06 m (target 1.05), 4 joints, 7,400 tris incl. outline shell, 12 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×314 px · 159.0 KB",
+  "after_desc": "1024×1092 px · 203.6 KB",
+  "new_asset": true
+}

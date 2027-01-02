@@ -1,0 +1,15 @@
+{
+  "review_id": "oil_blob",
+  "iteration": 1,
+  "title": "Oil Blob - animated 3D GLB swarm blob",
+  "game_path": "models/characters/oil_blob.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:45:15Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/oil_blob/oil_blob.glb, 175 KB). Authored height 0.94 m (target 1.00), faces +Z in Godot, feet at Z=0. Mesh OilBlob_Body, 1 skin / 4 joints (root, body, top, drip), 3,752 tris, 8 materials. Dark indigo-black oil blob with cyan/purple rainbow sheen ribbons, glossy top highlight, yellow glowing eyes with slit pupils, tar drips around base and a hanging tar tendril. Clips @24fps: Idle 2.0s loop, Move 1.0s loop (hop), Attack 0.5s (lunge, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights on a soft blob, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/oil_blob/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "oil_blob.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×319 px · 116.8 KB",
+  "after_desc": "1024×1092 px · 94.5 KB",
+  "new_asset": true
+}

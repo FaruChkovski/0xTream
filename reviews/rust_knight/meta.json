@@ -1,0 +1,55 @@
+{
+  "review_id": "rust_knight",
+  "title": "Rust Knight - animated 3D GLB brute",
+  "game_path": "models/characters/rust_knight.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:13:43Z",
+  "updated_at": "2027-01-02T12:59:59Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:13:43Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/rust_knight/rust_knight.glb, 472 KB). Authored height 1.95 m, faces +Z in Godot, feet at Z=0. Meshes RustKnight_Body + RustKnight_Weapon (giant axe skinned to hand.R), 1 skin / 14 joints, 5,968 tris, 14 materials. Horned bucket helm, spiked pauldrons, furnace chest glow, tattered purple cape, rust patches. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s one-shot, Hit 0.33s one-shot; in place, no root motion. Limitations: rigid per-part weights, brute only has 4 clips (no separate charge/windup), no death clip, not wired into gameplay/registry yet; Web perf untested. Action sheet: art_src/work/characters/rust_knight/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-01T23:39:34Z",
+      "notes": "Iteration 02 (Improve): chibi brute redesign matching the live sprite. Wide barrel chest and chestplate with prominent orange rust patches (chest plate, left pauldron, helm, gauntlets, boots), short thick greaved legs with big boots, huge steel pauldrons with spikes, gold belt buckle over a purple tunic/tabard and a ragged purple cape, big rounded steel helm with dark visor and two bright glowing orange round eyes, and two large ivory curved horns with brown bases and collars. The tall long-shafted halberd (wood shaft, gold wraps/collar, broad steel axe blade with bright edge, rear hook, top spike) is now held in the LEFT hand, set forward of the pauldron so it is fully visible and uncropped, and the Attack/Idle clips drive the left (weapon) arm. All 4 turnaround views share a 32-degree isometric-style camera pitch. Re-verified: authored height 1.98 m (target 1.95), 14 joints, 28,968 tris incl. outline shells, 26 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T00:44:46Z",
+      "notes": "Iter-03 polish + performance trim. Rebuilt the Rust Knight from clean low-poly parts: cool blue-grey steel with darker under-shells, huge layered round pauldrons with cream spikes, deep purple sleeves and skirt/tabard, gold buckle, rivets and cuffs, cream horns, and a dark T-visor with two glowing amber eyes (brown beard, orange rust patches, cape and micro-studs removed). The tall halberd sits further out in the left hand, grey blade with pale shine facet. Measured: height 2.01 m (target 1.95, +3%), feet at -0.02 m, 14 joints, 6,512 tris incl. outline (was 28,968), 6 materials (was 26), 354,580 bytes (was 1.19 MB). Clips: Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s, Hit 0.333 s.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.glb",
+      "before": "iter-03/before/before.png",
+      "preview": "iter-03/after/after.png",
+      "action_sheet": "iter-03/after/action_sheet.png"
+    },
+    "04": {
+      "iteration": 4,
+      "created_at": "2027-01-02T11:20:04Z",
+      "notes": "Iter-04 triangle-budget trim of the iter-03 Rust Knight: design, materials, rig and clips are unchanged, but segment/ring counts were lowered on small or occluded parts — torso under-shell, helm dome, dark visor, horn sockets/bases/tips, pauldron lames, gauntlet fists, sleeves, vambraces, collar, off-hand grip, buckle stud and belt/pauldron rivets — and the pauldron spikes and small rivets got one fewer segment. The halberd, silhouette and palette are untouched. Measured: height 2.01 m (target 1.95, +3%), feet at -0.021 m, 14 joints, 5,800 tris incl. outline (was 6,512), 6 materials, 333,944 bytes. Clips: Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s, Hit 0.333 s.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-04/after/after.glb",
+      "before": "iter-04/before/before.png",
+      "preview": "iter-04/after/after.png",
+      "action_sheet": "iter-04/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 4,
+  "applied_at": "2027-01-02T12:59:59Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

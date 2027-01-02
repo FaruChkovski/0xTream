@@ -1,0 +1,15 @@
+{
+  "review_id": "music_shift",
+  "iteration": 1,
+  "title": "Shift loop — Smoke Break Shuffle (trip-hop dark soul)",
+  "game_path": "audio/shift_loop.wav",
+  "kind": "audio",
+  "created_at": "2027-01-02T12:18:14Z",
+  "notes": "Reworked into a chill, swung trip-hop soul groove (96 BPM, 16 bars, 40.0 s, D minor, 60% chill / 40% dark). New: dusty soft kick with rim + brushed snare on 2 & 4, swung 8th hats / 16th shaker, congas & tambourine, round sliding sub bass, Rhodes comping through an auto-wah with tape wobble (Dm9-Fmaj9-Gm9-A7#9), phaser string pad, Hammond swells (bars 5-8) and Leslie stabs (bars 13-16), muted horn stabs on phrase turns, and a breathy wordless soul-lead melody in bars 9-16 with dub echo + choir pads. All procedural NumPy in tools/generate_music.py, no samples. Live file untouched until Approve.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "shift_loop.wav",
+  "after_original": "shift_loop.wav",
+  "before_desc": "36.92s · stereo · 24 kHz · 3.38 MB",
+  "after_desc": "40.00s · stereo · 24 kHz · 3.66 MB",
+  "new_asset": false
+}

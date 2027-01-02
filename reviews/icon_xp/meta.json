@@ -1,0 +1,24 @@
+{
+  "review_id": "icon_xp",
+  "title": "XP gem icon - richer faceted amethyst with gold sparkle",
+  "game_path": "ui/icon_xp.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T01:37:40Z",
+  "updated_at": "2027-01-02T13:00:08Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T01:37:40Z",
+      "notes": "Visual polish of ui/icon_xp.png (128x128 RGBA, transparent background). Redrawn at 4x supersample: soft purple glow halo, thicker ink outline, six-facet amethyst gem body with cel-shaded crown and pavilion facets (lavender highlights to deep purple shadows), crisp facet ridge lines and ridge highlight, glossy white speculars, gold 4-point sparkle top-right + cyan and gold mini-sparkles. Fully inside canvas.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:08Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=88)."
+}

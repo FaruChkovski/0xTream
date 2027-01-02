@@ -1,0 +1,15 @@
+{
+  "review_id": "skeleton_sprite",
+  "iteration": 1,
+  "title": "Skeleton 2D sprite - painted polish (eye/blade glows, rims, sparkles)",
+  "game_path": "sprites/skeleton.png",
+  "kind": "image",
+  "created_at": "2027-01-02T05:07:50Z",
+  "notes": "Visual polish of sprites/skeleton.png (486x512 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, warm orange eye glows, cool steel glint on the blade, warm bone glow, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "skeleton.png",
+  "after_original": "sprites_skeleton_after.png",
+  "before_desc": "486×512 px · 142.0 KB",
+  "after_desc": "486×512 px · 183.8 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "wall_atlas_dungeon_cellar",
+  "iteration": 1,
+  "title": "Wall atlas - Dungeon Cellar (2 x 2 bay variants)",
+  "game_path": "textures/wall_atlas_dungeon_cellar.png",
+  "kind": "image",
+  "created_at": "2027-01-02T11:59:50Z",
+  "notes": "NEW modular wall atlas (1024x1024, 2x2 grid of 512 px bays) painted in the chibi ink-outlined style: bay 0 = plain slate bricks with tally scratches; variants: small barred window with teal moonlight and moss drips; heavy chains + padlock; and a teal torch sconce in an iron ring. Features stay in the upper area so floor props and banners never cover them; the bottom 40 px sits behind the skirting. Used by the arena in place of the tiled legacy 512 px wall (kept as fallback). Verified in-game with --art-dir preview (artifacts/screens/art_06_dungeon_cellar_wall.png).",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "wall_dungeon_cellar.png",
+  "after_original": "wall_atlas_dungeon_cellar.png",
+  "before_desc": "512×512 px · 34.2 KB",
+  "after_desc": "1024×1024 px · 408.1 KB",
+  "new_asset": true
+}

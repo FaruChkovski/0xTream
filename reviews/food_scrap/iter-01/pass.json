@@ -1,0 +1,15 @@
+{
+  "review_id": "food_scrap",
+  "iteration": 1,
+  "title": "Angry Drumstick - animated 3D GLB flying swarm",
+  "game_path": "models/characters/food_scrap.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:46:34Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/food_scrap/food_scrap.glb, 202 KB). Authored height 1.02 m (target 1.05), faces +Z in Godot, bones pinned so the drumstick hovers above its bone handle. Mesh FoodScrap_Body, 1 skin / 5 joints (root, meat, wing.L/R, bone), 4,496 tris, 9 materials. Crispy golden roast drumstick with glazed highlights, tiny white feathery angel wings, angry dark eyes with red pupils, brows, fangs and teeth, bone handle with double knobs and gold motion sparkles. Clips @24fps: Idle 2.0s loop (hover bob + wing flap), Move 1.0s loop (fly), Attack 0.5s (peck lunge, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/food_scrap/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "food_scrap.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×455 px · 147.0 KB",
+  "after_desc": "1024×1092 px · 87.8 KB",
+  "new_asset": true
+}

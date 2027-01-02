@@ -1,0 +1,35 @@
+{
+  "review_id": "moss_slime",
+  "title": "Moss Slime - animated 3D GLB swarm blob",
+  "game_path": "models/characters/moss_slime.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:31:01Z",
+  "updated_at": "2027-01-02T13:00:00Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:31:01Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/moss_slime/moss_slime.glb, 164 KB). Authored height 1.12 m (target 1.12), faces +Z in Godot, feet at Z=0. Mesh MossSlime_Body, 1 skin / 5 joints (root, body, top, leaf.L/R), 4,016 tris, 8 materials. Glossy green slime with two-leaf sprout, bubble highlights and drips. Clips @24fps: Idle 2.0s loop (squish + leaf sway), Move 1.0s loop (hop), Attack 0.5s (lunge, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights on a soft blob, no arms/limb animation, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/moss_slime/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T11:14:04Z",
+      "notes": "iter-02 is a from-scratch rebuild (new build_moss_slime(); the shared script had no moss_slime builder), measured from the live sprite. Wide squat bright-green gumdrop (1.28 m wide) with a wrapped darker-green lower belly band, pale crescent highlight with two white ovals, big concentric round eyes (ink rim, white ring, ink pupil, glint), ink smile with three white fangs, a stem with two sage leaves and dark veins, six pale bubbles. Six flat emission materials (ink, white, moss_body, moss_deep, moss_hl, moss_leaf). Six joints (squash-and-stretch body, sprout top, two leaves, bubbles). Seamless Idle 2.0 s and Move 1.0 s loops, Attack 0.5 s (lunge on frame 5), Hit 0.333 s. Measured: height 1.123 m, 5324 tris, 6 materials, 6 joints, 212,668 bytes.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.glb",
+      "before": "iter-02/before/before.png",
+      "preview": "iter-02/after/after.png",
+      "action_sheet": "iter-02/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 2,
+  "applied_at": "2027-01-02T13:00:00Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

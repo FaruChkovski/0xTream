@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_medallion_alchemy_lab",
+  "iteration": 1,
+  "title": "Floor medallion - Alchemy Lab",
+  "game_path": "textures/floor_medallion_alchemy_lab.png",
+  "kind": "image",
+  "created_at": "2027-01-02T12:05:26Z",
+  "notes": "NEW RGBA centre medallion (1024x1024, transparent corners) for themes without a rug: arcane octagram with rune lights, glyph arrows and a glowing giant potion flask at the centre. Laid at 12.5 x 12.5 m in the arena centre and drawn above the floor overlay. Verified in-game (artifacts/screens/art_r1_center.png, art_r3_wall etc.).",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_medallion_alchemy_lab.png",
+  "after_original": "floor_medallion_alchemy_lab.png",
+  "before_desc": "1024×1024 px · 4.0 KB",
+  "after_desc": "1024×1024 px · 678.5 KB",
+  "new_asset": true
+}

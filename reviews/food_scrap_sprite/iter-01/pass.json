@@ -1,0 +1,15 @@
+{
+  "review_id": "food_scrap_sprite",
+  "iteration": 1,
+  "title": "Angry Drumstick 2D sprite - painted polish (warm glow, wing/skin highlights, sparkles)",
+  "game_path": "sprites/food_scrap.png",
+  "kind": "image",
+  "created_at": "2027-01-02T03:37:30Z",
+  "notes": "Visual polish of sprites/food_scrap.png (512x455 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +6% contrast, unsharp mask crispness, warm golden glow around the drumstick, cream glows on both wings, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/white/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "food_scrap.png",
+  "after_original": "sprites_food_scrap_after.png",
+  "before_desc": "512×455 px · 147.0 KB",
+  "after_desc": "512×455 px · 212.4 KB",
+  "new_asset": false
+}

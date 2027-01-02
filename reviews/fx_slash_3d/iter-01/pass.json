@@ -1,0 +1,19 @@
+{
+  "review_id": "fx_slash_3d",
+  "iteration": 1,
+  "title": "Mop slash arc FX - 3D animated GLB crescent",
+  "game_path": "models/fx/fx_slash.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:09:03Z",
+  "notes": "3D animated GLB: thick crescent mop-slash blade (deep-violet back rim, lavender body, white-hot cutting edge) with a 4-point glint star at the trailing tip. Merged clip 'Animation' 0.292 s swing (0.82->1.10 scale, -28->+20 deg sweep, small forward slide). 500 tris, 4 materials, 26 KB. Camera-facing, 1.1 m wide, origin at centre. New asset models/fx/fx_slash.glb; 2D billboard remains until approval + FX hook.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "fx_slash.png",
+  "after_original": "fx_slash.glb",
+  "before_desc": "512×512 px · 10.7 KB",
+  "after_desc": "binary glTF · 25.4 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 32.1 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 37.1 KB"
+}

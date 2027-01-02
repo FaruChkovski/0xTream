@@ -1,0 +1,15 @@
+{
+  "review_id": "mess_slime",
+  "iteration": 1,
+  "title": "Slime puddle - crisp repaint (glossy green layers, bubbles, droplets)",
+  "game_path": "textures/mess_slime.png",
+  "kind": "image",
+  "created_at": "2027-01-02T04:07:36Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/mess_slime.png (512x384 RGBA, transparent background). Same puddle footprint: thick ink outline, layered slime greens (deep base, mid pool, bright top-left, dark inner depth), glossy green/cream wet highlight arcs + white speculars, subtle purple lower-rim sheen, 6 ink-rimmed slime bubbles with glints, 10 slime droplets around the puddle and green sparkles. Fully inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "mess_slime.png",
+  "after_original": "textures_mess_slime_after.png",
+  "before_desc": "512×384 px · 4.9 KB",
+  "after_desc": "512×384 px · 119.1 KB",
+  "new_asset": false
+}

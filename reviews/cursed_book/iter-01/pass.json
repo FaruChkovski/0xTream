@@ -1,0 +1,15 @@
+{
+  "review_id": "cursed_book",
+  "iteration": 1,
+  "title": "Cursed Book - animated 3D GLB floating spellbook",
+  "game_path": "models/characters/cursed_book.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:59:24Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/cursed_book/cursed_book.glb, 437 KB). Authored height 1.19 m (target 1.25), floating above ground (min Y 0.25 m), faces +Z in Godot. Mesh CursedBook_Body, 1 skin / 5 joints (root, book, page.L/R, tongue), 4,944 tris, 14 materials. Open purple hardcover spellbook with cream page blocks, gold corner studs, floating loose pages, glowing purple/gold runes, angry magenta eyes, fangs across the spine and a red bookmark tongue. Clips @24fps: Idle 2.0s loop (hover + page flutter), Move 1.0s loop, Attack 0.5s (book lunge + page flare, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights, no death clip, not wired into registry/gameplay yet; Web perf untested. Action sheet: art_src/work/characters/cursed_book/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "cursed_book.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×477 px · 171.6 KB",
+  "after_desc": "1024×1092 px · 133.9 KB",
+  "new_asset": true
+}

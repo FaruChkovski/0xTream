@@ -1,0 +1,33 @@
+{
+  "review_id": "crypt_skeleton",
+  "title": "Crypt Skeleton - animated 3D GLB (cyan variant)",
+  "game_path": "models/characters/crypt_skeleton.glb",
+  "kind": "image",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:13:43Z",
+  "updated_at": "2027-01-02T00:48:00Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:13:43Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/crypt_skeleton/crypt_skeleton.glb, 422 KB). Cool-bone cyan-eyed variant sharing the Skeleton silhouette per migration plan (shared skeleton/palette banking). Authored height 1.58 m with outline (target 1.55), faces +Z in Godot, feet at Z=0. Meshes CryptSkeleton_Body + CryptSkeleton_Weapon, 1 skin / 14 joints, 5,976 tris, 13 materials (cyan rune band + wisp accents, purple_deep shorts). Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s, Hit 0.33s; in place, no root motion. Limitations: rigid weights per part, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/crypt_skeleton/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-01T23:39:13Z",
+      "notes": "Iteration 02 (Improve): chibi redesign matching the live sprite. Oversized expressive skull with dark eye sockets, glowing cyan pupils + hot cores, bone brows, cheek crack, cool pale crypt-bone shading, jagged stitched teeth and reinforced jaw. Compact barrel ribcage with dark chest cavity, 3 chunky ribs and sternum. Short wide-set legs, chunky arms with rounded mitten hands and big feet. Tattered dark-purple loincloth with gold-trimmed V front panel, gold sash bands and a cyan-gem gold buckle. Wide notched iron-grey dagger (dark steel blade with side notch, bright edge, fuller) with brown wrapped hilt, gold guard and gold pommel in the right hand. All 4 turnaround views share a 32-degree isometric-style camera pitch and consistent framing. Re-verified: authored height 1.57 m (target 1.55), 14 joints, 24,320 tris incl. outline shells, 19 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place, no root motion. GLB + action sheet in iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 2,
+  "applied_at": "2027-01-02T00:48:00Z",
+  "applied_by_comment": ""
+}

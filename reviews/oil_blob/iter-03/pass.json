@@ -1,0 +1,15 @@
+{
+  "review_id": "oil_blob",
+  "iteration": 3,
+  "title": "Oil Blob - animated 3D GLB swarm blob",
+  "game_path": "models/characters/oil_blob.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:34:04Z",
+  "notes": "Iteration 03 (Improve): cleaned the silhouette to match the smooth glossy live sprite. Removed the protruding back-left oil drop/horn so the body reads as a smooth rounded dome. Added a glossy light-cyan highlight band curving across the top forehead with a crisp white sheen spot, and small floating light-cyan bubbles around the sides. Golden eyes enlarged and brought closer together with vertical slit pupils, small droopy dark mouth restored below them. Body now rich deep indigo-purple (#3D2E78) with flat cel sheen band and bold ink outlines. Re-verified: authored height 0.92 m (target 0.90), 4 joints, 4,196 tris, 14 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-03/after/. Live assets untouched.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "oil_blob.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×319 px · 116.8 KB",
+  "after_desc": "1024×1092 px · 149.4 KB",
+  "new_asset": true
+}

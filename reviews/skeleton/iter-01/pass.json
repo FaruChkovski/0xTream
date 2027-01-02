@@ -1,0 +1,15 @@
+{
+  "review_id": "skeleton",
+  "iteration": 1,
+  "title": "Skeleton - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/skeleton.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:13:43Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/skeleton/skeleton.glb, 405 KB). Authored height 1.58 m with outline (target 1.55), faces +Z in Godot, feet at Z=0. Meshes Skeleton_Body + Skeleton_Weapon (short sword skinned to hand.R), 1 skin / 14 joints, 5,440 tris, 11 materials. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s one-shot (strike frame 5), Hit 0.33s one-shot; in place, no root motion. Limitations: rigid 1.0 weights per part, no death clip, not wired into character_rig/registry yet, Web performance untested. Action sheet: art_src/work/characters/skeleton/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "skeleton.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "486×512 px · 142.0 KB",
+  "after_desc": "1024×1092 px · 99.0 KB",
+  "new_asset": true
+}

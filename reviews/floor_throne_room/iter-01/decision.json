@@ -1,0 +1,8 @@
+{
+  "review_id": "floor_throne_room",
+  "iteration": 1,
+  "decision": "approved",
+  "comment": "User replied 'go' in chat (approve all 8 floor tile passes).",
+  "created_at": "2027-01-01T21:30:57Z",
+  "source": "chat-approval"
+}

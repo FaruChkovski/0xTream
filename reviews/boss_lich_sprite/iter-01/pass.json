@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_lich_sprite",
+  "iteration": 1,
+  "title": "The Arch-Lich of Late Fees 2D sprite - painted polish (eye/gem/quill glows, rims)",
+  "game_path": "sprites/boss_lich.png",
+  "kind": "image",
+  "created_at": "2027-01-02T06:37:47Z",
+  "notes": "Visual polish of sprites/boss_lich.png (640x600 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, cyan eye glows, golden crown glow, violet flame glow, cool quill glint, red stamp glow, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/purple/cyan sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_lich.png",
+  "after_original": "sprites_boss_lich_after.png",
+  "before_desc": "640×600 px · 418.7 KB",
+  "after_desc": "640×600 px · 568.0 KB",
+  "new_asset": false
+}

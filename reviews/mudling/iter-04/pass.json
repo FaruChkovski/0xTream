@@ -1,0 +1,15 @@
+{
+  "review_id": "mudling",
+  "iteration": 4,
+  "title": "Mudling - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/mudling.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:32:04Z",
+  "notes": "Iteration 04 (Improve): simplified to read clearly at small 2.5D game scale. Removed all small purple pebbles, floating dirt specks and scattered sparkles around the body. Consolidated the moss on top into a single clean, chunky green 3-leaf tuft matching the live sprite silhouette (no scattered stones/extra leaves). Merged the overlapping mud drips along the sides into 4 larger, bold, smooth drips with rounded drops and two clean base puddles. Kept the big glowing golden eyes, wide mouth with 3 sharp white teeth + crimson tongue, flat cel-shaded mud tones and bold dark ink outlines. Re-verified: authored height 1.36 m (target 1.35), 5 joints, 5,984 tris, 18 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-04/after/. Live assets untouched.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "mudling.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×287 px · 102.6 KB",
+  "after_desc": "1024×1092 px · 131.0 KB",
+  "new_asset": true
+}

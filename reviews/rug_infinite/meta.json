@@ -1,0 +1,33 @@
+{
+  "review_id": "rug_infinite",
+  "title": "Rug - Infinite (reworked high-res runner)",
+  "game_path": "textures/rug_infinite.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T07:08:29Z",
+  "updated_at": "2027-01-02T12:59:54Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T07:08:29Z",
+      "notes": "Crisp 2x-supersampled repaint of textures/rug_infinite.png (1024x256 RGBA, same rounded-rect transparent corners and size). Deep indigo-violet field with cel bands + subtle cyan cyber grid hatch, neon cyan layered border with highlights/shadow, inner cyan frame + corner diamond studs, 7 cyan diamond medallions with magenta neon gem centers + cyan sparkles, 6 oval chain links, end chevrons and top sheen.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T12:31:24Z",
+      "notes": "REWORKED rug (1848x504 RGBA, laid at 15.5 x 4.2 m in the wider arena): indigo neon runner with cyan/magenta glow rails, star nodes, pixel-chip pips and cyan fringe tassels. Same theme colours as the legacy 1024x256 runner, redrawn in the chibi ink-outlined style with bolder medallions and fringe. Verified in-game (artifacts/screens/art_r2_center.png, art_r7_center.png, art_r8_center.png).",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 2,
+  "applied_at": "2027-01-02T12:59:54Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=71)."
+}

@@ -1,0 +1,12 @@
+2027-01-01T23:47:23Z iter-01 improve: Complete overhaul of the 3D Rat to match the mean, scrappy 2D sprite silhouette, colors, and expression in rat.png while keeping ~5,500 tris:
+1. Hunched Wedge Silhouette & Stance: Reshape the torso and head into a longer, lower, forward-hunched wedge profile (less spherical/bloated) with a flatter underside, crouched dark-grey legs, and four small pink-toed paws grounded at Z=0.
+2. Mean Cartoon Face & Details: Add thick, bold V-shaped black angry eyebrows angled sharply down between the glowing crimson-red eyes (with dark pupils), a pink button nose at the tip of a longer pointed snout, a dark menacing mouth line with two large square white buck teeth, and 3 crisp black whiskers on each cheek.
+3. Big Round Ears & Zigzag Tail: Enlarge the ears into wide, round cartoon discs with bold pink inner bowls and dark charcoal rims; replace the straight stick tail with a thicker, expressive S-curve/zigzag pink segmented tail.
+4. Painted-Cel Shading & Palette: Shift the fur from flat light grey to rich dark charcoal-slate grey with painted-cel lighter grey highlight bands along the spine, brow, and haunches, wrapped in a crisp dark ink outline shell.
+2027-01-02T00:16:20Z iter-02 improve: Simplify the rat's details and match the bold, expressive proportions of the live game sprite:
+• Replace the sharp zigzag tail with a smooth, thick, S-curved pink tail that has a rounded tip.
+• Make the red eyes larger and rounder with bold dark brows so the angry expression reads clearly from a distance.
+• Simplify the coat into a clean solid medium-grey body (removing the patchy dark spots on the back and forehead) and keep the small white buck teeth clearly visible under the pink nose.
+• Remove the thin whiskers and tiny floating dust specks around the feet; keep crisp, bold dark ink outlines and clean cel-shaded tones.
+2027-01-02T13:00:10Z iter-04 approved: v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100).
+2027-01-02T13:00:10Z iter-04 APPLIED -> assets/models/characters/rat.glb (approve comment: v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100).)

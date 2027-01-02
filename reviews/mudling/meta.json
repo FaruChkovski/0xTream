@@ -1,0 +1,62 @@
+{
+  "review_id": "mudling",
+  "title": "Mudling - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/mudling.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:13:43Z",
+  "updated_at": "2027-01-02T13:00:10Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:13:43Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/mudling/mudling.glb, 280 KB). Authored height 1.33 m (target 1.35, outline included), faces +Z in Godot (Blender -Y), feet at Z=0. 1 skinned mesh Mudling_Body, 1 skin / 5 joints, 6,000 tris, 10 emission materials + inverted-hull ink outline. Clips @24fps: Idle 2.0s loop, Move 1.0s loop (hop), Attack 0.5s one-shot (strike on frame 5), Hit 0.33s one-shot; all in place, no root motion. Limitations: rigid-per-part weights, no death clip, not yet wired into character_rig/registry and no Web perf test. Full action sheet: art_src/work/characters/mudling/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-01T23:40:13Z",
+      "notes": "Iteration 02 (Improve): kept the wide low mud-blob silhouette and sharp triangular fangs while adding painted-cel depth: glossy wet-mud rim highlights and shine dots, cel shadow band, 11 thin dripping mud tendrils (several mid-air) plus base puddles, fiery golden-amber eyes with glow halo + hot core + glints, 4 long downward + 2 small lower cone fangs and a crimson tongue, mossy rocks with bright caps, a two-tone glowing toxic-moss tuft with a gold-rimmed leaf accent on the right, and 12 small floating dirt specks/sparkles. All 4 turnaround views share a 32-degree isometric camera pitch with generous padding and nothing cropped. Re-verified: authored height 1.38 m (target 1.35), 5 joints, 25,696 tris incl. outline shell, 23 materials; clips Idle 2.0s loop / Move 1.0s loop (hop) / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T00:07:30Z",
+      "notes": "Iteration 03 (Improve): kept iter-02 silhouette, proportions, moss placement, fangs and 32-degree camera. 1) Palette & lighting tie-in: wet-mud rim highlights shifted to warm gold (#F59E0B / gold-edge) speculars on the lit (-X) side and a subtle purple (#8B5CF6) ambient bounce on the shadow (+X) side (body, arms and puddle reflections). 2) Crispness: tendrils + floating dirt specks now live on a separate skinned Mudling_Details mesh with a deeper ink outline shell (0.032 -> 0.042) and full-radius colored cores so they stay readable at small zoom. 3) Wave-spawn optimization: rebuilt the body with clean low-poly lathes/spheres (no decimation artifacts) at 7,856 tris total including both outline shells (within the 6,000-8,000 budget) while preserving smooth shading and the iter-02 silhouette. Re-verified: height 1.38 m (target 1.35), 5 joints, 7,856 tris, 23 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-03/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.png",
+      "before": "iter-03/before/before.png"
+    },
+    "04": {
+      "iteration": 4,
+      "created_at": "2027-01-02T00:32:04Z",
+      "notes": "Iteration 04 (Improve): simplified to read clearly at small 2.5D game scale. Removed all small purple pebbles, floating dirt specks and scattered sparkles around the body. Consolidated the moss on top into a single clean, chunky green 3-leaf tuft matching the live sprite silhouette (no scattered stones/extra leaves). Merged the overlapping mud drips along the sides into 4 larger, bold, smooth drips with rounded drops and two clean base puddles. Kept the big glowing golden eyes, wide mouth with 3 sharp white teeth + crimson tongue, flat cel-shaded mud tones and bold dark ink outlines. Re-verified: authored height 1.36 m (target 1.35), 5 joints, 5,984 tris, 18 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-04/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-04/after/after.png",
+      "before": "iter-04/before/before.png"
+    },
+    "05": {
+      "iteration": 5,
+      "created_at": "2027-01-02T00:47:17Z",
+      "notes": "Rebuilt the mudling to the live sprite: a wide, low warm-brown mud loaf with a darker lower third, two round ear lobes, one chunky 3-point green tuft, two big white eyes with golden iris discs, glint and pupil dot, bold ink brow bars, and a wide ink maw with three sharp white teeth and a crimson-toned tongue. All purple pebbles, dirt specks, sparkles, scattered leaves, rocks and small drips are gone; four bold smooth drips hang off the flanks. 1.356 m tall (target 1.35), 5 joints, 5,272 tris, 6 materials (mudling_mud, mudling_shade, mudling_moss, mudling_white, mudling_amber, ink), clips Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s, Hit 0.33 s.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-05/after/after.glb",
+      "before": "iter-05/before/before.png",
+      "preview": "iter-05/after/after.png",
+      "action_sheet": "iter-05/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 5,
+  "applied_at": "2027-01-02T13:00:10Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

@@ -1,0 +1,19 @@
+{
+  "review_id": "boss_lich",
+  "iteration": 3,
+  "title": "The Arch-Lich of Late Fees - animated 3D GLB boss (spellbook lich)",
+  "game_path": "models/characters/boss_lich.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:26:23Z",
+  "notes": "Rebuilt to match the sprite: giant ivory skull (ink sockets, glowing cyan eyes, forehead star, seven-tooth grin) inside a thick ink hood ring framed by a wide ivory crescent cowl (gold trim, lavender stars); tall gold crown with crimson, purple, cyan and lavender gems plus purple flame finial; purple bell robe with dark front panel, three gold crescent bands and jagged hem; bone hands holding a brown-handled red late-fee stamp (screen-left) and raising a lavender feather quill (screen-right); two haloed candles; cyan sparkles. Dropped the iter-02 aura orb and sword. Height 3.894 m (bounds -0.007..3.894), 15 joints, 11,284 tris, 10 materials, 815,308 bytes; eight clips, Idle 2.0 s / Move 1.0 s loops, Attack 0.5 s strike frame 5.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "boss_lich.png",
+  "after_original": "boss_lich.glb",
+  "before_desc": "640×600 px · 418.7 KB",
+  "after_desc": "binary glTF · 796.2 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 298.4 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "2048×1092 px · 611.9 KB"
+}

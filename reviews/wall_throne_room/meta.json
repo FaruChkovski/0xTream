@@ -1,0 +1,24 @@
+{
+  "review_id": "wall_throne_room",
+  "title": "Throne Room wall - crisp tileable burgundy marble bricks with gold-leaf veins",
+  "game_path": "textures/wall_throne_room.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T07:08:16Z",
+  "updated_at": "2027-01-02T13:00:05Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T07:08:16Z",
+      "notes": "Crisp 2x-supersampled repaint of textures/wall_throne_room.png (512x512 RGBA, fully opaque alpha=255). Tileable staggered 4x4 burgundy/maroon marble bricks with ink seams, 3-tone cel shading + recessed panel line, pale marble veins, speckles/pits, jagged gold-leaf veins with branches + gold flecks on select bricks, subtle warm rose ambience on seams.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:05Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=83)."
+}

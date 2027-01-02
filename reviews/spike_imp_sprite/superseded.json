@@ -1,0 +1,9 @@
+{
+  "review_id": "spike_imp_sprite",
+  "iteration": 1,
+  "latest_iteration": 1,
+  "reason": "2D sprite polish is superseded by the animated 3D character model models/characters/spike_imp.glb (3D is the priority for moving assets).",
+  "superseded_by": "models/characters/spike_imp.glb",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "created_at": "2027-01-02T10:57:06Z"
+}

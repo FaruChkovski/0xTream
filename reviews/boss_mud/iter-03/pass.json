@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_mud",
+  "iteration": 3,
+  "title": "Sir Mud-a-Lot - animated 3D GLB boss (7 clips)",
+  "game_path": "models/characters/boss_mud.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:06:26Z",
+  "notes": "Iteration 03 (Improve): kept iter-02 proportions, pauldrons, cape, moss crown and 32-degree camera. 1) Helmet jaw & visor detail: added a lower steel jaw/chin guard below the dark visor with a dark grille recess, a row of 5 white rectangular grille teeth and gold jaw trim. 2) Shield emblem consistency: replaced the ivory skull with a bold gold 4-point star emblem (layered gold_light/gold_bright star + gold core) on a dark mud recess disc ringed by purple, with 8 alternating purple/gold rivets around the rim. 3) Ink & rim cohesion: thickened the ink outline shell on the weapon mesh (0.045 -> 0.064) so the glowing flower staff petals read bolder, and added subtle #8B5CF6 purple rim bounce (shadow/rear) + #F59E0B gold rim bounce (lit front) to the mud-caked boots and pauldrons. Re-verified: height 3.81 m (target 3.70), 14 joints, 52,776 tris incl. outline shells, 35 materials; clips Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack fallback; in place. GLB + action sheet in iter-03/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "640×563 px · 361.9 KB",
+  "after_desc": "1024×1092 px · 275.4 KB",
+  "new_asset": true
+}

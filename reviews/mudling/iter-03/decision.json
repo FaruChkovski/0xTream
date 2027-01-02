@@ -1,0 +1,8 @@
+{
+  "review_id": "mudling",
+  "iteration": 3,
+  "decision": "improve",
+  "comment": "Simplify the design and reduce visual clutter to read clearly at small 2.5D game scale:\n• Remove the small purple pebbles, floating dirt specks, and scattered sparkles around the body.\n• Consolidate the moss on top into a single clean, chunky green tuft (matching the live sprite's silhouette) instead of multiple small scattered leaves and rocks.\n• Merge the overlapping purple/brown mud drips along the sides into 3–4 larger, bold, smooth drips so the outer silhouette stays clean and readable.\n• Keep the big golden eyes, wide mouth with 3 sharp white teeth, crimson tongue, and bold dark ink outlines, using flat cel-shaded tones rather than noisy micro-details.",
+  "created_at": "2027-01-02T00:14:51Z",
+  "source": "review-page"
+}

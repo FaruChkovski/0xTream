@@ -1,0 +1,15 @@
+{
+  "review_id": "gold_slime_sprite",
+  "iteration": 1,
+  "title": "Gold Slime 2D sprite - painted polish (crown/body glows, rims, sparkles)",
+  "game_path": "sprites/gold_slime.png",
+  "kind": "image",
+  "created_at": "2027-01-02T04:07:47Z",
+  "notes": "Visual polish of sprites/gold_slime.png (512x314 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +6% contrast, unsharp mask crispness, warm golden crown glow, gold body sheen glow, cream edge glows, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/white/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "gold_slime.png",
+  "after_original": "sprites_gold_slime_after.png",
+  "before_desc": "512×314 px · 159.0 KB",
+  "after_desc": "512×314 px · 197.7 KB",
+  "new_asset": false
+}

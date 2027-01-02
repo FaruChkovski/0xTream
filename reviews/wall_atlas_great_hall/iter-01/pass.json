@@ -1,0 +1,15 @@
+{
+  "review_id": "wall_atlas_great_hall",
+  "iteration": 1,
+  "title": "Wall atlas - Great Hall (2 x 2 bay variants)",
+  "game_path": "textures/wall_atlas_great_hall.png",
+  "kind": "image",
+  "created_at": "2027-01-02T11:58:07Z",
+  "notes": "NEW modular wall atlas (1024x1024, 2x2 grid of 512 px bays) painted in the chibi ink-outlined style: bay 0 = plain warm planks with woven roundels; variants: hanging shield with crossed mops; glowing round stained-glass window with gold sill; and twin candelabra with a garland. Features stay in the upper area so floor props and banners never cover them; the bottom 40 px sits behind the skirting. Used by the arena in place of the tiled legacy 512 px wall (kept as fallback). Verified in-game with --art-dir preview (artifacts/screens/art_02_great_hall_wall.png).",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "wall_great_hall.png",
+  "after_original": "wall_atlas_great_hall.png",
+  "before_desc": "512×512 px · 13.5 KB",
+  "after_desc": "1024×1024 px · 561.7 KB",
+  "new_asset": true
+}

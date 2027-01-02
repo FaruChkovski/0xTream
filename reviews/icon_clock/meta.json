@@ -1,0 +1,24 @@
+{
+  "review_id": "icon_clock",
+  "title": "Clock icon - crisp stopwatch repaint (cream face, purple bezel, gold knobs)",
+  "game_path": "ui/icon_clock.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T06:07:53Z",
+  "updated_at": "2027-01-02T13:00:05Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T06:07:53Z",
+      "notes": "Crisp 4x-supersampled repaint of ui/icon_clock.png (128x128 RGBA, transparent background). Bold ink outline watch body with dark purple bezel + highlight arc, cream face with cel shadow crescent and gloss arc, 12 tick marks, ink hands with rounded tips, purple gem center hub with highlight, gold top crown stud + orange-gold bottom knob, gold sparkle. Fits inside canvas.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:05Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

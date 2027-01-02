@@ -1,0 +1,19 @@
+{
+  "review_id": "fx_bubble_3d",
+  "iteration": 1,
+  "title": "Soap bubble FX - 3D animated GLB bubble",
+  "game_path": "models/fx/fx_bubble.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:09:31Z",
+  "notes": "3D animated GLB: translucent soap bubble (alpha-blended cyan glass shell + inner film sphere, alpha 0.22/0.10) with white gloss blobs, a white highlight arc, lavender bottom sheen and two iridescent film bands. Merged clip 'Animation' 1.0 s float loop (bob +-0.075 m, 0.97-1.04 scale, +-5 deg wobble). 1,604 tris, 6 materials (2 alpha-blend glass), 43 KB. 1.0 m diameter, origin at centre. New asset models/fx/fx_bubble.glb; 2D billboard remains until approval + FX hook.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "fx_bubble.png",
+  "after_original": "fx_bubble.glb",
+  "before_desc": "128×128 px · 1.4 KB",
+  "after_desc": "binary glTF · 42.2 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 64.9 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 46.9 KB"
+}

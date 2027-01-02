@@ -1,0 +1,15 @@
+{
+  "review_id": "skeleton",
+  "iteration": 2,
+  "title": "Skeleton - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/skeleton.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:38:53Z",
+  "notes": "Iteration 02 (Improve): chibi redesign matching the live sprite. Oversized expressive skull (~0.61 m wide, ~40% of height) with dark eye sockets, glowing orange pupils + hot cores, bone brows, cheek crack, warm ivory highlight shading, jagged stitched teeth and reinforced jaw. Compact barrel ribcage with dark chest cavity, 3 chunky ribs and sternum. Short wide-set legs, chunky arms with rounded mitten hands and big feet. Tattered purple loincloth with gold-trimmed V front panel, gold sash bands and a gold gem buckle. Wide notched dagger (broad steel blade with side notch, bright cutting edge, fuller) with brown wrapped hilt, gold guard and gold pommel in the right hand. All 4 turnaround views now share a 32-degree isometric-style camera pitch and consistent framing. Re-verified: authored height 1.57 m (target 1.55), 14 joints, 24,320 tris incl. outline shells, 20 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place, no root motion. GLB + action sheet in iter-02/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "486×512 px · 142.0 KB",
+  "after_desc": "1024×1092 px · 190.6 KB",
+  "new_asset": true
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_bucket",
+  "iteration": 1,
+  "title": "Bucket Slam icon - stronger impact burst and cel-shaded bucket",
+  "game_path": "ui/icon_bucket.png",
+  "kind": "image",
+  "created_at": "2027-01-02T01:08:06Z",
+  "notes": "Visual polish of ui/icon_bucket.png (160x160 RGBA, same size). Redrawn at 4x supersample: 10 alternating gold/purple ink-outlined impact rays around the bucket, brighter gold radial glow, bucket body with 3-tone cel shading (light band, mid steel, dark right shadow + lower rim shade), rounded gold-trimmed rim with highlight strip and rivets, handle with gloss arc, bold 4-point gold star emblem with white core, purple speed sparks around. Transparent background, full subject inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_bucket.png",
+  "after_original": "ui_icon_bucket_after.png",
+  "before_desc": "160×160 px · 30.5 KB",
+  "after_desc": "160×160 px · 43.6 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "fx_shadow",
+  "iteration": 1,
+  "title": "Blob shadow - denser soft ellipse with smooth falloff",
+  "game_path": "textures/fx_shadow.png",
+  "kind": "image",
+  "created_at": "2027-01-02T01:08:08Z",
+  "notes": "Visual polish of textures/fx_shadow.png (128x128 RGBA, same size). New procedural soft blob shadow: super-gaussian elliptical falloff (wider flatter footprint ~80% width x 62% height) plus denser contact core, alpha up to ~215 (was ~185) and guaranteed zero alpha at the canvas border via edge fade. Color kept deep indigo (8,4,14) so it blends under characters and props.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "fx_shadow.png",
+  "after_original": "textures_fx_shadow_after.png",
+  "before_desc": "128×128 px · 4.0 KB",
+  "after_desc": "128×128 px · 4.3 KB",
+  "new_asset": false
+}

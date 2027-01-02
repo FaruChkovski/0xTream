@@ -1,0 +1,15 @@
+{
+  "review_id": "demon_caster_sprite",
+  "iteration": 1,
+  "title": "Demon Caster 2D sprite - painted polish (eye/tie/briefcase glows, rims, sparkles)",
+  "game_path": "sprites/demon_caster.png",
+  "kind": "image",
+  "created_at": "2027-01-02T08:39:32Z",
+  "notes": "Visual polish of sprites/demon_caster.png (502x512 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, warm red-orange eye glows, hand-spark glow, gold tie glow, briefcase clasp glow, purple wing-membrane sheen, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/pink/lavender sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "demon_caster.png",
+  "after_original": "sprites_demon_caster_after.png",
+  "before_desc": "502×512 px · 176.7 KB",
+  "after_desc": "502×512 px · 242.9 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "janitor_anim",
+  "iteration": 1,
+  "title": "Janitor - Walk + Idle animation atlas",
+  "game_path": "sprites/janitor_anim.png",
+  "kind": "image",
+  "created_at": "2027-01-01T20:36:28Z",
+  "notes": "Walk + Idle movement atlas for the 2D janitor, as a new asset sprites/janitor_anim.png (8x2 cells of 492x640; not wired into the game yet). Walk row 0, frames 0-7 at 12 fps (0.667 s loop): alternating 46 px foot lift with inward knee swing, 9.5 px torso bounce, 6.5 px sway + 1.4 deg lean, mop and bucket trailing swings. Idle row 1, frames 8-15 at 6 fps (1.333 s loop): 6 px breathing, gentle bucket sway, violet mop-wash glow pulse, one-frame blink on frame 5. Drawn with tools/generate_janitor_anim.py from the approved rework drawing code (same palette, ink, shading); zero-pose composite matches the approved generator. All frames share one fixed crop window (no anchor drift); content is ~6% smaller in-cell than janitor.png to fit the motion range. Live game untouched: player.gd still uses static assets/sprites/janitor.png. Animated preview: http://127.0.0.1:8770/work/janitor_anim/index.html . After approval: apply adds sprites/janitor_anim.png as a new file; wiring into player.gd (Sprite3D hframes=8, vframes=2, walk/idle switch, size compensation) is a separate code pass.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "janitor.png",
+  "after_original": "janitor_anim.png",
+  "before_desc": "492×640 px · 223.8 KB",
+  "after_desc": "3936×1280 px · 2.57 MB",
+  "new_asset": true
+}

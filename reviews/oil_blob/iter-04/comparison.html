@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oil Blob - animated 3D GLB swarm blob · Iteration 04 — 0xTREAM Asset Review</title>
+<link rel="icon" type="image/png" href="../../../game_assets/ui/icon.png">
+<style>
+:root {
+  --bg: #090612; --panel: #130e25; --panel2: #1a1331; --panel3: #22183e;
+  --line: #35275a; --line2: #4c3a78;
+  --text: #f4efe4; --muted: #b9afd0; --dim: #8c7faa;
+  --gold: #f5b53b; --gold2: #ffe08a; --purple: #a78bfa; --purple2: #c4b5fd;
+  --cyan: #67e8f9; --green: #86efac; --red: #ff8080; --orange: #fb923c;
+  --checker: repeating-conic-gradient(#181127 0% 25%, #0e0a1a 0% 50%) 50% / 26px 26px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.5;
+  background:
+    radial-gradient(1200px 720px at 88% -6%, rgba(139,92,246,.22), transparent 62%),
+    radial-gradient(900px 620px at -8% 100%, rgba(245,158,11,.08), transparent 60%),
+    var(--bg);
+}
+@font-face { font-family: 'Lilita One'; src: url('../../../game_assets/fonts/LilitaOne-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('../../../game_assets/fonts/Nunito-Variable.ttf') format('truetype'); font-weight: 100 1000; font-display: swap; }
+::selection { background: rgba(245,181,59,.35); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #0b0816; }
+::-webkit-scrollbar-thumb { background: #3a2b61; border-radius: 10px; border: 2px solid #0b0816; }
+.muted { color: var(--dim); } .small { font-size: 13px; }
+a { color: var(--gold2); }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 28px; border-bottom: 1px solid rgba(53,39,90,.7); background: rgba(10,7,20,.72); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-pill { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 11px; border: 2px solid var(--gold); background: rgba(245,181,59,.08); color: var(--gold2); font-family: 'Lilita One', sans-serif; font-size: 17px; letter-spacing: .5px; }
+.crumb { font-family: 'Lilita One', sans-serif; font-size: 20px; color: var(--text); letter-spacing: .3px; white-space: nowrap; }
+.top-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.iter-pill { font-family: 'Lilita One', sans-serif; font-size: 15px; letter-spacing: .8px; color: #1a1128; background: linear-gradient(180deg, #ffe08a, #f5b53b); padding: 5px 12px; border-radius: 99px; box-shadow: 0 3px 10px rgba(0,0,0,.3); white-space: nowrap; }
+.back-link { font: 700 13px 'Nunito', sans-serif; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.back-link:hover { color: var(--gold2); border-color: var(--gold); }
+.top-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.top-nav .back-link.primary { border-color: var(--line2); color: var(--text); }
+
+main { max-width: 1460px; margin: 0 auto; padding: 22px 28px 48px; }
+.hero { margin-bottom: 18px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--dim); font-size: 12.5px; margin-bottom: 7px; }
+.review-id { font: 700 12px ui-monospace, Consolas, monospace; color: var(--cyan); background: rgba(103,232,249,.08); border: 1px solid rgba(103,232,249,.25); border-radius: 7px; padding: 2px 8px; }
+.hero h1 { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.02; margin: 0 0 10px; color: var(--gold2); text-shadow: 0 4px 0 rgba(0,0,0,.34); letter-spacing: .3px; }
+.target-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.target-label { font-family: 'Lilita One', sans-serif; font-size: 12px; letter-spacing: .8px; color: var(--dim); }
+.target-row code { font: 13px ui-monospace, Consolas, monospace; color: var(--text); background: #0d0919; border: 1px solid var(--line2); border-radius: 8px; padding: 3px 9px; }
+.tag { font-size: 12.5px; color: var(--muted); background: rgba(167,139,250,.09); border: 1px solid rgba(167,139,250,.25); border-radius: 99px; padding: 3px 10px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 20px; align-items: start; }
+.compare-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.side-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.compare-card { background: linear-gradient(180deg, #151029, #100c1e); border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.35); overflow: hidden; }
+.side-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 15px 16px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+.side-card h2, .decision-card h2 { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 21px; line-height: 1.1; margin: 0 0 8px; color: var(--text); letter-spacing: .2px; }
+.side-card h2 { color: var(--purple2); font-size: 18px; letter-spacing: .6px; text-transform: uppercase; margin-bottom: 9px; }
+.notes-text { margin: 0; color: #ded6ee; font-size: 15px; line-height: 1.6; }
+.brief-text { margin: 0; white-space: pre-wrap; word-break: break-word; font: 13.5px/1.55 'Nunito', sans-serif; color: #d4cae8; max-height: 260px; overflow-y: auto; background: #0c0818; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; }
+
+/* Compare toolbar + tabs */
+.compare-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 13px; }
+.tabs { display: inline-flex; gap: 6px; background: #0c0818; border: 1px solid var(--line); border-radius: 13px; padding: 4px; }
+.tab { border: 1px solid transparent; background: transparent; color: var(--muted); font: 700 13.5px 'Nunito', sans-serif; padding: 7px 14px; border-radius: 9px; cursor: pointer; transition: all .14s ease; }
+.tab:hover { color: var(--text); }
+.tab.active { color: #1a1128; background: linear-gradient(180deg, #ffe08a, #f5b53b); box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.toolbar-hint { color: var(--dim); font-size: 12.5px; }
+.toolbar-hint.centered { text-align: center; margin: 10px 0 2px; }
+.toolbar-hint b { color: var(--muted); }
+.view { display: none; }
+.view.active { display: block; }
+
+.side-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.compare-panel { margin: 0; min-width: 0; border-radius: 17px; border: 1px solid var(--line); background: #0c0818; overflow: hidden; }
+.compare-panel.before-panel { border-color: #3a2e58; }
+.compare-panel.after-panel { border-color: rgba(245,181,59,.55); box-shadow: 0 0 0 1px rgba(245,181,59,.12), 0 8px 24px rgba(0,0,0,.25); }
+.compare-panel figcaption { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 11px; background: #120d23; border-bottom: 1px solid var(--line); }
+.chip { font-family: 'Lilita One', sans-serif; font-size: 13px; letter-spacing: .8px; padding: 3px 9px; border-radius: 8px; border: 2px solid; line-height: 1.3; }
+.chip.before-chip { color: var(--muted); border-color: #5b4a82; background: rgba(255,255,255,.04); }
+.chip.after-chip { color: #1a1128; border-color: var(--gold); background: linear-gradient(180deg, #ffe08a, #f5b53b); }
+.chip-sub { color: var(--dim); font-size: 12px; }
+.open-link { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--dim); text-decoration: none; }
+.open-link:hover { color: var(--gold2); }
+.stage { display: flex; align-items: center; justify-content: center; height: clamp(300px, 43vw, 500px); padding: 12px; cursor: zoom-in; text-decoration: none; overflow: hidden; }
+.stage.checker, .wipe-stage.checker { background: var(--checker); }
+.stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,.5)); transition: transform .2s ease; user-select: none; }
+.stage:hover img { transform: scale(1.025); }
+.panel-meta { padding: 8px 12px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); background: #100b1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-meta span { color: var(--dim); }
+
+/* Wipe view */
+.wipe-stage { --pos: 50%; position: relative; height: clamp(320px, 48vw, 560px); border-radius: 16px; border: 1px solid var(--line); overflow: hidden; touch-action: none; }
+.wipe-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 22px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.5)); pointer-events: none; user-select: none; }
+.wipe-after-clip { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.wipe-divider { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 0; border-left: 2px solid var(--gold); box-shadow: 0 0 16px rgba(245,181,59,.6); pointer-events: none; }
+.wipe-knob { position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; background: #1b1232; border: 2px solid var(--gold); color: var(--gold2); display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+.wipe-label { position: absolute; top: 12px; font-family: 'Lilita One', sans-serif; font-size: 13px; letter-spacing: .8px; padding: 4px 10px; border-radius: 8px; background: rgba(10,6,20,.82); border: 1px solid var(--line2); }
+.wipe-label.left { left: 12px; color: var(--gold2); border-color: rgba(245,181,59,.55); }
+.wipe-label.right { right: 12px; color: var(--muted); }
+.wipe-controls { display: flex; align-items: center; gap: 11px; margin-top: 12px; padding: 0 4px; color: var(--dim); font-size: 12px; font-weight: 700; }
+.wipe-controls input[type=range] { flex: 1; accent-color: var(--gold); height: 24px; cursor: ew-resize; }
+
+/* Audio + other compare */
+.audio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.audio-panel .audio-body { display: flex; align-items: center; gap: 12px; padding: 20px 16px; background: radial-gradient(240px 130px at 12% 40%, rgba(139,92,246,.25), transparent 72%), #100b1e; min-height: 148px; }
+.audio-glyph { width: 50px; height: 50px; flex: 0 0 auto; border-radius: 50%; border: 2px solid var(--gold); color: var(--gold2); display: flex; align-items: center; justify-content: center; font-size: 24px; background: rgba(245,181,59,.08); }
+.audio-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.audio-info strong { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 18px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.audio-info span { font-size: 12.5px; color: var(--dim); }
+.audio-info audio { width: 100%; height: 36px; margin-top: 6px; color-scheme: dark; }
+.file-body { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
+.file-body strong { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 19px; }
+.file-body span { color: var(--dim); font-size: 13px; }
+
+/* Model compare */
+.model-ui .compare-toolbar { margin-bottom: 13px; }
+.model-ui .model-grid .stage { height: clamp(300px, 38vw, 460px); }
+.model-file-card { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 15px; border: 1px solid rgba(245,181,59,.45); background: #0c0818; }
+.model-file-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.model-file-head strong { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 18px; color: var(--text); }
+.model-file-desc { color: var(--dim); font-size: 12.5px; }
+.model-file-actions { display: flex; align-items: center; gap: 10px; }
+.model-download { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font: 700 13px 'Nunito', sans-serif; color: #1a1128; background: linear-gradient(180deg, #ffe08a, #f5b53b); border: 1px solid var(--gold); border-radius: 10px; padding: 7px 12px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.model-download:hover { filter: brightness(1.08); }
+.model-file-actions .open-link { margin-left: 0; }
+.model-ui .stage.model-empty { cursor: default; color: var(--muted); text-align: center; font-size: 14px; }
+.model-ui .stage.model-empty strong { color: var(--gold2); font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 18px; }
+.action-sheet-figure { margin: 14px 0 0; border-radius: 17px; border: 1px solid var(--line); background: #0c0818; overflow: hidden; }
+.action-sheet-figure figcaption { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 11px; background: #120d23; border-bottom: 1px solid var(--line); }
+.action-meta { color: var(--dim); font-size: 12px; }
+.action-sheet-figure .open-link { margin-left: auto; }
+.action-sheet-stage { display: block; padding: 10px; background: var(--checker); }
+.action-sheet-stage img { display: block; max-width: 100%; max-height: 460px; width: auto; height: auto; margin: 0 auto; border-radius: 10px; box-shadow: 0 10px 18px rgba(0,0,0,.45); }
+.model-analysis-card { margin-top: 0; }
+.verdict-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.verdict-pill { font-family: 'Lilita One', sans-serif; font-size: 14px; letter-spacing: .4px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line2); color: var(--muted); background: rgba(10,7,20,.5); }
+.verdict-pill.verdict-ready { color: var(--green); border-color: rgba(134,239,172,.5); background: rgba(134,239,172,.08); }
+.verdict-pill.verdict-close { color: var(--gold2); border-color: rgba(245,181,59,.5); background: rgba(245,181,59,.08); }
+.verdict-pill.verdict-rework { color: var(--red); border-color: rgba(255,128,128,.5); background: rgba(255,128,128,.08); }
+.verdict-score { color: var(--dim); font-size: 12.5px; font-weight: 700; }
+.analysis-summary { margin: 0 0 10px; color: #ded6ee; font-size: 14px; line-height: 1.55; }
+.finding-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.finding { border: 1px solid var(--line); border-radius: 11px; padding: 9px 10px; background: rgba(10,7,20,.4); }
+.finding-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 4px; }
+.finding-head strong { font-size: 13.5px; color: var(--text); }
+.sev-badge { font: 800 10.5px 'Nunito', sans-serif; text-transform: uppercase; letter-spacing: .5px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line2); color: var(--muted); }
+.sev-badge.sev-high { color: var(--red); border-color: rgba(255,128,128,.5); background: rgba(255,128,128,.08); }
+.sev-badge.sev-medium { color: var(--gold2); border-color: rgba(245,181,59,.5); background: rgba(245,181,59,.08); }
+.sev-badge.sev-low { color: var(--cyan); border-color: rgba(103,232,249,.35); background: rgba(103,232,249,.06); }
+.finding p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.finding p.finding-fix { color: #ded6ee; }
+.finding p.finding-fix b { color: var(--purple2); }
+.model-reco { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 9px; }
+.model-reco h3 { margin: 0 0 5px; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: .5px; color: var(--purple2); text-transform: uppercase; }
+.reco-text { margin: 0; white-space: pre-wrap; word-break: break-word; font: 13px/1.5 'Nunito', sans-serif; color: #d4cae8; background: #0c0818; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+
+/* Decision panel */
+.decision-card { background: linear-gradient(180deg, #1a1333, #130e25); border: 2px solid var(--line2); border-radius: 20px; padding: 16px; box-shadow: 0 14px 36px rgba(0,0,0,.35); position: sticky; top: 82px; }
+.decision-card[data-decision="approved"] { border-color: rgba(134,239,172,.65); }
+.decision-card[data-decision="improve"] { border-color: rgba(245,181,59,.7); }
+.dc-head { display: flex; align-items: center; gap: 11px; margin-bottom: 11px; }
+.dc-icon { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 13px; background: #0e0a1c; border: 2px solid var(--line2); display: flex; align-items: center; justify-content: center; font-family: 'Lilita One', sans-serif; font-size: 23px; color: var(--gold2); }
+.decision-card[data-decision="approved"] .dc-icon { border-color: var(--green); color: var(--green); background: rgba(134,239,172,.08); }
+.decision-card[data-decision="improve"] .dc-icon { border-color: var(--gold); color: var(--gold2); background: rgba(245,181,59,.1); }
+.dc-head h2 { margin: 0; font-size: 27px; line-height: 1; color: var(--gold2); }
+.dc-sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+.decision-banner { display: flex; flex-direction: column; gap: 3px; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--line); background: rgba(10,7,20,.5); }
+.decision-banner strong { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 17px; letter-spacing: .4px; color: var(--muted); }
+.decision-banner span { font-size: 13px; color: var(--muted); line-height: 1.48; }
+.decision-banner.none strong { color: var(--text); }
+.decision-card[data-decision="approved"] .decision-banner { border-color: rgba(134,239,172,.5); background: rgba(134,239,172,.07); }
+.decision-card[data-decision="approved"] .decision-banner strong { color: var(--green); }
+.decision-card[data-decision="improve"] .decision-banner { border-color: rgba(245,181,59,.5); background: rgba(245,181,59,.07); }
+.decision-card[data-decision="improve"] .decision-banner strong { color: var(--gold2); }
+.field-label { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-family: 'Lilita One', sans-serif; font-size: 12.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--purple2); margin-bottom: 6px; }
+.field-label .opt { font-family: 'Nunito', sans-serif; font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 11.5px; color: var(--dim); }
+#feedback { width: 100%; min-height: 108px; resize: vertical; background: #0c0818; color: var(--text); border: 1px solid var(--line2); border-radius: 12px; font: 14px/1.5 'Nunito', sans-serif; padding: 9px 11px; outline: none; }
+#feedback:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,181,59,.15); }
+#feedback::placeholder { color: #7a6d98; }
+.field-error { margin-top: 6px; color: #ffc4c4; font-size: 12.5px; font-weight: 700; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 14px; padding: 10px 8px; border: 2px solid; cursor: pointer; text-align: left; transition: transform .1s ease, filter .14s ease, box-shadow .14s ease; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: wait; }
+.btn-icon { font-family: 'Lilita One', sans-serif; font-size: 26px; line-height: 1; }
+.btn-text { display: flex; flex-direction: column; line-height: 1.12; }
+.btn-text strong { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 22px; letter-spacing: .4px; }
+.btn-text small { font-size: 11.5px; font-weight: 700; opacity: .82; }
+.btn.approve { background: linear-gradient(180deg, #2c8a5c, #1b5e3d); border-color: #6fe0a1; color: #f2fff7; box-shadow: 0 6px 18px rgba(22,101,64,.35); }
+.btn.approve:hover { filter: brightness(1.12); box-shadow: 0 8px 22px rgba(34,160,100,.4); }
+.btn.improve { background: linear-gradient(180deg, #5b3ea7, #3b2676); border-color: var(--gold); color: #fff8e6; box-shadow: 0 6px 18px rgba(59,38,118,.4); }
+.btn.improve:hover { filter: brightness(1.12); box-shadow: 0 8px 22px rgba(110,74,200,.45); }
+.btn.selected { outline: 3px solid rgba(255,255,255,.7); outline-offset: 2px; }
+.shake { animation: shake .3s ease; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.decision-help { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.decision-help p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--dim); }
+.decision-help b { color: var(--muted); }
+.server-state { display: flex; align-items: center; gap: 7px; margin-top: 11px; font-size: 12px; color: var(--dim); line-height: 1.4; }
+.server-state .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: #8c7faa; box-shadow: 0 0 0 3px rgba(140,127,170,.15); }
+.server-state.ok .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(134,239,172,.16); }
+.server-state.off .dot { background: var(--orange); box-shadow: 0 0 0 3px rgba(251,146,60,.16); }
+.copy-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.mini { border: 1px solid var(--line2); background: var(--panel2); color: var(--muted); font: 700 12px 'Nunito', sans-serif; border-radius: 9px; padding: 6px 9px; cursor: pointer; }
+.mini:hover { color: var(--text); border-color: var(--purple); }
+.after-click { margin: 10px 0 0; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(245,181,59,.35); background: rgba(245,181,59,.07); color: var(--gold2); font-size: 12.5px; line-height: 1.5; }
+
+.history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.history-list li { border: 1px solid var(--line); background: rgba(10,7,20,.4); border-radius: 11px; padding: 8px 10px; }
+.history-list a { display: flex; align-items: center; gap: 7px; text-decoration: none; color: var(--text); }
+.history-list a:hover .hist-iter { color: var(--gold2); }
+.hist-iter { font-family: 'Lilita One', sans-serif; font-size: 16px; color: var(--purple2); }
+.hist-badge { font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 11px; letter-spacing: .4px; padding: 2px 7px; border-radius: 99px; border: 1px solid; margin-left: auto; white-space: nowrap; }
+.hist-badge.ok { color: var(--green); border-color: rgba(134,239,172,.45); background: rgba(134,239,172,.07); }
+.hist-badge.imp { color: var(--gold2); border-color: rgba(245,181,59,.5); background: rgba(245,181,59,.07); }
+.hist-badge.none { color: var(--dim); border-color: var(--line2); }
+.hist-note { margin: 5px 0 0; font-size: 12.5px; color: var(--dim); line-height: 1.45; }
+.how-card ol { margin: 0; padding-left: 19px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.how-card code { font: 12px ui-monospace, Consolas, monospace; color: var(--cyan); }
+footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; }
+  .decision-card { position: static; order: 0; }
+  .side-col { order: 2; }
+}
+@media (max-width: 680px) {
+  .topbar { padding: 12px 14px; }
+  .crumb { display: none; }
+  main { padding: 16px 12px 40px; }
+  .side-grid, .audio-grid { grid-template-columns: 1fr; }
+  .compare-card { padding: 11px; border-radius: 17px; }
+  .stage { height: 280px; }
+  .wipe-stage { height: 300px; }
+  .btn-text strong { font-size: 20px; }
+  .btn { padding: 9px 6px; gap: 6px; }
+  .btn-icon { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body data-kind="model">
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-pill">0xTREAM</span>
+    <span class="crumb">Asset Review</span>
+  </div>
+  <div class="top-right">
+    <nav class="top-nav" aria-label="Site navigation">
+      <button class="back-link primary" id="btnBack" type="button" title="Go back to the previous page">← Back</button>
+      <a class="back-link" href="../../../project_overview.html">Overview</a>
+      <a class="back-link" href="../../../asset_overview.html">Assets</a>
+      <a class="back-link" href="../../../asset_overview.html#approvals">Pending approvals</a>
+    </nav>
+    <span class="iter-pill">ITERATION 04</span>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-badges">
+      <span class="review-id">review: oil_blob</span>
+      <span class="created">created 2027-01-02 00:49 UTC</span>
+    </div>
+    <h1>Oil Blob - animated 3D GLB swarm blob</h1>
+    <div class="target-row">
+      <span class="target-label">TARGET ASSET</span>
+      <code>assets/models/characters/oil_blob.glb</code>
+      <span class="tag">Proposed pass — game files are untouched until you approve</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="compare-col">
+      <section class="compare-card" aria-label="Before and after comparison">
+        
+        
+        
+      <div class="model-ui">
+        <div class="compare-toolbar">
+          <span class="toolbar-hint">3D model review — live game sprite on the left, candidate GLB turnaround on the right. The action sheet below shows the animation and boss poses.</span>
+        </div>
+        <div class="side-grid model-grid">
+          
+          <figure class="compare-panel before-panel">
+            <figcaption><span class="chip before-chip">BEFORE</span><span class="chip-sub">Live game sprite</span><a class="open-link" href="before/before.png" target="_blank" rel="noopener">open ↗</a></figcaption>
+            <a class="stage checker" href="before/before.png" target="_blank" rel="noopener" title="Open live game sprite full-size"><img src="before/before.png" alt="Live game sprite: before.png" draggable="false"></a>
+            <div class="panel-meta">512×319 px · 116.8 KB <span>· before.png</span></div>
+          </figure>
+          
+          <figure class="compare-panel after-panel">
+            <figcaption><span class="chip after-chip">AFTER</span><span class="chip-sub">3D candidate — turnaround</span><a class="open-link" href="after/after.png" target="_blank" rel="noopener">open ↗</a></figcaption>
+            <a class="stage checker" href="after/after.png" target="_blank" rel="noopener" title="Open the 3D candidate turnaround full-size"><img src="after/after.png" alt="3D candidate turnaround: turnaround.png" draggable="false"></a>
+            <div class="panel-meta">1024×1092 px · 186.8 KB <span>· turnaround.png</span></div>
+          </figure>
+        </div>
+        
+        <div class="model-file-card">
+          <div class="model-file-head">
+            <span class="chip after-chip">GLB</span>
+            <strong>oil_blob.glb</strong>
+            <span class="model-file-desc">binary glTF · 176.6 KB</span>
+          </div>
+          <div class="model-file-actions">
+            <a class="model-download" href="after/after.glb" download>Download GLB</a>
+            <a class="open-link" href="after/after.glb" target="_blank" rel="noopener">open ↗</a>
+          </div>
+        </div>
+        
+        <figure class="action-sheet-figure">
+          <figcaption>
+            <span class="chip after-chip">ACTION SHEET</span>
+            <span class="chip-sub">action_sheet.png</span>
+            <span class="action-meta">1536×546 px · 145.2 KB</span>
+            <a class="open-link" href="after/action_sheet.png" target="_blank" rel="noopener">open ↗</a>
+          </figcaption>
+          <a class="action-sheet-stage" href="after/action_sheet.png" target="_blank" rel="noopener" title="Open action sheet full-size"><img src="after/action_sheet.png" alt="Action sheet: action_sheet.png" draggable="false"></a>
+        </figure>
+      </div>
+        
+      </section>
+      <section class="side-card notes-card">
+        <h2>What changed in this pass</h2>
+        <p class="notes-text">Iteration 03 (Improve): rebuilt Oil Blob from the live sprite. Wide droopy deep indigo-purple dome (#402E6E) with a smooth hill-shaped cel shadow (#251946); clean rounded silhouette with no horn, flap or puddle. Glossy light-cyan crescent sheen with two crisp white spots on the upper-left forehead, bigger golden-yellow eyes (#FAD65C) closer together in bold ink sockets, a small sad dark frown below them, and four floating cyan bubbles (upper-left, right, two small right). Bold ink outline, flat cel colours, 6 materials. Verified: height 0.914 m (target 0.90), 4 joints, 4,548 tris, 6 materials, clips Idle 2.0s loop, Move 1.0s loop, Attack 0.5s, Hit 0.33s; faces +Z, in place. Review camera pitched 14 degrees to match the sprite front view.</p>
+      </section>
+      
+      <section class="side-card model-analysis-card" aria-label="Model checks">
+        <h2>3D model checks</h2>
+        <div class="verdict-row"><span class="verdict-pill verdict-ready">Looks ready</span><span class="verdict-score">Score 100/100</span></div>
+        <p class="analysis-summary">Passes the automated 3D model checks — no blocking or polish issues found.</p>
+        <p class="muted small">No automated model findings.</p>
+        <div class="model-reco"><h3>Recommended next step</h3><pre class="reco-text">Ready to approve — the GLB passes the automated model checks.</pre></div>
+      </section>
+      
+    </div>
+
+    <aside class="side-col">
+      <section class="decision-card" id="decisionCard" data-decision="">
+        <div class="dc-head">
+          <div class="dc-icon" id="dcIcon">?</div>
+          <div>
+            <h2>Your call</h2>
+            <p class="dc-sub" id="dcSub">Review the comparison, then approve or ask for another pass.</p>
+          </div>
+        </div>
+        <div class="decision-banner none" id="decisionBanner" aria-live="polite">
+          <strong id="bannerTitle">Awaiting decision</strong>
+          <span id="bannerText">Approve applies the upgrade to the game. Improve asks for another pass using your notes.</span>
+        </div>
+        <label class="field-label" for="feedback">Improvement notes <span class="opt">(required for Improve · optional when approving)</span></label>
+        <textarea id="feedback" placeholder="What should I change on the next pass? e.g. 'bigger glowing mop, shift the apron buckle to gold, darker outline on the bucket'…"></textarea>
+        <div class="field-error" id="fieldError" hidden>Please write what you want improved before choosing Improve.</div>
+        <div class="btn-row">
+          <button type="button" class="btn approve" id="btnApprove">
+            <span class="btn-icon">✓</span>
+            <span class="btn-text"><strong>Approve</strong><small>update the game</small></span>
+          </button>
+          <button type="button" class="btn improve" id="btnImprove">
+            <span class="btn-icon">✎</span>
+            <span class="btn-text"><strong>Improve</strong><small>another pass</small></span>
+          </button>
+        </div>
+        <div class="decision-help">
+          <p><b>Approve</b> — this pass is applied to the real game asset, validated, rebuilt and committed on your next chat turn.</p>
+          <p><b>Improve</b> — a new pass is made from your notes and shown here for another before/after review. Nothing changes in the game until you approve.</p>
+        </div>
+        <div class="server-state" id="serverState"><span class="dot"></span><span id="serverText">Checking review server…</span></div>
+        <div class="copy-row">
+          <button class="mini" type="button" id="btnCopyDecision">Copy decision text</button>
+          <button class="mini" type="button" id="btnDownloadDecision">Download decision (.json)</button>
+        </div>
+        <p class="after-click" id="afterClick" hidden></p>
+      </section>
+
+      <section class="side-card history-card">
+        <h2>Earlier passes</h2>
+        <ol class="history-list"><li><a href="../iter-03/comparison.html" target="_blank" rel="noopener"><span class="hist-iter">Iteration 03</span><span class="hist-badge none">no decision</span></a><p class="hist-note">Iteration 03 (Improve): cleaned the silhouette to match the smooth glossy live sprite. Removed the protruding back-le…</p></li><li><a href="../iter-02/comparison.html" target="_blank" rel="noopener"><span class="hist-iter">Iteration 02</span><span class="hist-badge imp">improve requested</span></a><p class="hist-note">Iteration 02 (Improve): redesign to match the live 2D sprite. Squashed, droopy, wide dome (0.90 m height, wider footp…</p></li><li><a href="../iter-01/comparison.html" target="_blank" rel="noopener"><span class="hist-iter">Iteration 01</span><span class="hist-badge imp">improve requested</span></a><p class="hist-note">New candidate: animated Blender-exported GLB (art_src/work/characters/oil_blob/oil_blob.glb, 175 KB). Authored height…</p></li></ol>
+      </section>
+
+      <section class="side-card how-card">
+        <h2>How this loop works</h2>
+        <ol>
+          <li>You send an asset brief describing the upgrade.</li>
+          <li>A candidate is prepared in a review folder — the live game asset stays untouched.</li>
+          <li>You compare <b>Before</b> and <b>After</b> here — or vote straight from the <b>Pending approvals</b> cards in the overview with “Vote from here”.</li>
+          <li><b>Approve</b> applies it to the game on your next chat message. <b>Improve</b> starts the next iteration with your notes, and you review again.</li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    <span>0xTREAM · Chat vs. Streamer: Dungeon Corp · Before/after asset review</span>
+    <span>Review folder: art_src/reviews/oil_blob/iter-04/</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const REVIEW = {"review_id": "oil_blob", "iteration": 4, "title": "Oil Blob - animated 3D GLB swarm blob", "game_path": "models/characters/oil_blob.glb", "kind": "model", "api_fallback": "http://127.0.0.1:8770"};
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  // Same-origin API when served by the local review server; from a published static page
+  // (GitHub Pages) or file://, vote against the local review server instead.
+  const API_BASE = ((location.protocol === 'http:' || location.protocol === 'https:') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || ''))
+    ? '' : (REVIEW.api_fallback || 'http://127.0.0.1:8770');
+  const storageKey = '0xtream_review_decision_' + REVIEW.review_id + '_' + String(REVIEW.iteration).padStart(2, '0');
+  let currentDecision = null;
+  let busy = false;
+
+  // ---------- friendly navigation: Back button ----------
+  const btnBack = $('#btnBack');
+  if (btnBack) {
+    btnBack.addEventListener('click', () => {
+      if (window.history.length > 1 && document.referrer && document.referrer !== location.href) {
+        window.history.back();
+        return;
+      }
+      location.href = '../../../asset_overview.html#approvals';
+    });
+  }
+
+  // ---------- compare tabs + wipe slider ----------
+  const tabs = $$('.tab');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => { t.classList.toggle('active', t === tab); t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      const side = $('#viewSide'), wipe = $('#viewWipe');
+      if (side) side.classList.toggle('active', tab.dataset.view === 'side');
+      if (wipe) wipe.classList.toggle('active', tab.dataset.view === 'wipe');
+    });
+  });
+  const wipeRange = $('#wipeRange'), wipeStage = $('#wipeStage');
+  if (wipeRange && wipeStage) {
+    const applyWipe = () => {
+      const v = Math.max(0, Math.min(100, Number(wipeRange.value) || 0));
+      wipeStage.style.setProperty('--pos', v + '%');
+    };
+    wipeRange.addEventListener('input', applyWipe);
+    applyWipe();
+  }
+
+  // ---------- decision helpers ----------
+  const card = $('#decisionCard');
+  const banner = $('#decisionBanner');
+  const bannerTitle = $('#bannerTitle');
+  const bannerText = $('#bannerText');
+  const dcIcon = $('#dcIcon');
+  const dcSub = $('#dcSub');
+  const feedback = $('#feedback');
+  const fieldError = $('#fieldError');
+  const afterClick = $('#afterClick');
+  const serverState = $('#serverState');
+  const serverText = $('#serverText');
+  const btnApprove = $('#btnApprove');
+  const btnImprove = $('#btnImprove');
+  const pad = String(REVIEW.iteration).padStart(2, '0');
+
+  function setServerState(cls, text) {
+    serverState.classList.remove('ok', 'off');
+    if (cls) serverState.classList.add(cls);
+    serverText.textContent = text;
+  }
+  function setBusy(b) {
+    busy = b;
+    btnApprove.disabled = b;
+    btnImprove.disabled = b;
+    card.style.opacity = b ? '0.8' : '';
+  }
+  function decisionText(dec) {
+    if (!dec) return '';
+    if (dec.decision === 'approved') return 'APPROVE ' + REVIEW.review_id + ' iter-' + pad + (dec.comment ? ' — note: ' + dec.comment : '');
+    return 'IMPROVE ' + REVIEW.review_id + ' iter-' + pad + ': ' + (dec.comment || '(no notes)');
+  }
+  function timeLabel(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function renderDecision(dec, where, opts) {
+    opts = opts || {};
+    currentDecision = dec;
+    const isApproved = dec.decision === 'approved';
+    const isImprove = dec.decision === 'improve';
+    card.dataset.decision = dec.decision;
+    dcIcon.textContent = isApproved ? '✓' : '✎';
+    banner.classList.remove('none');
+    if (isApproved) {
+      dcSub.textContent = 'Approved — ready to apply to the game.';
+      bannerTitle.textContent = 'APPROVED';
+      bannerText.textContent = 'This pass is approved. Go back to chat and send any message (for example “approved”) — I will apply it to the game, validate, rebuild the exports and commit.';
+    } else if (isImprove) {
+      dcSub.textContent = 'Another pass requested.';
+      bannerTitle.textContent = 'IMPROVE REQUESTED';
+      bannerText.textContent = 'Improvement notes are saved. Go back to chat and say “improve” — I will build the next iteration from your notes and open a fresh comparison. The game stays untouched.';
+    }
+    if (typeof dec.comment === 'string' && dec.comment && feedback.value.trim() !== dec.comment.trim()) feedback.value = dec.comment;
+    btnApprove.classList.toggle('selected', isApproved);
+    btnImprove.classList.toggle('selected', isImprove);
+    const when = timeLabel(dec.created_at);
+    let note = '';
+    if (where === 'server') note = (opts && opts.loaded ? 'Loaded saved decision' : 'Decision saved to the review folder') + (when ? ' · ' + when : '') + '. Now send any message in chat (for example “' + (isApproved ? 'approved' : 'improve') + '”) to continue.';
+    else note = 'Review server is offline, so this decision is stored in this browser' + (when ? ' · ' + when : '') + '. Use “Copy decision text” and paste it in chat to continue.';
+    afterClick.textContent = note;
+    afterClick.hidden = false;
+  }
+  function localFallback(dec) {
+    try { localStorage.setItem(storageKey, JSON.stringify(dec)); } catch (err) { /* ignore */ }
+  }
+  function readLocal() {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      return d && d.decision ? d : null;
+    } catch (err) { return null; }
+  }
+
+  async function pick(kind) {
+    if (busy) return;
+    const comment = feedback.value.trim();
+    if (kind === 'improve' && !comment) {
+      fieldError.hidden = false;
+      feedback.focus();
+      feedback.classList.remove('shake'); void feedback.offsetWidth; feedback.classList.add('shake');
+      return;
+    }
+    fieldError.hidden = true;
+    setBusy(true);
+    const payload = { review_id: REVIEW.review_id, iteration: REVIEW.iteration, decision: kind, comment: comment };
+    let saved = null, where = 'local';
+    try {
+      const res = await fetch(API_BASE + '/api/decision', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok) { saved = data.decision || Object.assign({ created_at: new Date().toISOString() }, payload); where = 'server'; }
+      }
+    } catch (err) { /* fall back to local */ }
+    if (!saved) {
+      saved = Object.assign({ created_at: new Date().toISOString(), source: 'local-fallback' }, payload);
+      localFallback(saved);
+      setServerState('off', 'Review server unreachable — decisions save locally; use Copy decision text.');
+    } else {
+      setServerState('ok', 'Connected to review server — decisions save instantly.');
+    }
+    setBusy(false);
+    renderDecision(saved, where);
+  }
+  btnApprove.addEventListener('click', () => pick('approved'));
+  btnImprove.addEventListener('click', () => pick('improve'));
+  feedback.addEventListener('input', () => { fieldError.hidden = true; });
+
+  async function copyText(text) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (err) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (err) { return false; }
+  }
+  $('#btnCopyDecision').addEventListener('click', async () => {
+    if (!currentDecision) { afterClick.hidden = false; afterClick.textContent = 'Choose Approve or Improve first, then copy the decision text.'; return; }
+    const ok = await copyText(decisionText(currentDecision));
+    afterClick.hidden = false;
+    afterClick.textContent = ok ? 'Decision text copied — paste it in chat if you want to be explicit.' : 'Clipboard blocked — use “Download decision (.json)” or simply tell me in chat.';
+  });
+  $('#btnDownloadDecision').addEventListener('click', () => {
+    if (!currentDecision) { afterClick.hidden = false; afterClick.textContent = 'Choose Approve or Improve first, then download the decision.'; return; }
+    const payload = Object.assign({ review_id: REVIEW.review_id, iteration: REVIEW.iteration, title: REVIEW.title, game_path: REVIEW.game_path, exported_at: new Date().toISOString() }, currentDecision);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = REVIEW.review_id + '_iter-' + pad + '_decision.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // ---------- boot: check server and restore an existing decision ----------
+  async function boot() {
+    let online = false;
+    try {
+      const res = await fetch(API_BASE + '/api/health', { cache: 'no-store' });
+      if (res.ok) { online = true; }
+    } catch (err) { online = false; }
+    if (online) setServerState('ok', 'Connected to review server — your click saves instantly.');
+    else setServerState('off', 'Review server not reachable here — decisions save locally; use Copy / Download to hand them back.');
+    let loaded = null, where = 'local';
+    if (online) {
+      try {
+        const res = await fetch(API_BASE + '/api/decision?review_id=' + encodeURIComponent(REVIEW.review_id) + '&iteration=' + encodeURIComponent(REVIEW.iteration), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && data.decision && data.decision.decision) { loaded = data.decision; where = 'server'; }
+        }
+      } catch (err) { /* ignore */ }
+    }
+    if (!loaded) { loaded = readLocal(); where = 'local'; }
+    if (loaded) renderDecision(loaded, where, { loaded: true });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "review_id": "mess_grease_3d",
+  "iteration": 1,
+  "title": "Grease puddle decal - 3D animated GLB raised puddle",
+  "game_path": "models/fx/mess_grease.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:11:09Z",
+  "notes": "3D animated GLB: raised grease puddle - ink-outlined olive-brown dome (1.0 x 0.78 m) with dark inner pool, golden sheen streaks, four bubbles and seven rim droplets. Merged clip 'Animation' 1.0 s bubble loop. 2,568 tris, 5 materials incl. ink, 75 KB. Horizontal, base at y=0. New asset models/fx/mess_grease.glb.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "mess_grease.png",
+  "after_original": "mess_grease.glb",
+  "before_desc": "512×384 px · 4.8 KB",
+  "after_desc": "binary glTF · 73.5 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 70.8 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 54.9 KB"
+}

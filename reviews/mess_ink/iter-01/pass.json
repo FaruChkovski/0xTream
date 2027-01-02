@@ -1,0 +1,15 @@
+{
+  "review_id": "mess_ink",
+  "iteration": 1,
+  "title": "Cursed ink puddle - crisp repaint (indigo layers, cold glints, bubbles, droplets)",
+  "game_path": "textures/mess_ink.png",
+  "kind": "image",
+  "created_at": "2027-01-02T06:08:02Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/mess_ink.png (512x384 RGBA, transparent background). Same puddle footprint: thick ink outline, layered indigo-violet ink (deep base, mid violet, lavender highlight, dark inner pools), glossy cold white/blue reflection arcs + glints, purple lower-rim sheen, 4 ink-rimmed bubbles with highlights, 10 droplets with glints and cyan sparkles. Fully inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "mess_ink.png",
+  "after_original": "textures_mess_ink_after.png",
+  "before_desc": "512×384 px · 5.0 KB",
+  "after_desc": "512×384 px · 108.3 KB",
+  "new_asset": false
+}

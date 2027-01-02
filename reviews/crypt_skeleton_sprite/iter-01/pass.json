@@ -1,0 +1,15 @@
+{
+  "review_id": "crypt_skeleton_sprite",
+  "iteration": 1,
+  "title": "Crypt Skeleton 2D sprite - painted polish (cyan eye/blade glows, rims, sparkles)",
+  "game_path": "sprites/crypt_skeleton.png",
+  "kind": "image",
+  "created_at": "2027-01-02T07:08:05Z",
+  "notes": "Visual polish of sprites/crypt_skeleton.png (486x512 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, cyan eye glows, cool steel blade glint, cool bone glow, gold rim light on lit upper-left and purple bounce rim on lower-right, cyan/gold/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "crypt_skeleton.png",
+  "after_original": "sprites_crypt_skeleton_after.png",
+  "before_desc": "486×512 px · 142.0 KB",
+  "after_desc": "486×512 px · 182.9 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "gold_slime",
+  "iteration": 1,
+  "title": "Gold Slime - animated 3D GLB swarm blob with jeweled crown",
+  "game_path": "models/characters/gold_slime.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:45:39Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/gold_slime/gold_slime.glb, 200 KB). Authored height 1.08 m incl. crown (target 1.05), faces +Z in Godot, feet at Z=0. Mesh GoldSlime_Body, 1 skin / 4 joints (root, body, top, crown), 4,760 tris, 8 materials. Molten gold slime with bright highlights, embedded coins, smug half-lidded eyes and a sideways smirk, tiny jeweled crown (gold band, 3 crown spikes with crimson/cyan/purple gems + front gem), sparkles around the body. Clips @24fps: Idle 2.0s loop, Move 1.0s loop (hop), Attack 0.5s (lunge, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights on a soft blob, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/gold_slime/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "gold_slime.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×314 px · 159.0 KB",
+  "after_desc": "1024×1092 px · 129.9 KB",
+  "new_asset": true
+}

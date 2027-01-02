@@ -1,0 +1,15 @@
+{
+  "review_id": "rust_knight_sprite",
+  "iteration": 1,
+  "title": "Rust Knight 2D sprite - painted polish (eye/axe glows, rims, sparkles)",
+  "game_path": "sprites/rust_knight.png",
+  "kind": "image",
+  "created_at": "2027-01-02T03:37:09Z",
+  "notes": "Visual polish of sprites/rust_knight.png (512x469 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, amber eye glows, cool steel glint on the axe head, warm rust glow, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/orange/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "rust_knight.png",
+  "after_original": "sprites_rust_knight_after.png",
+  "before_desc": "512×469 px · 168.3 KB",
+  "after_desc": "512×469 px · 233.6 KB",
+  "new_asset": false
+}

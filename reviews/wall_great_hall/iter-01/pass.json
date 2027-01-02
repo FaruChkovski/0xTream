@@ -1,0 +1,15 @@
+{
+  "review_id": "wall_great_hall",
+  "iteration": 1,
+  "title": "Great Hall wall - crisp tileable oak planks with gold studs",
+  "game_path": "textures/wall_great_hall.png",
+  "kind": "image",
+  "created_at": "2027-01-02T02:37:48Z",
+  "notes": "Crisp 2x-supersampled repaint of textures/wall_great_hall.png (512x512 RGBA, opaque). Eight vertical oak planks with 3-tone cel shading (highlight strip, mid, dark edge), wavy wood-grain streaks, occasional knots, thick ink plank gaps with thin bevel highlights, and periodic iron-backed gold stud rows at top and bottom edges for tileable walls. Seamless plank cadence (8 x 64 px) for horizontal tiling.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "wall_great_hall.png",
+  "after_original": "textures_wall_great_hall_after.png",
+  "before_desc": "512×512 px · 13.5 KB",
+  "after_desc": "512×512 px · 87.0 KB",
+  "new_asset": false
+}

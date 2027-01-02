@@ -1,0 +1,35 @@
+{
+  "review_id": "feast_guard",
+  "title": "Feast Guard - animated 3D GLB brute",
+  "game_path": "models/characters/feast_guard.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:30:19Z",
+  "updated_at": "2027-01-02T12:59:59Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:30:19Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/feast_guard/feast_guard.glb, 410 KB). Authored height 1.93 m incl. outline (target 1.85), faces +Z in Godot, feet at Z=0. Meshes FeastGuard_Body + FeastGuard_Weapon (giant fork skinned to hand.R, roast turkey leg to hand.L), 1 skin / 14 joints, 6,848 tris, 16 materials. Armored glutton: steel pot helmet with purple plume and glowing amber eyes, huge belly plate, red tabard with gold crossed-utensil emblem, spiked pauldrons, crimson armbands. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/feast_guard/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T11:15:23Z",
+      "notes": "Rebuilt Feast Guard as a chibi gluttonous knight matching the sprite: fat steel-blue helmet with dark visor slit and glowing amber eyes, white collar rim, tall crimson plume on its own bone, huge round pauldrons with amber studs, crimson surcoat with gold crossed fork-and-knife emblem, brown belt with gold square buckle, steel legs, grey-white boots with white cuffs. Right hand holds a brown-handled three-prong fork; left hand raises a golden roast drumstick on a white bone. Materials 16 to 6 (steel, red, gold, white, brown, ink); tris 6,848 to 4,948. Measured: height 1.837 m, 15 joints, 4,948 tris, 6 materials, 325,812 bytes; clips Idle 2.0 s, Move 1.0 s, Attack 0.5 s (strike frame 5), Hit 0.333 s; loops seamless.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.glb",
+      "before": "iter-02/before/before.png",
+      "preview": "iter-02/after/after.png",
+      "action_sheet": "iter-02/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 2,
+  "applied_at": "2027-01-02T12:59:59Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

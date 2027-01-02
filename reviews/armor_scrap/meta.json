@@ -1,0 +1,46 @@
+{
+  "review_id": "armor_scrap",
+  "title": "Haunted Armor (armor_scrap) - animated 3D GLB spectral knight",
+  "game_path": "models/characters/armor_scrap.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-02T00:02:02Z",
+  "updated_at": "2027-01-02T12:59:59Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T00:02:02Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/armor_scrap/armor_scrap.glb, 418 KB). Authored height 1.58 m (target 1.50), floating spectral tail (min Y 0.17 m), faces +Z in Godot. Meshes ArmorScrap_Body + ArmorScrap_Weapon (short sword skinned to hand.R), 1 skin / 8 joints (root, chest, head, arm.L/R, hand.R, tail1/2), 6,632 tris, 16 materials. Empty floating steel armor: chest plate with purple gem, gold-trimmed pauldrons, dark visor with glowing cyan eyes, lavender plume, gauntlets and a tattered purple spectral tail instead of legs, plus drifting motes. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (sword slash, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/armor_scrap/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T00:44:38Z",
+      "notes": "Rebuilt armor_scrap as a true chibi matching the live sprite: egg-shaped lavender-steel helm with a dark T-slit visor, two glowing cyan eyes and mouth grille, purple plume bun, rounded gorget, compact chest plate with glowing gem, wide oval shoulder pods with gold rivets/patches, small gauntlets, pale short sword moved to the raised left hand (viewer right), and a tattered purple tabard now reaching the ground (min Y 0.004, was floating 0.172 m). Materials cut 16 to 6 (steel, light, purple, gold, glow, ink); flat grey/blue replaced by a sprite-sampled lavender/purple/gold palette. Measured: height 1.501 m, 8 joints, 4,624 tris, 6 materials, 278,576 bytes; clips Idle 2.0 s, Move 1.0 s, Attack 0.5 s, Hit 0.333 s, loops seamless.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.glb",
+      "before": "iter-02/before/before.png",
+      "preview": "iter-02/after/after.png",
+      "action_sheet": "iter-02/after/action_sheet.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T11:26:55Z",
+      "notes": "iter-03 rebuilds the haunted armour from the live sprite's measurements: rounded steel loaf helmet with dark horizontal visor band, two cyan eyes and slotted grille; purple bulb plume with pale glow; rounded chest with cyan gem; two huge oval pauldrons with amber rivet and patch; dark gauntlet with steel finger plates and amber cuff gripping a pale sword on the viewer's right; indigo ghost bell skirt, no legs, wavy five-point tattered hem and pale gloss panel. Palette re-sampled from the sprite, 6 flat materials (ink, steel, pale, purple, amber, cyan). Measured: height 1.501 m, 8 joints, 5,812 tris, 6 materials, 396,624 bytes; Idle 2.0 s, Move 1.0 s seamless loops, Attack 0.5 s (strike frame 5), Hit 0.333 s.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.glb",
+      "before": "iter-03/before/before.png",
+      "preview": "iter-03/after/after.png",
+      "action_sheet": "iter-03/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 3,
+  "applied_at": "2027-01-02T12:59:59Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

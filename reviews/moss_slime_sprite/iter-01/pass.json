@@ -1,0 +1,15 @@
+{
+  "review_id": "moss_slime_sprite",
+  "iteration": 1,
+  "title": "Moss Slime 2D sprite - painted polish (leaf/eye glows, rims, sparkles)",
+  "game_path": "sprites/moss_slime.png",
+  "kind": "image",
+  "created_at": "2027-01-02T07:38:14Z",
+  "notes": "Visual polish of sprites/moss_slime.png (512x448 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, bright eye glows, green leaf glow, lime body rim glow, gold rim light on lit upper-left and purple bounce rim on lower-right, lime/gold/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "moss_slime.png",
+  "after_original": "sprites_moss_slime_after.png",
+  "before_desc": "512×448 px · 162.2 KB",
+  "after_desc": "512×448 px · 232.6 KB",
+  "new_asset": false
+}

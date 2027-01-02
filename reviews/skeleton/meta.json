@@ -1,0 +1,33 @@
+{
+  "review_id": "skeleton",
+  "title": "Skeleton - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/skeleton.glb",
+  "kind": "image",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:13:43Z",
+  "updated_at": "2027-01-01T23:51:00Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:13:43Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/skeleton/skeleton.glb, 405 KB). Authored height 1.58 m with outline (target 1.55), faces +Z in Godot, feet at Z=0. Meshes Skeleton_Body + Skeleton_Weapon (short sword skinned to hand.R), 1 skin / 14 joints, 5,440 tris, 11 materials. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s one-shot (strike frame 5), Hit 0.33s one-shot; in place, no root motion. Limitations: rigid 1.0 weights per part, no death clip, not wired into character_rig/registry yet, Web performance untested. Action sheet: art_src/work/characters/skeleton/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-01T23:38:53Z",
+      "notes": "Iteration 02 (Improve): chibi redesign matching the live sprite. Oversized expressive skull (~0.61 m wide, ~40% of height) with dark eye sockets, glowing orange pupils + hot cores, bone brows, cheek crack, warm ivory highlight shading, jagged stitched teeth and reinforced jaw. Compact barrel ribcage with dark chest cavity, 3 chunky ribs and sternum. Short wide-set legs, chunky arms with rounded mitten hands and big feet. Tattered purple loincloth with gold-trimmed V front panel, gold sash bands and a gold gem buckle. Wide notched dagger (broad steel blade with side notch, bright cutting edge, fuller) with brown wrapped hilt, gold guard and gold pommel in the right hand. All 4 turnaround views now share a 32-degree isometric-style camera pitch and consistent framing. Re-verified: authored height 1.57 m (target 1.55), 14 joints, 24,320 tris incl. outline shells, 20 materials; clips Idle 2.0s loop / Move 1.0s loop / Attack 0.5s / Hit 0.33s; in place, no root motion. GLB + action sheet in iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 2,
+  "applied_at": "2027-01-01T23:51:00Z",
+  "applied_by_comment": ""
+}

@@ -1,0 +1,19 @@
+{
+  "review_id": "rat",
+  "iteration": 4,
+  "title": "Castle Rat - animated 3D GLB small swarm quadruped",
+  "game_path": "models/characters/rat.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:44:44Z",
+  "notes": "Rebuilt the Castle Rat to match the bold 2D sprite. The zigzag tail is one seamless, thick, smooth S-curved pink tail with a rounded tip, smoothly weighted across tail1/tail2. Eyes are large round white eyeballs with big red irises, ink pupils and glints under thick angled ink brows. The coat is a clean medium grey with a single light-grey belly patch; whiskers, spots, tufts and dust specks are removed. Pink nose and two white buck teeth sit under a short rounded snout; compact grey paws have pink toes; ears are round ink-rimmed discs with pink bowls. Height 0.888 m, 7 joints, 5,792 tris, 6 materials; clips Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s, Hit 0.33 s.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "rat.glb",
+  "before_desc": "512×287 px · 91.1 KB",
+  "after_desc": "binary glTF · 250.5 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 176.6 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 145.2 KB"
+}

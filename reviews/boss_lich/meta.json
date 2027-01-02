@@ -1,0 +1,46 @@
+{
+  "review_id": "boss_lich",
+  "title": "The Arch-Lich of Late Fees - animated 3D GLB boss (spellbook lich)",
+  "game_path": "models/characters/boss_lich.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-02T00:19:26Z",
+  "updated_at": "2027-01-02T12:59:59Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T00:19:26Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_lich/boss_lich.glb, 920 KB). Authored height 3.88 m (target 3.90), floating above ground (min Y 0.225 m), faces +Z in Godot. Mesh BossLich_Body, 1 skin / 14 joints (root, book, page.L/R, head, jaw, crown, flame, arm.L/R, tail1/2, candle.L/R), 14,656 tris, 25 materials. Giant floating open spellbook: purple covers with ivory pages and rune-stamped page wings, skull with glowing cyan eyes emerging from the center, tall golden gemmed crown with a purple flame, tattered purple robe ghost tail, skeletal arms holding a giant red library stamp (left) and huge white feather quill (right), floating purple candles and rune sparkles. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s alias; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/boss_lich/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T00:51:10Z",
+      "notes": "Redesigned boss_lich into the sprite's chibi Arch-Lich of Late Fees: giant ivory skull with dark sockets, cyan-ringed glowing eyes and a 16-tooth grin inside a dark cowl; gold gemmed crown with purple-flame finial; ivory wing collar; deep-purple robe with gold belly arcs and jagged hem; red-and-gold late-fee stamp (screen-left) and pale-blue sword with gold hilt (screen-right); two haloed floating candles and a purple aura ring with sparkles. Height 3.904 m, hovers at minY 0.101 m, 16 joints, 12,732 tris, 10 materials, 856,256 bytes. Clips @24fps: Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s (strike frame 5), Hit 0.333 s, Intro 1.0 s, Windup 0.5 s, Charge 0.5 s, Summon 0.667 s; in place.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.glb",
+      "before": "iter-02/before/before.png",
+      "preview": "iter-02/after/after.png",
+      "action_sheet": "iter-02/after/action_sheet.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T11:26:23Z",
+      "notes": "Rebuilt to match the sprite: giant ivory skull (ink sockets, glowing cyan eyes, forehead star, seven-tooth grin) inside a thick ink hood ring framed by a wide ivory crescent cowl (gold trim, lavender stars); tall gold crown with crimson, purple, cyan and lavender gems plus purple flame finial; purple bell robe with dark front panel, three gold crescent bands and jagged hem; bone hands holding a brown-handled red late-fee stamp (screen-left) and raising a lavender feather quill (screen-right); two haloed candles; cyan sparkles. Dropped the iter-02 aura orb and sword. Height 3.894 m (bounds -0.007..3.894), 15 joints, 11,284 tris, 10 materials, 815,308 bytes; eight clips, Idle 2.0 s / Move 1.0 s loops, Attack 0.5 s strike frame 5.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.glb",
+      "before": "iter-03/before/before.png",
+      "preview": "iter-03/after/after.png",
+      "action_sheet": "iter-03/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 3,
+  "applied_at": "2027-01-02T12:59:59Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

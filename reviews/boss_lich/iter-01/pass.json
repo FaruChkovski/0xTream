@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_lich",
+  "iteration": 1,
+  "title": "The Arch-Lich of Late Fees - animated 3D GLB boss (spellbook lich)",
+  "game_path": "models/characters/boss_lich.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:19:26Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_lich/boss_lich.glb, 920 KB). Authored height 3.88 m (target 3.90), floating above ground (min Y 0.225 m), faces +Z in Godot. Mesh BossLich_Body, 1 skin / 14 joints (root, book, page.L/R, head, jaw, crown, flame, arm.L/R, tail1/2, candle.L/R), 14,656 tris, 25 materials. Giant floating open spellbook: purple covers with ivory pages and rune-stamped page wings, skull with glowing cyan eyes emerging from the center, tall golden gemmed crown with a purple flame, tattered purple robe ghost tail, skeletal arms holding a giant red library stamp (left) and huge white feather quill (right), floating purple candles and rune sparkles. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s alias; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/boss_lich/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_lich.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "640×600 px · 418.7 KB",
+  "after_desc": "1024×1092 px · 147.6 KB",
+  "new_asset": true
+}

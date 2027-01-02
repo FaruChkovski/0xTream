@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_ceo",
+  "iteration": 1,
+  "title": "The Demon CEO - animated 3D GLB final boss",
+  "game_path": "models/characters/boss_ceo.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:31:05Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_ceo/boss_ceo.glb, 723 KB). Authored height 4.15 m incl. horns/hair top (target 3.95), faces +Z in Godot, feet at Z=0. Meshes BossCeo_Body + BossCeo_Weapon (glowing golden briefcase in hand.L, golden laser pen with red beam in hand.R), 1 skin / 14 joints, 9,784 tris, 15 materials. Tall red demon executive: slicked-back black hair with gold streak, curved horns, pointed ears, red eyes, fanged smirk, charcoal pinstripe suit with white shirt, gold tie, gold pocket square, gold cufflinks, watch, sharp shoes, bat wings behind, pointed tail with arrow tip. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s alias; all in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired into gameplay/registry yet; Web perf untested. Action sheet: art_src/work/characters/boss_ceo/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_ceo.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "640×591 px · 399.1 KB",
+  "after_desc": "1024×1092 px · 124.8 KB",
+  "new_asset": true
+}

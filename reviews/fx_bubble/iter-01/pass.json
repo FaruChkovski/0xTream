@@ -1,0 +1,15 @@
+{
+  "review_id": "fx_bubble",
+  "iteration": 1,
+  "title": "Soap bubble - crisp iridescent bubble with film bands and gloss",
+  "game_path": "textures/fx_bubble.png",
+  "kind": "image",
+  "created_at": "2027-01-02T09:09:11Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/fx_bubble.png (128x128 RGBA, transparent background, tint-friendly white/cyan/lavender colors). Translucent white core fading brighter toward the rim, subtle blurred iridescent film bands (cyan, lavender, soft pink) clipped inside the disc, soft outer glow ring, bright pale-cyan rim with inner white edge, thick white top-left rim highlight + secondary gloss crescent, bottom-right lavender/pink sheen blob with white glint, specular dots and a white 4-point star glint. Fully inside canvas, alpha 0 at corners.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "fx_bubble.png",
+  "after_original": "textures_fx_bubble_after.png",
+  "before_desc": "128×128 px · 1.4 KB",
+  "after_desc": "128×128 px · 24.2 KB",
+  "new_asset": false
+}

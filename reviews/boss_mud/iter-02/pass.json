@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_mud",
+  "iteration": 2,
+  "title": "Sir Mud-a-Lot - animated 3D GLB boss (7 clips)",
+  "game_path": "models/characters/boss_mud.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:39:54Z",
+  "notes": "Iteration 02 (Improve): bulky top-heavy tank redesign matching the live sprite. Massive brown-and-gold pauldrons with gold rims/studs/caps and two-tone green leaf sprouts on gold-brown stems, wide mud torso with steel chestplate, gold star emblem, mud caked patches and a purple cape, short thick legs with big mud-caked boots, heavy gold buckle with gold belt trim and studs over a purple tunic hem, and a big steel bucket helm with dark visor, glowing purple round eyes, brow plate, mud patches and a two-tone green moss crown. Large glowing purple flower staff now in the LEFT hand: long wood shaft with gold collars, 8 long outer + 8 inner petals, white-hot core and sparkles; Summon raises it. Round mud-and-skull shield on the RIGHT hand: mud/wood base, thick gold rim, purple ring, mud swirls, ivory skull emblem and gold rivets. All 4 turnaround views share a 32-degree isometric camera pitch with padding. Re-verified: authored height 3.80 m (target 3.70), 14 joints, 50,808 tris incl. outline shells, 36 materials; clips Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s fallback. GLB + action sheet in iter-02/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "640×563 px · 361.9 KB",
+  "after_desc": "1024×1092 px · 266.8 KB",
+  "new_asset": true
+}

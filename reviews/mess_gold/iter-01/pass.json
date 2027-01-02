@@ -1,0 +1,15 @@
+{
+  "review_id": "mess_gold",
+  "iteration": 1,
+  "title": "Molten gold pile - crisp repaint (glossy gold layers, coins, bubbles, droplets)",
+  "game_path": "textures/mess_gold.png",
+  "kind": "image",
+  "created_at": "2027-01-02T04:07:30Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/mess_gold.png (512x384 RGBA, transparent background). Same pile footprint: thick ink outline, layered molten gold (deep amber base, gold mid dome, bright top-left highlight, dark inner pool), glossy cream/white liquid reflection arcs + glints, subtle purple ambient sheen on lower rim, 4 embedded gold coins with ink rims + glints, 3 raised molten bubbles, 10 gold droplets around the pile and gold sparkles. Fully inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "mess_gold.png",
+  "after_original": "textures_mess_gold_after.png",
+  "before_desc": "512×384 px · 5.2 KB",
+  "after_desc": "512×384 px · 140.9 KB",
+  "new_asset": false
+}

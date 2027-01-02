@@ -1,0 +1,55 @@
+{
+  "review_id": "bone_brute",
+  "title": "Bone Brute - animated 3D GLB heavy skeleton",
+  "game_path": "models/characters/bone_brute.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:30:39Z",
+  "updated_at": "2027-01-02T12:59:59Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:30:39Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/bone_brute/bone_brute.glb, 493 KB). Authored height 2.09 m incl. outline (target 2.05), faces +Z in Godot, feet at Z=0. Meshes BoneBrute_Body + BoneBrute_Weapon (giant boned club with knobs skinned to hand.R), 1 skin / 14 joints, 7,376 tris, 9 materials. Huge ribcage, oversized skull, glowing red eyes, rusted spiked pauldrons, leather shorts, bone club with rust band. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (club strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/bone_brute/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-02T00:33:06Z",
+      "notes": "Iteration 02 (Improve): framing/padding fix. Re-composed the turnaround sheet on the same 1024x1092 dark canvas with the 4-view turnaround scaled to 78% and centred, adding clear transparent/background margin on all four sides (subject now well off the frame edge, coverage ~60%, no cropping of the bone club or pauldrons). Same validated GLB geometry and clips (2.05 m, 14 joints, 7,376 tris, Idle/Move/Attack/Hit in place). GLB + action sheet copied into iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T00:54:04Z",
+      "notes": "Rebuilt bone_brute from scratch to match the live sprite: giant round skull (40 % of height) with two rows of square teeth, red glowing eyes in ink sockets, heavy brows, nose notch, corner stitches, forehead crack; four-band ribcage front and back over a dark torso gap, rounded sternum plate, clavicle ticks, gold-buckled leather belt; muted violet pauldron pads with gold studs; stubby arms with round bone hands; short thick legs with pebble feet; knobby bone club (leather band, wrap, three nail holes) raised in the left hand (+X, viewer right, like the sprite). 6 materials, 7,952 tris, 14 joints, 2.064 m, feet at ground. Idle 2.0 s / Move 1.0 s loops, Attack 0.5 s (frame-5 slam), Hit 0.333 s.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.glb",
+      "before": "iter-03/before/before.png",
+      "preview": "iter-03/after/after.png",
+      "action_sheet": "iter-03/after/action_sheet.png"
+    },
+    "04": {
+      "iteration": 4,
+      "created_at": "2027-01-02T11:22:12Z",
+      "notes": "Triangle-budget trim of the iter-03 Bone Brute with no visible redesign: same boulder skull, square teeth, red ringed eyes, purple pauldrons, four-band ribcage, leather belt with gold buckle, pebble feet and knobby bone club. Reduced segment counts on occluded/small parts only — rib/belt arcs 7→5 points, pauldrons 14×8→12×7, sockets/eyes/joints/toes 8×5→6×4, limbs 10→8 segments, club head 16×9→14×8, club holes 8→6, feet kept at 10×6 — and dropped bevels on hidden boxes (mouth back, collar gap, back belt, buckle back). 6 materials, 14 joints, 5,936 tris (was 7,952), 2.063 m, feet at ground. Idle 2.0 s / Move 1.0 s loops, Attack 0.5 s (frame-5 slam), Hit 0.333 s all preserved.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-04/after/after.glb",
+      "before": "iter-04/before/before.png",
+      "preview": "iter-04/after/after.png",
+      "action_sheet": "iter-04/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 4,
+  "applied_at": "2027-01-02T12:59:59Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

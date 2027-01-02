@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_mud",
+  "iteration": 1,
+  "title": "Sir Mud-a-Lot - animated 3D GLB boss (7 clips)",
+  "game_path": "models/characters/boss_mud.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:13:43Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_mud/boss_mud.glb, 658 KB). Authored height 3.88 m including moss-crown tips (base 3.7 m), faces +Z in Godot, feet at Z=0. Meshes BossMud_Body + BossMud_Weapon (staff and round shield as separate skinned mesh), 1 skin / 14 joints, 13,136 tris, 17 materials. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s, plus Attack 0.5s fallback; all in place, no root motion. Limitations: rigid per-part skinning, no death clip, not wired into gameplay/registry yet; Web perf untested. Action sheet: art_src/work/characters/boss_mud/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_mud.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "640×563 px · 361.9 KB",
+  "after_desc": "1024×1092 px · 172.2 KB",
+  "new_asset": true
+}

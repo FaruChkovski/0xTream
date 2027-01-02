@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_fire",
+  "iteration": 1,
+  "title": "Fire hazard icon - crisp layered flame with embers and gloss",
+  "game_path": "ui/icon_fire.png",
+  "kind": "image",
+  "created_at": "2027-01-02T08:38:37Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_fire.png (128x128 RGBA, transparent background). Smooth spline flame silhouette with main tall tongue and left side tongue, bold ink outline, 7-step nested cel layers from deep orange rim to near-white core, gloss arcs + specular dot, three detached ink-outlined embers, warm gold halo and two gold 4-point sparkles. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_fire.png",
+  "after_original": "ui_icon_fire_after.png",
+  "before_desc": "128×128 px · 9.6 KB",
+  "after_desc": "128×128 px · 23.5 KB",
+  "new_asset": false
+}

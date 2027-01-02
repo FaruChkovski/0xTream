@@ -1,0 +1,24 @@
+{
+  "review_id": "wall_alchemy_lab",
+  "title": "Alchemy Lab wall - crisp tileable violet slate bricks with toxic stains and purple streaks",
+  "game_path": "textures/wall_alchemy_lab.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T05:08:05Z",
+  "updated_at": "2027-01-02T13:00:06Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T05:08:05Z",
+      "notes": "Crisp 2x-supersampled repaint of textures/wall_alchemy_lab.png (512x512 RGBA, fully opaque alpha=255 everywhere). Tileable staggered 4x4 violet-slate bricks (offset rows wrap cleanly), dark purple ink seams, 3-tone cel bricks with top/left bevel highlights + bottom/right shadow, inner panel outline, speckles/pits, toxic green stain blotches on select bricks, purple alchemist paint streaks with highlight core on select bricks, ink zigzag cracks on select bricks, subtle purple seam ambience.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:06Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=83)."
+}

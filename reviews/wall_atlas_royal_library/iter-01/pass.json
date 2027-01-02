@@ -1,0 +1,15 @@
+{
+  "review_id": "wall_atlas_royal_library",
+  "iteration": 1,
+  "title": "Wall atlas - Royal Library (2 x 2 bay variants)",
+  "game_path": "textures/wall_atlas_royal_library.png",
+  "kind": "image",
+  "created_at": "2027-01-02T11:59:21Z",
+  "notes": "NEW modular wall atlas (1024x1024, 2x2 grid of 512 px bays) painted in the chibi ink-outlined style: bay 0 = full four-row bookshelf wall; variants: arched stained-glass reading window; arched alcove with globe + book stack + candle; and a quill-and-ink plaque. Features stay in the upper area so floor props and banners never cover them; the bottom 40 px sits behind the skirting. Used by the arena in place of the tiled legacy 512 px wall (kept as fallback). Verified in-game with --art-dir preview (artifacts/screens/art_05_royal_library_wall.png).",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "wall_royal_library.png",
+  "after_original": "wall_atlas_royal_library.png",
+  "before_desc": "512×512 px · 11.6 KB",
+  "after_desc": "1024×1024 px · 581.7 KB",
+  "new_asset": true
+}

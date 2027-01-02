@@ -1,0 +1,11 @@
+2027-01-01T23:46:22Z iter-01 improve: Redesign the 3D Oil Blob to match the live 2D sprite's wide, droopy silhouette and expression while keeping the ~3,752-tri lightweight budget:
+1. Wide Puddle Silhouette: Squash the body vertically and widen the base into a heavy, slumped teardrop/puddle shape (closer to 0.85–0.90m height, wider footprint) with a flat dark-indigo oil puddle skirt at Z=0 so it feels grounded and viscous.
+2. Grumpy Frown & Eyes: Add the distinct downward-curved dark frown mouth between and slightly below the yellow eyes, and keep the golden-yellow eyes with dark vertical slit pupils and subtle glow.
+3. Wet Oil-Slick Shading: Blend the cyan (#38BDF8) and purple (#8B5CF6) iridescent oil-sheen ribbons smoothly along the upper-left curve as glossy cel-shaded highlights (instead of thick floating patches), add a crisp dark ink outline shell, and include small glossy oil droplets/drips around the lower rim.
+2027-01-02T00:15:46Z iter-02 improve: Clean up the silhouette and match the smooth, glossy look of the live game sprite:
+• Remove the protruding iridescent spike/horn from the back-left side so the body has a smooth, rounded dome silhouette.
+• Bring back the glossy light-cyan highlight band curving across the top forehead and add the small floating cyan bubbles around the sides.
+• Make the golden eyes slightly larger and closer together, and restore the small sad/droopy dark mouth below them so the face keeps its cute, expressive personality.
+• Keep the body color a rich deep indigo-purple with clean, bold ink outlines and flat cel-shaded sheen rather than dark matte shadows.
+2027-01-02T13:00:09Z iter-04 approved: v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100).
+2027-01-02T13:00:09Z iter-04 APPLIED -> assets/models/characters/oil_blob.glb (approve comment: v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100).)

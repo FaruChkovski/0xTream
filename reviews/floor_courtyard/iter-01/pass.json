@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_courtyard",
+  "iteration": 1,
+  "title": "Courtyard floor — Cobweb Flagstones tile",
+  "game_path": "textures/floor_courtyard.png",
+  "kind": "image",
+  "created_at": "2027-01-01T21:24:16Z",
+  "notes": "Reference tile: Cobweb Flagstones. New seamless 512 px structure: three staggered rows of rounded grey flagstones (warm grey + slate-blue stones) with chiselled edges, cracks, chips and mottled shading; quarter cobwebs fan from all four corners (wrapping the tile seam) with wispy central webs, dusty nests and five bone inlays. Replaces the old flat 4x4 mossy stone tile; palette stays cool grey to match Room 1's floor tint. Tiled 2x2 preview: art_src/work/floor_structures/preview.png",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_courtyard.png",
+  "after_original": "floor_courtyard.png",
+  "before_desc": "512×512 px · 36.2 KB",
+  "after_desc": "512×512 px · 351.5 KB",
+  "new_asset": false
+}

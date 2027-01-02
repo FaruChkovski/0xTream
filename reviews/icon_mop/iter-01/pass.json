@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_mop",
+  "iteration": 1,
+  "title": "Mop icon - crisp repainted mop with gold band and lavender strands",
+  "game_path": "ui/icon_mop.png",
+  "kind": "image",
+  "created_at": "2027-01-02T07:08:42Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_mop.png (128x128 RGBA, transparent background). Subtle purple glow, diagonal brown wooden handle with ink outline + highlight, gold collar band with gloss, fanned mop strand shapes (white-lavender, lavender, violet) with ink outlines and sheen lines, gold star sparkles. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_mop.png",
+  "after_original": "ui_icon_mop_after.png",
+  "before_desc": "128×128 px · 10.1 KB",
+  "after_desc": "128×128 px · 24.5 KB",
+  "new_asset": false
+}

@@ -1,0 +1,8 @@
+{
+  "review_id": "gold_slime",
+  "iteration": 1,
+  "decision": "improve",
+  "comment": "Complete redesign of the 3D Gold Slime to match the smooth, glossy, wide gelatinous dome and centered face in before.png:\n1. Smooth Gelatinous Dome Silhouette: Remove all bumpy/lumpy spheres and jagged waist chunks from the body. Sculpt a sleek, smooth, wide dome/bell-shaped slime body (wider at the base than the top) sitting on a clean, flat golden-amber puddle skirt at Z=0.\n2. Centered Cartoon Face: Place the face squarely on the front (+Z) center—two large, bold concentric white-and-black bullseye eyes with a couple of small floating golden-white bubble rings beside the right eye, and a wide curved dark-brown mouth with 3 sharp white triangular teeth underneath.\n3. Bold Top Gold Crown: Place a clean, well-defined 3-point golden crown with dark ink outlines and red/purple jewel dots proudly on top of the slime's dome so it reads clearly from all 32-degree angles.\n4. Liquid Gold Cel-Shading: Use rich warm gold (#F59E0B) with a smooth darker amber lower cel-shadow band, crisp bright white-yellow liquid specular highlight arcs across the upper forehead, a subtle translucent-gel rim glow, and a clean dark ink outline shell.",
+  "created_at": "2027-01-01T23:48:39Z",
+  "source": "review-page"
+}

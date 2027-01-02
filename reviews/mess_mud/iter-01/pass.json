@@ -1,0 +1,15 @@
+{
+  "review_id": "mess_mud",
+  "iteration": 1,
+  "title": "Mud puddle decal - crisp repaint (glossy layers, bubbles, splatters)",
+  "game_path": "textures/mess_mud.png",
+  "kind": "image",
+  "created_at": "2027-01-02T02:07:55Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/mess_mud.png (512x384 RGBA, transparent background). Same puddle footprint (~67% width centered): thick dark-ink outline, soft ground shadow, layered cel-shaded mud (rim light, mid brown, dark inner pool, deep core), subtle purple ambient bounce along the lower rim, glossy cream/gold wet specular arcs and glints, 3 dome mud bubbles with highlights, and 11 ink-outlined splatter droplets with mud fill + highlight. Fully inside canvas with margin.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "mess_mud.png",
+  "after_original": "textures_mess_mud_after.png",
+  "before_desc": "512×384 px · 4.4 KB",
+  "after_desc": "512×384 px · 85.2 KB",
+  "new_asset": false
+}

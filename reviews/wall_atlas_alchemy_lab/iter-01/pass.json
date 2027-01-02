@@ -1,0 +1,15 @@
+{
+  "review_id": "wall_atlas_alchemy_lab",
+  "iteration": 1,
+  "title": "Wall atlas - Alchemy Lab (2 x 2 bay variants)",
+  "game_path": "textures/wall_atlas_alchemy_lab.png",
+  "kind": "image",
+  "created_at": "2027-01-02T11:58:52Z",
+  "notes": "NEW modular wall atlas (1024x1024, 2x2 grid of 512 px bays) painted in the chibi ink-outlined style: bay 0 = plain violet stone with glowing crystal veins; variants: shelf of three bubbling flasks; giant crystal cluster inside a rune ring; and copper pipework with a glowing valve. Features stay in the upper area so floor props and banners never cover them; the bottom 40 px sits behind the skirting. Used by the arena in place of the tiled legacy 512 px wall (kept as fallback). Verified in-game with --art-dir preview (artifacts/screens/art_04_alchemy_lab_wall.png).",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "wall_alchemy_lab.png",
+  "after_original": "wall_atlas_alchemy_lab.png",
+  "before_desc": "512×512 px · 34.8 KB",
+  "after_desc": "1024×1024 px · 518.4 KB",
+  "new_asset": true
+}

@@ -1,0 +1,8 @@
+{
+  "review_id": "rat",
+  "iteration": 1,
+  "decision": "improve",
+  "comment": "Complete overhaul of the 3D Rat to match the mean, scrappy 2D sprite silhouette, colors, and expression in rat.png while keeping ~5,500 tris:\n1. Hunched Wedge Silhouette & Stance: Reshape the torso and head into a longer, lower, forward-hunched wedge profile (less spherical/bloated) with a flatter underside, crouched dark-grey legs, and four small pink-toed paws grounded at Z=0.\n2. Mean Cartoon Face & Details: Add thick, bold V-shaped black angry eyebrows angled sharply down between the glowing crimson-red eyes (with dark pupils), a pink button nose at the tip of a longer pointed snout, a dark menacing mouth line with two large square white buck teeth, and 3 crisp black whiskers on each cheek.\n3. Big Round Ears & Zigzag Tail: Enlarge the ears into wide, round cartoon discs with bold pink inner bowls and dark charcoal rims; replace the straight stick tail with a thicker, expressive S-curve/zigzag pink segmented tail.\n4. Painted-Cel Shading & Palette: Shift the fur from flat light grey to rich dark charcoal-slate grey with painted-cel lighter grey highlight bands along the spine, brow, and haunches, wrapped in a crisp dark ink outline shell.",
+  "created_at": "2027-01-01T23:47:23Z",
+  "source": "review-page"
+}

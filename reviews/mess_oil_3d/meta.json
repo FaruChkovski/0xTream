@@ -1,0 +1,26 @@
+{
+  "review_id": "mess_oil_3d",
+  "title": "Oil puddle decal - 3D animated GLB raised puddle",
+  "game_path": "models/fx/mess_oil.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-02T11:11:40Z",
+  "updated_at": "2027-01-02T13:00:01Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T11:11:40Z",
+      "notes": "3D animated GLB: raised oil puddle - ink-outlined deep-indigo dome (1.0 x 0.78 m) with darker inner pool, cyan + lavender iridescent sheen streaks, four bubbles and seven droplets. Merged clip 'Animation' 1.0 s bubble loop. 2,568 tris, 5 materials incl. ink, 74 KB. Horizontal, base at y=0. New asset models/fx/mess_oil.glb.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.glb",
+      "before": "iter-01/before/before.png",
+      "preview": "iter-01/after/after.png",
+      "action_sheet": "iter-01/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:01Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

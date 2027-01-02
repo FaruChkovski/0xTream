@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_arrow",
+  "iteration": 1,
+  "title": "Arrow icon - crisp cel-shaded gold arrow",
+  "game_path": "ui/icon_arrow.png",
+  "kind": "image",
+  "created_at": "2027-01-02T03:37:15Z",
+  "notes": "Crisp 8x-supersampled repaint of ui/icon_arrow.png (64x64 RGBA, transparent background). Bold right-pointing block arrow with thick dark-ink outline, gold 3-tone cel shading (bright yellow-gold top facet, amber body, dark amber underside), bright edge ridges, white gloss glint, soft purple drop shadow and warm outer glow. Fits inside canvas with margin.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_arrow.png",
+  "after_original": "ui_icon_arrow_after.png",
+  "before_desc": "64×64 px · 2.1 KB",
+  "after_desc": "64×64 px · 4.9 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "boss_bones",
+  "iteration": 1,
+  "title": "Warden Bones - animated 3D GLB boss (skeleton warden)",
+  "game_path": "models/characters/boss_bones.glb",
+  "kind": "image",
+  "created_at": "2027-01-02T00:20:10Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_bones/boss_bones.glb, 813 KB). Authored height 4.27 m incl. helmet candle flame (target 4.05), faces +Z in Godot, feet at Z=0. Meshes BossBones_Body + BossBones_Weapon (chain-wrapped right arm + huge steel hook, glowing cyan lantern in left hand), 1 skin / 14 joints, 12,656 tris, 19 materials. Colossal skeleton warden: oversized skull with glowing cyan eyes, iron morion helmet with gold band and cyan candle flame, dark ribcage cavity with chunky ribs and sternum, spiked rusted pauldrons, tattered dark guard cloak + purple sash, leather belt with gold buckle and two big old gold keys, chain rings around the arm, glowing cyan lantern with six posts. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s alias; in place, no root motion. Limitations: rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/boss_bones/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "boss_bones.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "640×640 px · 387.1 KB",
+  "after_desc": "1024×1092 px · 158.0 KB",
+  "new_asset": true
+}

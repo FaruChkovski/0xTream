@@ -1,0 +1,20 @@
+{
+  "review_id": "fx_slash",
+  "title": "Mop slash arc - crisp cel crescent with white-hot edge and star glints",
+  "game_path": "textures/fx_slash.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T08:39:14Z",
+  "updated_at": "2027-01-02T08:39:14Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T08:39:14Z",
+      "notes": "Crisp 4x-supersampled repaint of textures/fx_slash.png (512x512 RGBA, transparent background). Same right-facing crescent footprint: soft purple glow, bold ink outline, tapered crescent with 5 stepped cel bands (deep violet -> purple -> lavender -> near-white -> white-hot inner edge), three pale trailing streak arcs, 8 ink-outlined motion droplets along the outer edge, one large 4-point star at the lower end and two smaller glints. Fully inside canvas.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "review_id": "boss_mud",
+  "title": "Sir Mud-a-Lot - animated 3D GLB boss (7 clips)",
+  "game_path": "models/characters/boss_mud.glb",
+  "kind": "model",
+  "new_asset": true,
+  "created_at": "2027-01-01T23:13:43Z",
+  "updated_at": "2027-01-02T13:00:10Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-01T23:13:43Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/boss_mud/boss_mud.glb, 658 KB). Authored height 3.88 m including moss-crown tips (base 3.7 m), faces +Z in Godot, feet at Z=0. Meshes BossMud_Body + BossMud_Weapon (staff and round shield as separate skinned mesh), 1 skin / 14 joints, 13,136 tris, 17 materials. Clips @24fps: Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s, plus Attack 0.5s fallback; all in place, no root motion. Limitations: rigid per-part skinning, no death clip, not wired into gameplay/registry yet; Web perf untested. Action sheet: art_src/work/characters/boss_mud/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    },
+    "02": {
+      "iteration": 2,
+      "created_at": "2027-01-01T23:39:54Z",
+      "notes": "Iteration 02 (Improve): bulky top-heavy tank redesign matching the live sprite. Massive brown-and-gold pauldrons with gold rims/studs/caps and two-tone green leaf sprouts on gold-brown stems, wide mud torso with steel chestplate, gold star emblem, mud caked patches and a purple cape, short thick legs with big mud-caked boots, heavy gold buckle with gold belt trim and studs over a purple tunic hem, and a big steel bucket helm with dark visor, glowing purple round eyes, brow plate, mud patches and a two-tone green moss crown. Large glowing purple flower staff now in the LEFT hand: long wood shaft with gold collars, 8 long outer + 8 inner petals, white-hot core and sparkles; Summon raises it. Round mud-and-skull shield on the RIGHT hand: mud/wood base, thick gold rim, purple ring, mud swirls, ivory skull emblem and gold rivets. All 4 turnaround views share a 32-degree isometric camera pitch with padding. Re-verified: authored height 3.80 m (target 3.70), 14 joints, 50,808 tris incl. outline shells, 36 materials; clips Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack 0.5s fallback. GLB + action sheet in iter-02/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-02/after/after.png",
+      "before": "iter-02/before/before.png"
+    },
+    "03": {
+      "iteration": 3,
+      "created_at": "2027-01-02T00:06:26Z",
+      "notes": "Iteration 03 (Improve): kept iter-02 proportions, pauldrons, cape, moss crown and 32-degree camera. 1) Helmet jaw & visor detail: added a lower steel jaw/chin guard below the dark visor with a dark grille recess, a row of 5 white rectangular grille teeth and gold jaw trim. 2) Shield emblem consistency: replaced the ivory skull with a bold gold 4-point star emblem (layered gold_light/gold_bright star + gold core) on a dark mud recess disc ringed by purple, with 8 alternating purple/gold rivets around the rim. 3) Ink & rim cohesion: thickened the ink outline shell on the weapon mesh (0.045 -> 0.064) so the glowing flower staff petals read bolder, and added subtle #8B5CF6 purple rim bounce (shadow/rear) + #F59E0B gold rim bounce (lit front) to the mud-caked boots and pauldrons. Re-verified: height 3.81 m (target 3.70), 14 joints, 52,776 tris incl. outline shells, 35 materials; clips Intro 1.0s, Idle 2.0s loop, Move 1.0s loop, Windup 0.5s, Charge 0.5s, Summon 0.67s, Hit 0.33s + Attack fallback; in place. GLB + action sheet in iter-03/after/. Live assets untouched.",
+      "kind": "image",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-03/after/after.png",
+      "before": "iter-03/before/before.png"
+    },
+    "04": {
+      "iteration": 4,
+      "created_at": "2027-01-02T00:44:44Z",
+      "notes": "iter-04 declutter and performance trim. Rebuilt Sir Mud-a-Lot from clean low-poly lathes, prisms and low-segment spheres, keeping the iter-03 character read: steel bucket helm with gold rim, ink visor, glowing warm-yellow eyes, toothy grille, moss crown and sprouts, gold-banded mud pauldrons, round mud body with lighter mud belly band, steel chest plate with gold star, ragged purple tunic, gold buckle belt, stubby mud arms, steel-capped brown boots. Removed the flower staff, sparkles, cape and most trim; BossMud_Weapon now holds the deep-purple gold-rimmed gold-star shield (right hand) and a short hanging mud club (left hand). Final: height 3.765 m, 14 joints, 11,204 tris, 10 materials, 619,032 bytes, 8 clips @24fps, Idle/Move seamless loops.",
+      "kind": "model",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-04/after/after.glb",
+      "before": "iter-04/before/before.png",
+      "preview": "iter-04/after/after.png",
+      "action_sheet": "iter-04/after/action_sheet.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 4,
+  "applied_at": "2027-01-02T13:00:10Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

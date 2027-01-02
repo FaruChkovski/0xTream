@@ -1,0 +1,15 @@
+{
+  "review_id": "fx_dust",
+  "iteration": 1,
+  "title": "Soft dust cloud FX - layered puffy cloud with soft falloff",
+  "game_path": "textures/fx_dust.png",
+  "kind": "image",
+  "created_at": "2027-01-02T03:08:41Z",
+  "notes": "Procedural repaint of textures/fx_dust.png (256x160 RGBA, transparent background). Multi-lobe puffy dust cloud (main body, left/right puffs, two upper billows, crown puff, side wisps, base belly) combined as a soft union, smooth border fade to zero alpha, shaded cool lavender shadows low/right to pale cream-lilac highlights top-left, denser core, small pale dust motes around the cloud.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "fx_dust.png",
+  "after_original": "textures_fx_dust_after.png",
+  "before_desc": "256×160 px · 22.8 KB",
+  "after_desc": "256×160 px · 21.4 KB",
+  "new_asset": false
+}

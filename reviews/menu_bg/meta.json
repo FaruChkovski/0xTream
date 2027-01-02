@@ -1,0 +1,24 @@
+{
+  "review_id": "menu_bg",
+  "title": "Main menu backdrop - painterly polish, torch bloom, depth vignette",
+  "game_path": "ui/menu_bg.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T08:10:23Z",
+  "updated_at": "2027-01-02T13:00:03Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T08:10:23Z",
+      "notes": "Atmosphere polish of ui/menu_bg.png (1886x1061 RGBA, fully opaque, same composition). +10% vibrance, +5% contrast, +2% brightness, unsharp mask crispness; localized warm torch bloom + floor pools on the 4 detected torch flames; cool purple ambient lift at both pillars; soft deep-ink vignette and bottom depth gradient; floating warm/cool dust motes and subtle gold/purple glints on banners and pillar capitals.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:03Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=83)."
+}

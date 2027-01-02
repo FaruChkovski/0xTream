@@ -1,0 +1,15 @@
+{
+  "review_id": "dust_wraith_sprite",
+  "iteration": 1,
+  "title": "Dust Wraith 2D sprite - painted polish (cyan eye glow, slip warmth, rims, sparkles)",
+  "game_path": "sprites/dust_wraith.png",
+  "kind": "image",
+  "created_at": "2027-01-02T03:37:25Z",
+  "notes": "Visual polish of sprites/dust_wraith.png (504x511 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, strong cyan glow around both eyes, warm glow on the overdue slip, subtle purple body sheen, gold rim light on lit upper-left and purple bounce rim on lower-right, cyan/gold/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "dust_wraith.png",
+  "after_original": "sprites_dust_wraith_after.png",
+  "before_desc": "504×511 px · 194.7 KB",
+  "after_desc": "504×511 px · 278.5 KB",
+  "new_asset": false
+}

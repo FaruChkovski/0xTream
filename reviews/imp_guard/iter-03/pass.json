@@ -1,0 +1,19 @@
+{
+  "review_id": "imp_guard",
+  "iteration": 3,
+  "title": "Imp Guard - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/imp_guard.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:17:41Z",
+  "notes": "Iteration 03: same chibi imp as iter-02 with the material budget fixed 7 -> 6 (ink + imp_red, imp_dark, cream, amber, steel): the pitchfork is now a solid steel fork (no separate wood material) and the belt uses the dark imp shade. Authored height 1.47 m (target 1.45), 18 joints, 5,912 tris, 6 materials. Clips @24fps: Idle 2.0 s loop, Move 1.0 s loop, Attack 0.5 s (fork slam at frame 5), Hit 0.33 s; in place. Live assets/ untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "imp_guard.png",
+  "after_original": "imp_guard.glb",
+  "before_desc": "458×512 px · 179.6 KB",
+  "after_desc": "binary glTF · 353.6 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 146.4 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 135.9 KB"
+}

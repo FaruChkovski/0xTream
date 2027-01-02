@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_spin",
+  "iteration": 1,
+  "title": "Mop Spin icon - crisp repaint (swirl arcs, braced mop, gold sparkles)",
+  "game_path": "ui/icon_spin.png",
+  "kind": "image",
+  "created_at": "2027-01-02T06:38:22Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_spin.png (160x160 RGBA, transparent background). Purple radial glow, concentric ink-backed purple/lavender swirl arcs, diagonal brown mop handle with ink outline and highlight, gold band, fanned lavender-to-violet mop strand shapes with ink outlines and sheen lines, gold star sparkles. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_spin.png",
+  "after_original": "ui_icon_spin_after.png",
+  "before_desc": "160×160 px · 39.0 KB",
+  "after_desc": "160×160 px · 34.3 KB",
+  "new_asset": false
+}

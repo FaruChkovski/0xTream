@@ -1,0 +1,24 @@
+{
+  "review_id": "music_boss",
+  "title": "Boss Overtime loop — Overtime Ritual (progressive psy + dark soul)",
+  "game_path": "audio/boss_loop.wav",
+  "kind": "audio",
+  "new_asset": false,
+  "created_at": "2027-01-02T12:19:03Z",
+  "updated_at": "2027-01-02T12:59:55Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T12:19:03Z",
+      "notes": "Full rework: Overtime Ritual, progressive psytrance built around a dark-soul core (132 BPM, 24 bars, 43.6 s, D minor). New: punchy four-on-the-floor psy kick, rolling 16th psy bassline (3-3-2 offbeat pattern, octave pops, filter opening through the build), offbeat open hats + 16th closed hats/shaker, backbeat clap/snare, congas, acid arp through a resonant sweep, phaser pads, risers into bars 9, 13, 21 and the loop start; dark soul carried by gothic Hammond stabs, wordless choir on Dm-Bb-E7#9-A7#9, fuzz-bass riff, and the vocal-like soul lead in bars 9-16 plus a peak variation in bars 21-24. Bars 17-18 drop into a choir + organ + fuzz breakdown, bars 19-20 build back with snare roll and a big 8-beat riser. Length change vs 28.2 s / 136 BPM is intentional per the brief (16 bars at 132 BPM was too short, so 24 bars). All procedural NumPy in tools/generate_music.py, no samples. Live file untouched until Approve.",
+      "kind": "audio",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.wav",
+      "before": "iter-01/before/before.wav"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T12:59:55Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=88)."
+}

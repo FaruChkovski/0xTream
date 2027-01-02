@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_great_hall",
+  "iteration": 1,
+  "title": "Great Hall floor — Timber Plank Decking tile",
+  "game_path": "textures/floor_great_hall.png",
+  "kind": "image",
+  "created_at": "2027-01-01T21:24:17Z",
+  "notes": "Reference tile: Timber Plank Decking. Six rows of staggered horizontal oak planks with dark seams, top-edge highlights, wavy grain, knots and paired iron nail heads; six big forged spikes driven into the boards and straw tufts piled in the top-right/bottom-left corners (wrapping the seam) plus loose stalks. Replaces the old terracotta stone tile; same filename so Room 2 picks it up. Tiled 2x2 preview: art_src/work/floor_structures/preview.png",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_great_hall.png",
+  "after_original": "floor_great_hall.png",
+  "before_desc": "512×512 px · 35.0 KB",
+  "after_desc": "512×512 px · 413.9 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "mudling_sprite",
+  "iteration": 1,
+  "title": "Mudling 2D sprite - painted polish (eye/moss glows, rims, sparkles)",
+  "game_path": "sprites/mudling.png",
+  "kind": "image",
+  "created_at": "2027-01-02T07:37:47Z",
+  "notes": "Visual polish of sprites/mudling.png (512x287 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +5% contrast, unsharp mask crispness, golden eye glows, green moss leaf glow, warm mud glow, gold rim light on lit upper-left and purple bounce rim on lower-right, gold/lime/purple sparkles. Composition and framing unchanged.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "mudling.png",
+  "after_original": "sprites_mudling_after.png",
+  "before_desc": "512×287 px · 102.6 KB",
+  "after_desc": "512×287 px · 143.4 KB",
+  "new_asset": false
+}

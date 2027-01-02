@@ -1,0 +1,19 @@
+{
+  "review_id": "bone_brute",
+  "iteration": 3,
+  "title": "Bone Brute - animated 3D GLB heavy skeleton",
+  "game_path": "models/characters/bone_brute.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:54:04Z",
+  "notes": "Rebuilt bone_brute from scratch to match the live sprite: giant round skull (40 % of height) with two rows of square teeth, red glowing eyes in ink sockets, heavy brows, nose notch, corner stitches, forehead crack; four-band ribcage front and back over a dark torso gap, rounded sternum plate, clavicle ticks, gold-buckled leather belt; muted violet pauldron pads with gold studs; stubby arms with round bone hands; short thick legs with pebble feet; knobby bone club (leather band, wrap, three nail holes) raised in the left hand (+X, viewer right, like the sprite). 6 materials, 7,952 tris, 14 joints, 2.064 m, feet at ground. Idle 2.0 s / Move 1.0 s loops, Attack 0.5 s (frame-5 slam), Hit 0.333 s.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "bone_brute.glb",
+  "before_desc": "512×502 px · 179.6 KB",
+  "after_desc": "binary glTF · 450.0 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 208.9 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 171.1 KB"
+}

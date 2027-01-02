@@ -1,0 +1,15 @@
+{
+  "review_id": "fx_ring",
+  "iteration": 1,
+  "title": "Shockwave / shield ring FX - soft glowing ring with inner echo (tintable white/alpha)",
+  "game_path": "textures/fx_ring.png",
+  "kind": "image",
+  "created_at": "2027-01-02T06:08:22Z",
+  "notes": "Procedural repaint of textures/fx_ring.png (256x256 RGBA, tintable pure white RGB with smooth alpha). Soft gaussian shockwave main ring (radius ~0.735) with brighter upper-left angular falloff, wide outer glow halo, thin inner echo ring and crisp inner/outer rim definition lines; alpha guaranteed zero in the center and at the image borders. Smooth antialiased profile.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "fx_ring.png",
+  "after_original": "textures_fx_ring_after.png",
+  "before_desc": "256×256 px · 3.2 KB",
+  "after_desc": "256×256 px · 18.4 KB",
+  "new_asset": false
+}

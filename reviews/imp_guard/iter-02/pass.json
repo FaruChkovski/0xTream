@@ -1,0 +1,19 @@
+{
+  "review_id": "imp_guard",
+  "iteration": 2,
+  "title": "Imp Guard - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/imp_guard.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T10:59:11Z",
+  "notes": "Iteration 02: rebuilt from scratch in live Blender (MCP) to match the live 2D sprite. Chibi red imp with oversized round head, two tall cream leaf-blade horns, pointed red ears with dark inners, big round eyes (ink rim, cream sclera, amber iris, ink slit pupil, glint), ink angry brows, wide dark maw with three cream fangs, warm red barrel torso, brown belt with amber buckle, short legs with dark boots, round hands gripping a tall wooden pitchfork with steel crossbar and three spiked prongs, dark red bat wings with red top band (flapping), pointed tail. Authored height 1.47 m (target 1.45), 18 joints (adds wing.L/R, tail1/2), 5,912 tris, 7 materials (ink + 6 colours: imp_red, imp_dark, cream, amber, wood, steel). Clips @24fps: Idle 2.0 s loop, Move 1.0 s loop (hop-waddle, wings flap), Attack 0.5 s (fork slam at frame 5), Hit 0.33 s; in place, faces +Z in Godot. Live assets/ untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "imp_guard.png",
+  "after_original": "imp_guard.glb",
+  "before_desc": "458×512 px · 179.6 KB",
+  "after_desc": "binary glTF · 355.5 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 146.7 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 135.3 KB"
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_star",
+  "iteration": 1,
+  "title": "Star icon - crisp 4-point gold sparkle with white-hot core",
+  "game_path": "ui/icon_star.png",
+  "kind": "image",
+  "created_at": "2027-01-02T04:37:41Z",
+  "notes": "Crisp 4x-supersampled repaint of ui/icon_star.png (128x128 RGBA, transparent background). Thick ink outline, layered gold star (deep gold rim, amber mid, bright top/left facets, pale yellow inner, white core), diagonal short accent rays, corner star sparkles and a soft warm halo. Fits inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_star.png",
+  "after_original": "ui_icon_star_after.png",
+  "before_desc": "128×128 px · 9.5 KB",
+  "after_desc": "128×128 px · 14.7 KB",
+  "new_asset": false
+}

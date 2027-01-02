@@ -1,0 +1,15 @@
+{
+  "review_id": "fx_flame",
+  "iteration": 1,
+  "title": "Cartoon flame FX - crisp layered flame with glow halo",
+  "game_path": "textures/fx_flame.png",
+  "kind": "image",
+  "created_at": "2027-01-02T02:37:46Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/fx_flame.png (128x160 RGBA, transparent background). Soft warm radial halo, ink-brown outlined main flame with rounded teardrop belly and soft tip, side tongue behind (ink + orange fill), layered amber mid, yellow inner, cream core, plus three small ember sparks floating near the top. Fully inside canvas with margin.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "fx_flame.png",
+  "after_original": "textures_fx_flame_after.png",
+  "before_desc": "128×160 px · 1.4 KB",
+  "after_desc": "128×160 px · 13.6 KB",
+  "new_asset": false
+}

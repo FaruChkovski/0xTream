@@ -1,0 +1,15 @@
+{
+  "review_id": "floor_throne_room",
+  "iteration": 1,
+  "title": "Throne Room floor — Guild Banner Carpet tile",
+  "game_path": "textures/floor_throne_room.png",
+  "kind": "image",
+  "created_at": "2027-01-01T21:24:26Z",
+  "notes": "Reference tile: Guild Banner Carpet. Grey flagstone base with a deep-red woven carpet runner centered on the tile, ragged torn edges with notches, twin gold braided border bands, thin inner gold trim, gold guild crests repeating at the tile seam, fabric folds, scuffs and dust wear. Replaces the old burgundy stone tile. Tiled 2x2 preview: art_src/work/floor_structures/preview.png",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "floor_throne_room.png",
+  "after_original": "floor_throne_room.png",
+  "before_desc": "512×512 px · 34.2 KB",
+  "after_desc": "512×512 px · 372.1 KB",
+  "new_asset": false
+}

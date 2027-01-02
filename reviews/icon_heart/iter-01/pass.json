@@ -1,0 +1,15 @@
+{
+  "review_id": "icon_heart",
+  "iteration": 1,
+  "title": "Heart icon - richer cel-shaded heart with gloss and gold sparkle",
+  "game_path": "ui/icon_heart.png",
+  "kind": "image",
+  "created_at": "2027-01-02T01:08:05Z",
+  "notes": "Visual polish of ui/icon_heart.png (128x128 RGBA, same filename/size). Redrawn at 4x supersample: soft crimson radial glow behind, thicker dark-ink outline (#1B1226), crimson body with lower-right cel shadow crescent, bigger angled pink highlight blob, crisp white specular shines, gold 4-point sparkle with white core top-right. Transparent background kept, subject fully inside canvas with padding.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "icon_heart.png",
+  "after_original": "ui_icon_heart_after.png",
+  "before_desc": "128×128 px · 9.4 KB",
+  "after_desc": "128×128 px · 19.6 KB",
+  "new_asset": false
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "prop_gold_pile",
+  "iteration": 1,
+  "title": "Treasure pile prop - crisp repaint (chest, gems, spilled gold coins)",
+  "game_path": "textures/prop_gold_pile.png",
+  "kind": "image",
+  "created_at": "2027-01-02T05:08:14Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/prop_gold_pile.png (384x301 RGBA, transparent background). Same composition: rounded wooden chest with dark recess opening and gold corner brackets, three faceted gems embedded (purple, red/pink, cyan) with white glints, a big spilled pile of 27 gold coins in 4 rows with ink outlines + cel highlight arcs + inner rings + glints, 3 loose side coins, and 6 ink-outlined gold star sparkles around the pile. Fully inside canvas with margin.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "prop_gold_pile.png",
+  "after_original": "textures_prop_gold_pile_after.png",
+  "before_desc": "384×301 px · 61.9 KB",
+  "after_desc": "384×301 px · 104.7 KB",
+  "new_asset": false
+}

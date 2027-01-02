@@ -1,0 +1,19 @@
+{
+  "review_id": "cursed_book",
+  "iteration": 2,
+  "title": "Cursed Book - animated 3D GLB floating spellbook",
+  "game_path": "models/characters/cursed_book.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T00:47:06Z",
+  "notes": "Rebuilt CursedBook_Body from iter-01's thin fanned book into a chunky floating spellbook matching the sprite: thick soft-oval deep-purple cover, rounded cream page blocks forming a heart-topped face with cream gutter, large heavy-lidded hot-pink eyes (ink pupils, cream glints, bold angled brows), dark rounded mouth with three up / two down fangs, forked crimson tongue, lavender bookmark ribbon curling up top-right, loose floating pages, sparkles, back star emblem. Materials cut 14 to 6 (ink, page_cream, purple_dark, book_eye, crimson, purple_light); CursedBookRig: 6 joints (root, book, tongue, ribbon, page.L/R). Loops Idle 2.0 s, Move 1.0 s; Attack 0.5 s (strike frame 5), Hit 0.333 s @24fps. 3,672 tris, 380,472 bytes, height 1.259 m, floating minY 0.240 m, faces +Z.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "cursed_book.glb",
+  "before_desc": "512×477 px · 171.6 KB",
+  "after_desc": "binary glTF · 371.6 KB",
+  "new_asset": true,
+  "preview_original": "turnaround.png",
+  "preview_desc": "1024×1092 px · 167.6 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 155.3 KB"
+}

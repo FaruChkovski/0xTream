@@ -1,0 +1,15 @@
+{
+  "review_id": "mudling",
+  "iteration": 2,
+  "title": "Mudling - animated 3D GLB (Idle/Move/Attack/Hit)",
+  "game_path": "models/characters/mudling.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:40:13Z",
+  "notes": "Iteration 02 (Improve): kept the wide low mud-blob silhouette and sharp triangular fangs while adding painted-cel depth: glossy wet-mud rim highlights and shine dots, cel shadow band, 11 thin dripping mud tendrils (several mid-air) plus base puddles, fiery golden-amber eyes with glow halo + hot core + glints, 4 long downward + 2 small lower cone fangs and a crimson tongue, mossy rocks with bright caps, a two-tone glowing toxic-moss tuft with a gold-rimmed leaf accent on the right, and 12 small floating dirt specks/sparkles. All 4 turnaround views share a 32-degree isometric camera pitch with generous padding and nothing cropped. Re-verified: authored height 1.38 m (target 1.35), 5 joints, 25,696 tris incl. outline shell, 23 materials; clips Idle 2.0s loop / Move 1.0s loop (hop) / Attack 0.5s / Hit 0.33s; in place. GLB + action sheet in iter-02/after/. Live assets untouched.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "before.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×287 px · 102.6 KB",
+  "after_desc": "1024×1092 px · 221.0 KB",
+  "new_asset": true
+}

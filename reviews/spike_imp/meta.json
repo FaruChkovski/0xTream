@@ -1,0 +1,24 @@
+{
+  "review_id": "spike_imp",
+  "title": "Spike Imp - animated 3D GLB mechanic charger",
+  "game_path": "models/characters/spike_imp.glb",
+  "kind": "image",
+  "new_asset": true,
+  "created_at": "2027-01-02T00:00:41Z",
+  "updated_at": "2027-01-02T00:48:00Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T00:00:41Z",
+      "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/spike_imp/spike_imp.glb, 483 KB). Authored height 1.42 m incl. horns (target 1.35), faces +Z in Godot, feet at Z=0. Meshes SpikeImp_Body + SpikeImp_Weapon (big steel wrench skinned to hand.R), 1 skin / 14 joints, 6,288 tris, 16 materials. Small orange imp mechanic with cream horns, bat wings, pointed ears, toothy grin, denim overalls with gold buttons, leather tool belt, hooves and arrow-tipped tail. Clips @24fps: Idle 2.0s loop, Move 1.0s loop, Attack 0.5s (wrench strike frame 5), Hit 0.33s; in place, no root motion. Limitations: no dedicated charge_windup/charge clips yet (Attack/Move proxies), rigid per-part weights, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/spike_imp/action_sheet.png.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T00:48:00Z",
+  "applied_by_comment": ""
+}

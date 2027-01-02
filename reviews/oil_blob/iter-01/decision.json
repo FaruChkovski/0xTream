@@ -1,0 +1,8 @@
+{
+  "review_id": "oil_blob",
+  "iteration": 1,
+  "decision": "improve",
+  "comment": "Redesign the 3D Oil Blob to match the live 2D sprite's wide, droopy silhouette and expression while keeping the ~3,752-tri lightweight budget:\n1. Wide Puddle Silhouette: Squash the body vertically and widen the base into a heavy, slumped teardrop/puddle shape (closer to 0.85–0.90m height, wider footprint) with a flat dark-indigo oil puddle skirt at Z=0 so it feels grounded and viscous.\n2. Grumpy Frown & Eyes: Add the distinct downward-curved dark frown mouth between and slightly below the yellow eyes, and keep the golden-yellow eyes with dark vertical slit pupils and subtle glow.\n3. Wet Oil-Slick Shading: Blend the cyan (#38BDF8) and purple (#8B5CF6) iridescent oil-sheen ribbons smoothly along the upper-left curve as glossy cel-shaded highlights (instead of thick floating patches), add a crisp dark ink outline shell, and include small glossy oil droplets/drips around the lower rim.",
+  "created_at": "2027-01-01T23:46:22Z",
+  "source": "review-page"
+}

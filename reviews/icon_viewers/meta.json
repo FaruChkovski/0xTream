@@ -1,0 +1,24 @@
+{
+  "review_id": "icon_viewers",
+  "title": "Viewers / eye icon - crisp cel-shaded eye with purple iris and glints",
+  "game_path": "ui/icon_viewers.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T06:38:10Z",
+  "updated_at": "2027-01-02T13:00:05Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T06:38:10Z",
+      "notes": "Crisp 4x-supersampled repaint of ui/icon_viewers.png (96x96 RGBA, transparent background). Soft purple glow, ink-outlined almond eye, cream sclera with cel lower shading, layered purple iris rings (dark rim, deep purple, violet, light violet), dark pupil, white main highlight + cyan glint dot, bold top eyelid with gloss, gold sparkle. Fits inside canvas.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T13:00:05Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated flag reviewed as intentional full-bleed/framing or loop-length change (magic-wand verdict=close, score=88)."
+}

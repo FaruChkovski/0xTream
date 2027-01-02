@@ -1,0 +1,20 @@
+{
+  "review_id": "acid_slime_sprite",
+  "title": "Acid Slime 2D sprite - painted polish (eye/bubble glows, rims, sparkles)",
+  "game_path": "sprites/acid_slime.png",
+  "kind": "image",
+  "new_asset": false,
+  "created_at": "2027-01-02T07:37:21Z",
+  "updated_at": "2027-01-02T07:37:21Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T07:37:21Z",
+      "notes": "Visual polish of sprites/acid_slime.png (512x314 RGBA, identical alpha channel). Enhanced painted sprite: +12% vibrance, +6% contrast, unsharp mask crispness, warm yellow eye glows, acid-green bubble/body glow, gold rim light on lit upper-left and purple bounce rim on lower-right, lime/gold/purple sparkles. Composition and framing unchanged.",
+      "kind": "image",
+      "agent": "Automation · deepseek-v4.1-flash",
+      "after": "iter-01/after/after.png",
+      "before": "iter-01/before/before.png"
+    }
+  }
+}

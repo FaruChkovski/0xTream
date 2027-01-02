@@ -1,0 +1,15 @@
+{
+  "review_id": "rat",
+  "iteration": 1,
+  "title": "Castle Rat - animated 3D GLB small swarm quadruped",
+  "game_path": "models/characters/rat.glb",
+  "kind": "image",
+  "created_at": "2027-01-01T23:46:06Z",
+  "notes": "New candidate: animated Blender-exported GLB (art_src/work/characters/rat/rat.glb, 263 KB). Authored height 0.85 m (target 0.85), faces +Z in Godot, feet at Z=0. Mesh Rat_Body, 1 skin / 7 joints (root, body, head, ear.L/R, tail1, tail2), 5,568 tris, 7 materials. Scrappy grey hunched castle rat with big round pink ears, glowing red eyes, angry brows, buck teeth, whiskers, four pink-toed paws and a long pink 2-segment tail. Clips @24fps: Idle 2.0s loop (ear twitch + tail sway), Move 1.0s loop (scurry bob), Attack 0.5s (head lunge bite, strike frame 5), Hit 0.33s; in place, no root motion. Limitations: rigid-part weights, legs/paws not individually rigged, no death clip, not wired yet; Web perf untested. Action sheet: art_src/work/characters/rat/action_sheet.png.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "rat.png",
+  "after_original": "turnaround_sheet.png",
+  "before_desc": "512×287 px · 91.1 KB",
+  "after_desc": "1024×1092 px · 101.8 KB",
+  "new_asset": true
+}

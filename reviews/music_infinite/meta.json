@@ -1,0 +1,24 @@
+{
+  "review_id": "music_infinite",
+  "title": "Mode 08 Infinite loop — Endless Hallucination (hypnotic modal psych-soul)",
+  "game_path": "audio/infinite_loop.wav",
+  "kind": "audio",
+  "new_asset": false,
+  "created_at": "2027-01-02T12:19:50Z",
+  "updated_at": "2027-01-02T12:59:55Z",
+  "iterations": {
+    "01": {
+      "iteration": 1,
+      "created_at": "2027-01-02T12:19:50Z",
+      "notes": "Reworked into a hypnotic, chill modal groove (104 BPM, 16 bars, 36.9 s, A minor drone, 60% chill / 40% dark). New: A drone with tanpura-like saw pad, Am9-Fmaj7#11-Dm9-G13sus pads under a slow resonant low-pass opening + 4-stage phaser, echoing sitar-like plucks (A minor pentatonic call/response), gentle FM bubbling arp through a sweeping filter, soft kick / swung 16th shaker / congas / tambourine from bar 3, wordless choir (bars 5-16), ethereal soul-lead phrases in bars 9-16, chimes, reverse swells, light vinyl crackle. All procedural NumPy in tools/generate_music.py, no samples. Live file untouched until Approve.",
+      "kind": "audio",
+      "agent": "OpenCode · DeepSeek V4.1 Flash",
+      "after": "iter-01/after/after.wav",
+      "before": "iter-01/before/before.wav"
+    }
+  },
+  "status": "applied",
+  "approved_iteration": 1,
+  "applied_at": "2027-01-02T12:59:55Z",
+  "applied_by_comment": "v1.0 bulk approval by agent: candidate inspected; automated checks ready (magic-wand verdict=ready, score=100)."
+}

@@ -1,0 +1,15 @@
+{
+  "review_id": "hazard_lava",
+  "iteration": 1,
+  "title": "Lava pool hazard - crisp repainted cel lava with crust plates, bubbles, droplets",
+  "game_path": "textures/hazard_lava.png",
+  "kind": "image",
+  "created_at": "2027-01-02T08:38:55Z",
+  "notes": "Crisp 4x-supersampled repaint of textures/hazard_lava.png (512x384 RGBA, transparent background). Same puddle footprint: thick ink outline, layered cel lava (deep crimson base, red-orange body, bright orange flow, golden hot ribbon, dark red core pools), 3 cooled basalt crust plates with cel highlights and glowing cracks, glossy pale highlight arcs, 5 ink-rimmed lava bubbles with speculars, 10 flying droplets, 4 surface sparkles and rising embers. Fully inside canvas.",
+  "agent": "Automation · deepseek-v4.1-flash",
+  "before_original": "hazard_lava.png",
+  "after_original": "textures_hazard_lava_after.png",
+  "before_desc": "512×384 px · 4.8 KB",
+  "after_desc": "512×384 px · 141.5 KB",
+  "new_asset": false
+}

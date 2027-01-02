@@ -1,0 +1,19 @@
+{
+  "review_id": "fx_telegraph_3d",
+  "iteration": 1,
+  "title": "Telegraph disc FX - 3D animated GLB reticle",
+  "game_path": "models/fx/fx_telegraph.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:09:44Z",
+  "notes": "3D animated GLB: ground telegraph reticle - translucent violet glass disc (alpha blend) with a white outer ring + tick marks, lavender mid ring, white inner ring and centre dot, plus a separate spinning Reticle node (violet ring + 4 white dots). Merged clip 'Animation' 0.5 s pulse loop. 1,960 tris, 4 materials (1 alpha-blend glass), 56 KB. Horizontal, 1.0 m ring diameter. New asset models/fx/fx_telegraph.glb; 2D ground quad remains until approval + FX hook.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "fx_telegraph.png",
+  "after_original": "fx_telegraph.glb",
+  "before_desc": "256×256 px · 15.0 KB",
+  "after_desc": "binary glTF · 55.1 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 135.4 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 86.8 KB"
+}

@@ -1,0 +1,19 @@
+{
+  "review_id": "mess_mud_3d",
+  "iteration": 1,
+  "title": "Mud puddle decal - 3D animated GLB raised puddle",
+  "game_path": "models/fx/mess_mud.glb",
+  "kind": "model",
+  "created_at": "2027-01-02T11:10:52Z",
+  "notes": "3D animated GLB: raised mud puddle - ink-outlined brown dome (1.0 x 0.78 m, 7.8 cm high) with dark inner puddle, two light gloss streaks, four rising bubbles and seven rim droplets. Merged clip 'Animation' 1.0 s bubble loop. 2,488 tris, 4 materials incl. ink, 73 KB. Horizontal, base at y=0. New asset models/fx/mess_mud.glb; 2D decal remains until approval + FX hook.",
+  "agent": "OpenCode · DeepSeek V4.1 Flash",
+  "before_original": "mess_mud.png",
+  "after_original": "mess_mud.glb",
+  "before_desc": "512×384 px · 4.4 KB",
+  "after_desc": "binary glTF · 71.0 KB",
+  "new_asset": true,
+  "preview_original": "turnaround_sheet.png",
+  "preview_desc": "1024×1092 px · 69.3 KB",
+  "action_sheet_original": "action_sheet.png",
+  "action_sheet_desc": "1536×546 px · 54.4 KB"
+}
