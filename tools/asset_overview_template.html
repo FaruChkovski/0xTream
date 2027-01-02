@@ -125,6 +125,9 @@ code { font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; }
 .thumb-image { background: var(--checker); }
 .thumb-image img { max-width: 86%; max-height: 112px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .42)); transition: transform .2s ease; }
 .asset-card:hover .thumb-image img { transform: scale(1.05); }
+.thumb-model { background: radial-gradient(220px 120px at 50% 45%, rgba(139, 92, 246, .2), transparent 78%), #141026; }
+.thumb-model img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; transition: transform .2s ease; }
+.asset-card:hover .thumb-model img { transform: scale(1.05); }
 .thumb-glyph { color: var(--purple-soft); background: radial-gradient(180px 100px at 50% 40%, rgba(139, 92, 246, .24), transparent 75%), #141026; }
 .thumb-glyph svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .thumb-glyph.font-display { font-family: 'Lilita One', sans-serif; font-size: 50px; color: var(--gold-soft); }
@@ -136,6 +139,7 @@ code { font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; }
 .badge { display: inline-flex; align-items: center; border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 800; letter-spacing: .2px; border: 1px solid transparent; white-space: nowrap; }
 .badge-group { color: var(--muted); background: rgba(255, 255, 255, .035); border-color: var(--line); }
 .badge-log { color: var(--gold-soft); background: rgba(245, 181, 59, .12); border-color: rgba(245, 181, 59, .38); }
+.badge-fallback { color: #f0b8ff; background: rgba(167, 139, 250, .12); border-color: rgba(167, 139, 250, .36); }
 .badge-note { color: var(--green); background: rgba(134, 229, 174, .1); border-color: rgba(134, 229, 174, .36); }
 .asset-card.has-note { border-color: rgba(134, 229, 174, .42); }
 
@@ -169,6 +173,9 @@ dialog.modal:not([open]) { display: none; }
 .media-stage { display: flex; align-items: center; justify-content: center; min-height: 280px; max-height: 420px; padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; }
 .media-stage.checker { background: var(--checker); }
 .media-stage img { max-width: 100%; max-height: 380px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .5)); }
+.media-stage.model-stage { position: relative; flex-direction: column; gap: 8px; background: radial-gradient(420px 220px at 50% 45%, rgba(139, 92, 246, .22), transparent 78%), #141026; }
+.media-stage.model-stage .model-tag { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--purple-soft); }
+.media-stage.model-stage.model-missing img { display: none; }
 .media-stage.audio-stage { flex-direction: column; gap: 16px; background: radial-gradient(300px 150px at 50% 30%, rgba(139, 92, 246, .26), transparent 75%), #120e22; }
 .media-stage.audio-stage .media-glyph { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; color: var(--gold-soft); }
 .media-stage.audio-stage .media-glyph svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -432,7 +439,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
       <div class="intro-text">
         <p class="eyebrow">Chat vs. Streamer: Dungeon Corp</p>
         <h1>Everything in the build, <span>one card per asset.</span></h1>
-        <p class="lead">Browse every sprite, texture, icon, sound and font that ships with the game. Click any card to open its details, read its signed work log, and leave notes for the next change.</p>
+        <p class="lead">Browse every sprite, 3D model, texture, icon, sound and font that ships with the game. Click any card to open its details, read its signed work log, and leave notes for the next change.</p>
       </div>
       <div class="stats" aria-label="Overview stats">
         <div class="stat"><strong>__TOTAL__</strong><span>assets</span></div>
@@ -517,6 +524,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
           <p class="detail-desc" id="detailDesc"></p>
           <div class="tip" id="detailTip" hidden><span class="tip-label">Edit tip</span><span id="detailTipText"></span></div>
           <a class="file-link" id="detailOpenFile" href="#" target="_blank" rel="noopener">Open original file ↗</a>
+          <a class="file-link" id="detailActionSheet" href="#" target="_blank" rel="noopener" hidden>Open action sheet ↗</a>
         </div>
       </div>
 
@@ -1420,6 +1428,12 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     if (a.kind === 'image') {
       return '<div class="media-stage checker"><img src="' + href + '" alt="' + esc(a.title) + '" draggable="false"></div>';
     }
+    if (a.kind === 'model') {
+      if (!a.preview_url) {
+        return '<div class="media-stage model-stage model-missing"><span class="model-tag">3D GLB — no preview available</span></div>';
+      }
+      return '<div class="media-stage model-stage"><img src="' + esc(encodePath(a.preview_url)) + '" alt="Preview of ' + esc(a.title) + '" draggable="false"><span class="model-tag">3D GLB preview</span></div>';
+    }
     if (a.kind === 'audio') {
       return '<div class="media-stage audio-stage"><div class="media-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><audio controls preload="metadata" src="' + href + '"></audio></div>';
     }
@@ -1469,7 +1483,7 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     $('#detailTitle').textContent = a.title;
     $('#detailPath').textContent = a.rel;
     $('#detailMedia').innerHTML = mediaHtml(a);
-    var kindLabel = { image: 'Image', audio: 'Audio', font: 'Font', text: 'Text' }[a.kind] || a.kind;
+    var kindLabel = { image: 'Image', model: '3D model', audio: 'Audio', font: 'Font', text: 'Text' }[a.kind] || a.kind;
     var chips = ['<span class="chip chip-cat">' + esc(a.cat) + ' · ' + esc(a.group) + '</span>',
       '<span class="chip">' + esc(a.dims || kindLabel) + '</span>',
       '<span class="chip">' + esc(a.size_fmt) + '</span>',
@@ -1481,6 +1495,11 @@ details.applied-section > summary:hover .details-title { color: var(--gold-soft)
     tip.hidden = !a.tip;
     $('#detailTipText').textContent = a.tip || '';
     $('#detailOpenFile').href = 'game_assets/' + encodePath(a.rel);
+    var sheet = $('#detailActionSheet');
+    if (sheet) {
+      sheet.hidden = !a.action_sheet_url;
+      sheet.href = a.action_sheet_url ? encodePath(a.action_sheet_url) : '#';
+    }
     $('#detailLogCount').textContent = String(a.log_count || 0);
     $('#detailLogs').innerHTML = logHtml(a);
     $('#detailLogPath').textContent = 'art_src/logs/' + a.rel + '.md';

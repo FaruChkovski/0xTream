@@ -17,6 +17,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import struct
 import wave
 from collections import OrderedDict
 from datetime import datetime, timezone
@@ -45,11 +46,11 @@ def add(path: str, title: str, desc: str, tip: str = "", tags: str = ""):
 
 # --- Sprites: player ---
 add("sprites/janitor.png", "Janitor (Player) — Maintenance Unit",
-    "Reworked night-shift maintenance unit from the new character sheet: olive ball cap and grey radio headset with boom mic, safety-yellow / slate-navy jumpsuit with 0xTREAM and JANITOR chest patches plus clipped STAFF ID badge, hazard bands on arms and calves, silver elbow cuffs, brown tool belt with pouches and tools, grey-olive knee pads and brown work boots and gloves. Carries a flat grey mop with a subtle violet clean-wash glow and the grey mop bucket tote. This is the player sprite rendered on the 3D diorama at 2.92 m visual height.",
-    "Keep the full body in frame with feet at bottom-center; transparent background. Current source is 492×640 RGBA (approved rework, iter-01 of review janitor_rework).", "player hero character mop maintenance jumpsuit purple")
+    "Reworked night-shift maintenance unit from the new character sheet: olive ball cap and grey radio headset with boom mic, safety-yellow / slate-navy jumpsuit with 0xTREAM and JANITOR chest patches plus clipped STAFF ID badge, hazard bands on arms and calves, silver elbow cuffs, brown tool belt with pouches and tools, grey-olive knee pads and brown work boots and gloves. Carries a flat grey mop with a subtle violet clean-wash glow and the grey mop bucket tote. This is the live 2D fallback sprite rendered on the 3D diorama at 2.92 m visual height; the active player character is models/characters/janitor.glb, and this sprite is shown only when the GLB cannot load.",
+    "Keep the full body in frame with feet at bottom-center; transparent background. Current source is 492×640 RGBA (approved rework, iter-01 of review janitor_rework). Live 2D fallback behind models/characters/janitor.glb (also used by the menu/victory art).", "player hero character mop maintenance jumpsuit purple 2d fallback")
 add("sprites/janitor_anim.png", "Janitor — Walk + Idle animation atlas",
     "8×2 frame atlas (3936×1280 RGBA, cells 492×640) generated from the same procedural drawing code as the approved reworked janitor sprite. Row 0 = Walk (8 frames @ 12 fps, 0.667 s loop: alternating 46 px foot lift, torso bounce/sway/lean, trailing mop and bucket swings). Row 1 = Idle (8 frames @ 6 fps, 1.333 s loop: breathing, gentle bucket sway, violet mop-wash glow pulse, one-frame blink on frame 5). All frames share one fixed crop window so the feet baseline and anchor never move; Sprite3D uses hframes=8, vframes=2 (frames 0–7 walk, 8–15 idle).",
-    "Keep cells 492×640 RGBA in row-major order; regenerate with tools/generate_janitor_anim.py, validate with tools/verify_janitor_anim.py. Candidate until review janitor_anim is approved; the player script only switches to it after approval.", "player hero character animation walk idle movement sprite sheet atlas janitor")
+    "Keep cells 492×640 RGBA in row-major order; regenerate with tools/generate_janitor_anim.py, validate with tools/verify_janitor_anim.py. Applied from review janitor_anim and live as the 2D fallback Sprite3D atlas used by player.gd when models/characters/janitor.glb is unavailable.", "player hero character animation walk idle movement sprite sheet atlas janitor 2d fallback")
 
 # --- Sprites: enemies ---
 ENEMY_INFO = [
@@ -89,6 +90,142 @@ BOSS_INFO = [
 for name, title, desc, tags in BOSS_INFO:
     add(f"sprites/{name}.png", title, desc,
         "Shown in the arena at 1.45× visual scale and in the menu spotlight. Keep the filename tied to boss_id in RoomConfig / GameData.BOSSES.", tags)
+
+# --- 3D models: characters & FX ---
+MODEL_TIP = "Live 3D GLB at res://assets/{rel}. Approved review pass applied; keep the root a Node3D with an AnimationPlayer and re-run the relevant verifier + quick smoke tests after changes."
+MODEL_INFO = [
+    ("models/characters/janitor.glb", "Janitor — 3D player model",
+     "Rigged, animated 3D Maintenance Unit janitor used as the live player character: olive ball cap and grey radio headset, safety-yellow / slate-navy jumpsuit, hazard bands, tool belt, flat grey mop with violet clean-wash glow and grey bucket tote. 3 skinned meshes with 14 clips (idle, walk/run, mop combos, bucket, abilities, hurt); player.gd drives it directly and falls back to sprites/janitor.png + janitor_anim.png only if the model cannot load.",
+     "Feet at the origin, facing +Z in Godot; scale comes from janitor_model.gd (1.377). Validate with tools/verify_janitor_model_scene.gd and tools/verify_janitor_rig_gltf.gd.", "player hero character 3d model glb rigged animated janitor mop bucket live"),
+    ("models/characters/boss_mud.glb", "Sir Mud-a-Lot — 3D boss model",
+     "Animated 3D GLB of Sir Mud-a-Lot: steel bucket helm with gold rim, moss crown and sprouts, glowing yellow eyes, mud body with steel chest plate and gold star, ragged purple tunic, steel-capped boots and war maul. 7 clips; replaces the 2D boss sprite as the live Room 1 boss visual.",
+     "Live at res://assets/models/characters/boss_mud.glb; boss.gd loads this model first and falls back to sprites/boss_mud.png if it cannot load.", "boss knight mud courtyard purple 3d model glb animated"),
+    ("models/characters/boss_feast.glb", "The Feast Beast — 3D boss model",
+     "Animated 3D GLB of The Feast Beast: squat wooden banquet table loaded with a glazed roast, candelabra, candles, pie and plate, fanged maw with ringed eyes, red-and-gold cloth, chunky fork and cleaver arms plus mint ghost flames. Replaces the 2D boss sprite as the live Room 2 boss visual.",
+     "Live Room 2 boss model; falls back to sprites/boss_feast.png if the GLB cannot load.", "boss feast table hall food 3d model glb animated"),
+    ("models/characters/boss_clank.glb", "Rustlord Clank — 3D boss model",
+     "Animated 3D GLB of Rustlord Clank: horned ivory helm with blazing orange visor and mouth grille, huge torso-mounted pauldrons, glowing 3×3 furnace chest, anvil-headed warhammer, round shield with furnace core, purple tabard, tassets and cape. Replaces the 2D boss sprite as the live Room 3 boss visual.",
+     "Live Room 3 boss model; falls back to sprites/boss_clank.png if the GLB cannot load.", "boss armor clank armory rust furnace 3d model glb animated"),
+    ("models/characters/boss_boils.glb", "Professor Boils — 3D boss model",
+     "Animated 3D GLB of Professor Boils: chibi green goblin chemist with brass-rimmed mint goggles, wild cream hair-spike crown, pink-lined ears, cream lab coat, green tie, purple trousers and bubbling test tube + tall potion flask. Replaces the 2D boss sprite as the live Room 4 boss visual.",
+     "Live Room 4 boss model; falls back to sprites/boss_boils.png if the GLB cannot load.", "boss goblin alchemy boil green 3d model glb animated"),
+    ("models/characters/boss_lich.glb", "The Arch-Lich of Late Fees — 3D boss model",
+     "Animated 3D GLB of the Arch-Lich of Late Fees: giant ivory skull in a wide crescent cowl, gold gemmed crown with purple flame, bell robe with gold crescent bands, red late-fee stamp, lavender quill and haloed candles. Replaces the 2D boss sprite as the live Room 5 boss visual.",
+     "Live Room 5 boss model; falls back to sprites/boss_lich.png if the GLB cannot load.", "boss lich library book magic 3d model glb animated"),
+    ("models/characters/boss_bones.glb", "Warden Bones — 3D boss model",
+     "Animated 3D GLB of Warden Bones: warm-ivory skull with glowing orange-red eyes, blue-steel dome helm with cyan flame, round pauldrons, rib-arc chest plate with cyan gem, anchor-hook arm, lantern, bone legs and indigo cloak. Replaces the 2D boss sprite as the live Room 6 boss visual.",
+     "Live Room 6 boss model; falls back to sprites/boss_bones.png if the GLB cannot load.", "boss skeleton warden cellar bones 3d model glb animated"),
+    ("models/characters/boss_ceo.glb", "The Demon CEO — 3D boss model",
+     "Animated 3D GLB of the Demon CEO: chibi red demon executive with cream horns and gold bands, navy pinstripe suit, gold tie, huge plum bat wings, gold laser pen with red glow orb and gold star briefcase. Replaces the 2D boss sprite as the live Room 7 final boss visual.",
+     "Live Room 7 final boss model; falls back to sprites/boss_ceo.png if the GLB cannot load.", "boss demon ceo throne final 3d model glb animated"),
+    ("models/characters/mudling.glb", "Mudling — 3D enemy model",
+     "Animated 3D GLB of the Mudling: wide, low warm-brown mud loaf with darker lower third, round ear lobes, chunky green tuft, big white eyes with golden irises, ink brows, toothy maw and four smooth side drips. Idle/Move/Attack/Hit clips; live Room 1 chaser visual.",
+     "Live enemy model (models/characters/<enemy_id>.glb); enemy.gd falls back to sprites/mudling.png if missing.", "enemy chaser courtyard mud 3d model glb animated"),
+    ("models/characters/moss_slime.glb", "Moss Slime — 3D enemy model",
+     "Animated 3D GLB of the Moss Slime: wide squat bright-green gumdrop with darker belly band, pale crescent highlight, concentric round eyes, three-fang smile, two-leaf stem with dark veins and six pale bubbles. Live Room 1 swarm visual.",
+     "Live enemy model; falls back to sprites/moss_slime.png if missing.", "enemy swarm courtyard slime green moss 3d model glb animated"),
+    ("models/characters/rat.glb", "Castle Rat — 3D enemy model",
+     "Animated 3D GLB of the Castle Rat: medium-grey quadruped with one seamless S-curved pink tail, large white eyes with red irises and ink brows, pink nose, two white buck teeth, pink-toed paws and round pink ears. Live rat-swarm visual.",
+     "Live enemy model; falls back to sprites/rat.png if missing.", "enemy swarm rat courtyard hall cellar 3d model glb animated"),
+    ("models/characters/food_scrap.glb", "Angry Drumstick — 3D enemy model",
+     "Animated 3D GLB of the Angry Drumstick: wide golden roast drumstick with cream feathered angel wings, ringed eyes with glints, V-brows, fanged maroon maw and triple-knuckle bone; wings flap in Idle and Move. Live Room 2 swarm visual.",
+     "Live enemy model; falls back to sprites/food_scrap.png if missing.", "enemy swarm hall food drumstick 3d model glb animated"),
+    ("models/characters/feast_guard.glb", "Feast Guard — 3D enemy model",
+     "Animated 3D GLB of the Feast Guard: chibi gluttonous knight in a steel-blue helm with dark visor slit, glowing amber eyes, tall crimson plume, round pauldrons, crimson surcoat with gold crossed fork-and-knife crest, three-prong fork and roast drumstick. Live Room 2 brute visual.",
+     "Live enemy model; falls back to sprites/feast_guard.png if missing.", "enemy brute hall knight food feast 3d model glb animated"),
+    ("models/characters/armor_scrap.glb", "Haunted Armor — 3D enemy model",
+     "Animated 3D GLB of the Haunted Armor: floating steel loaf helm with dark visor band and cyan eyes, purple plume, round chest plate with cyan gem, huge oval pauldrons, sword gauntlet and indigo tattered ghost skirt. Live Room 3 chaser visual.",
+     "Live enemy model; falls back to sprites/armor_scrap.png if missing.", "enemy chaser armory armor ghost 3d model glb animated"),
+    ("models/characters/spike_imp.glb", "Spike Imp — 3D enemy model",
+     "Animated 3D GLB of the Spike Imp: small orange imp mechanic with cream horns, bat wings, pointed ears, denim overalls with gold buttons, leather tool belt, hooves, arrow-tipped tail and a huge steel wrench. Live Room 3 charger visual.",
+     "Live enemy model; falls back to sprites/spike_imp.png if missing.", "enemy charger armory imp mechanic 3d model glb animated"),
+    ("models/characters/rust_knight.glb", "Rust Knight — 3D enemy model",
+     "Animated 3D GLB of the Rust Knight: bulky chibi knight in rusted blue-grey plate armor with horned bucket helm, glowing orange eyes, purple cape and halberd. Live Room 3 brute visual.",
+     "Live enemy model; falls back to sprites/rust_knight.png if missing.", "enemy brute armory knight rust 3d model glb animated"),
+    ("models/characters/boil_goblin.glb", "Boil Goblin — 3D enemy model",
+     "Animated 3D GLB of the Boil Goblin: green goblin chemist with huge brass goggles and glowing lenses, spiky white hair, toothy grin, white lab coat, green tie, bubbling Erlenmeyer flask and fume puffs. Live Room 4 shooter visual (also tinted for the Saucy Server in Room 2).",
+     "Live enemy model; falls back to sprites/boil_goblin.png if missing.", "enemy shooter alchemy goblin chemist 3d model glb animated"),
+    ("models/characters/acid_slime.glb", "Acid Slime — 3D enemy model",
+     "Animated 3D GLB of the Acid Slime: low, wide bright-lime dome with darker-green underside band, white-sclera eyes with amber irises, fanged grin, pale bubbles and a translucent lime glow. Live Room 4 swarm visual.",
+     "Live enemy model; falls back to sprites/acid_slime.png if missing.", "enemy swarm alchemy acid slime green 3d model glb animated"),
+    ("models/characters/oil_blob.glb", "Oil Blob — 3D enemy model",
+     "Animated 3D GLB of the Oil Blob: droopy deep indigo-purple dome with cel shadow, glossy cyan sheen, golden-yellow eyes in ink sockets, small frown and floating cyan bubbles. Live Room 3/4 swarm visual.",
+     "Live enemy model; falls back to sprites/oil_blob.png if missing.", "enemy swarm armory alchemy oil blob 3d model glb animated"),
+    ("models/characters/dust_wraith.glb", "Dust Wraith — 3D enemy model",
+     "Animated 3D GLB of the Dust Wraith: floating indigo sheet ghost with violet dome highlight, glowing cyan eyes, mitten arms, pointed tattered hem, two floating cream dust notes and cyan motes. Live Room 4/5 chaser visual.",
+     "Live enemy model; falls back to sprites/dust_wraith.png if missing.", "enemy chaser library alchemy ghost 3d model glb animated"),
+    ("models/characters/cursed_book.glb", "Cursed Book — 3D enemy model",
+     "Animated 3D GLB of the Cursed Book: floating round deep-purple hardcover with cream page block, heart-shaped open pages with hot-pink eyes and fanged mouth, lavender bookmark ribbon, loose pages and sparkles. Live Room 5 shooter visual.",
+     "Live enemy model; falls back to sprites/cursed_book.png if missing.", "enemy shooter library book 3d model glb animated"),
+    ("models/characters/skeleton.glb", "Skeleton — 3D enemy model",
+     "Animated 3D GLB of the Skeleton: chibi skeleton warrior with oversized ivory skull, glowing orange eyes, barrel ribcage, tattered purple loincloth with gold trim and a short rusty sword. Live Room 5–7 chaser visual.",
+     "Live enemy model; falls back to sprites/skeleton.png if missing.", "enemy chaser skeleton library cellar throne 3d model glb animated"),
+    ("models/characters/crypt_skeleton.glb", "Crypt Skeleton — 3D enemy model",
+     "Animated 3D GLB of the Crypt Skeleton: cool pale-bone variant of the chibi sword skeleton with glowing cyan eyes, dark-purple loincloth and a notched iron sword. Live Room 6 chaser visual and Warden Bones summon.",
+     "Live enemy model; falls back to sprites/crypt_skeleton.png if missing.", "enemy chaser cellar skeleton crypt 3d model glb animated"),
+    ("models/characters/bone_brute.glb", "Bone Brute — 3D enemy model",
+     "Animated 3D GLB of the Bone Brute: hulking skeleton with boulder skull, red ringed eyes, purple pauldrons, exposed ribcage, gold-buckled belt and a knobby bone club. Live Room 6 brute visual.",
+     "Live enemy model; falls back to sprites/bone_brute.png if missing.", "enemy brute cellar skeleton 3d model glb animated"),
+    ("models/characters/gold_slime.glb", "Gold Slime — 3D enemy model",
+     "Animated 3D GLB of the Gold Slime: squat wider-than-tall golden-yellow blob with pale-gold eyes, small fanged smile, tilted jeweled crown and floating gold sparkles. Live Room 7 swarm visual.",
+     "Live enemy model; falls back to sprites/gold_slime.png if missing.", "enemy swarm throne gold slime crown 3d model glb animated"),
+    ("models/characters/imp_guard.glb", "Imp Guard — 3D enemy model",
+     "Animated 3D GLB of the Imp Guard: chibi red devil guard with cream horns, bat wings, pointed tail, gold-buckled belt and a tall steel pitchfork. Live Room 7 chaser visual and Demon CEO summon.",
+     "Live enemy model; falls back to sprites/imp_guard.png if missing.", "enemy chaser throne imp demon guard 3d model glb animated"),
+    ("models/characters/demon_caster.glb", "Demon Caster — 3D enemy model",
+     "Animated 3D GLB of the Demon Caster: magenta demon-imp with cream horns, swept-back bat wings, spade tail, cream shirt and orange tie, gold flame spark in one hand and a brown briefcase in the other. Live Room 7 shooter visual.",
+     "Live enemy model; falls back to sprites/demon_caster.png if missing.", "enemy shooter throne demon caster 3d model glb animated"),
+    ("models/fx/fx_slash.glb", "Mop slash arc — 3D FX model",
+     "Animated 3D GLB mop slash: thick crescent blade in deep violet, lavender and white-hot cutting edge with a four-point glint star; 0.292 s swing clip. Live 3D FX for Mop Combo, Bucket Combo and Mop Spin via the SpriteFactory FX hook.",
+     "Used automatically when present; the 2D textures/fx_slash.png billboard remains the fallback.", "fx effect slash mop arc 3d model glb animated"),
+    ("models/fx/fx_spark.glb", "Spark / projectile — 3D FX model",
+     "Animated 3D GLB spark: four-point star built from three stacked stars (amber outer, hot-amber mid, white core) plus depth spikes; 0.667 s twinkle pulse. Live 3D FX for hostile projectile cores and impact sparks.",
+     "Used automatically when present; the 2D textures/fx_spark.png billboard remains the fallback.", "fx effect spark projectile star 3d model glb animated"),
+    ("models/fx/fx_ring.glb", "Shockwave / shield ring — 3D FX model",
+     "Animated 3D GLB shockwave ring: three concentric tori (pale-lavender main ring, light outer echo, violet inner echo) with a 0.5 s pulse clip. Live 3D FX for Bucket Slam, Mop Spin, boss bursts, shields and impact rings.",
+     "Used automatically when present; the 2D textures/fx_ring.png quad remains the fallback.", "fx effect ring shockwave shield 3d model glb animated"),
+    ("models/fx/fx_telegraph.glb", "Telegraph disc — 3D FX model",
+     "Animated 3D GLB telegraph reticle: translucent violet glass disc with white outer ring and ticks, lavender mid ring, inner ring, centre dot and a spinning reticle node; 0.5 s pulse loop. Live 3D FX for boss slams, anvils, flask rain, lava vents and summons.",
+     "Used automatically when present; the 2D textures/fx_telegraph.png ground disc remains the fallback.", "fx effect telegraph warning disc reticle 3d model glb animated"),
+    ("models/fx/fx_bubble.glb", "Soap bubble — 3D FX model",
+     "Animated 3D GLB soap bubble: translucent cyan glass shell with inner film sphere, white gloss blobs, highlight arc, lavender sheen and two iridescent bands; 1.0 s float loop. Live 3D FX for Soap Dash trails and cleaning bubbles.",
+     "Used automatically when present; the 2D textures/fx_bubble.png billboard remains the fallback.", "fx effect bubble soap cyan 3d model glb animated"),
+    ("models/fx/fx_flame.glb", "Cartoon flame — 3D FX model",
+     "Animated 3D GLB cartoon flame: lathed orange outer flame with curling tip and side tongue, amber middle flame, pale-cream core, base glow and four bobbing embers; 0.833 s burn loop. Live 3D flame FX via the SpriteFactory FX hook.",
+     "Used automatically when present; the 2D textures/fx_flame.png sprite remains the fallback/source art.", "fx effect flame fire 3d model glb animated"),
+    ("models/fx/fx_dust.glb", "Soft dust cloud — 3D FX model",
+     "Animated 3D GLB dust cloud: eight ink-outlined spheres in three dusty lavender tones forming a wide low puff cluster with per-puff breathing and drift; 1.5 s loop. Live 3D FX for dust bursts and atmospheric puffs.",
+     "Used automatically when present; the 2D textures/fx_dust.png sprite remains the fallback.", "fx effect dust cloud smoke 3d model glb animated"),
+    ("models/fx/hazard_lava.glb", "Lava pool hazard — 3D hazard model",
+     "Animated 3D GLB lava pool: ink-outlined orange dome (1.0 × 0.8 m) with dark-red crust plates, bright molten core, rising glow bubbles and rim droplets; 1.0 s churn loop. Live 3D visual for lava vents, the Throne Room hazard and Floor is Lava zones.",
+     "Used automatically when present; the 2D textures/hazard_lava.png quad remains the fallback.", "hazard lava fire pool 3d model glb animated"),
+    ("models/fx/hazard_dust.glb", "Dust cloud hazard — 3D hazard model",
+     "Animated 3D GLB dust hazard: ink-outlined mound of eleven lavender/lilac spheres with rising motes and glint stars; 1.167 s swirl loop. Live 3D visual for Library dust hazards and Dust Storm slow zones.",
+     "Used automatically when present; the 2D textures/hazard_dust.png quad remains the fallback.", "hazard dust cloud slow storm 3d model glb animated"),
+    ("models/fx/mess_mud.glb", "Mud puddle — 3D mess model",
+     "Animated 3D GLB mud puddle: ink-outlined brown dome (1.0 × 0.78 m) with dark inner puddle, gloss streaks, four rising bubbles and seven rim droplets; 1.0 s bubble loop. Live 3D Room 1 mess / hazard visual.",
+     "Used automatically when present; the 2D textures/mess_mud.png decal remains the fallback.", "mess puddle mud courtyard dirt 3d model glb animated"),
+    ("models/fx/mess_grease.glb", "Grease puddle — 3D mess model",
+     "Animated 3D GLB grease puddle: ink-outlined olive-brown dome with dark inner pool, golden sheen streaks, bubbles and droplets; 1.0 s bubble loop. Live 3D Room 2 mess / slow-slick visual.",
+     "Used automatically when present; the 2D textures/mess_grease.png decal remains the fallback.", "mess puddle grease great hall 3d model glb animated"),
+    ("models/fx/mess_oil.glb", "Oil puddle — 3D mess model",
+     "Animated 3D GLB oil puddle: ink-outlined deep-indigo dome with cyan and lavender iridescent sheen streaks, bubbles and droplets; 1.0 s bubble loop. Live 3D Room 3 mess / oil-slick visual.",
+     "Used automatically when present; the 2D textures/mess_oil.png decal remains the fallback.", "mess puddle oil armory 3d model glb animated"),
+    ("models/fx/mess_acid.glb", "Acid puddle — 3D mess model",
+     "Animated 3D GLB acid puddle: ink-outlined lime-green dome with dark green inner pool, pale-lime gloss streaks, bubbles and droplets; 1.0 s bubble loop. Live 3D Room 4 mess / acid-hazard visual.",
+     "Used automatically when present; the 2D textures/mess_acid.png decal remains the fallback.", "mess puddle acid alchemy lab 3d model glb animated"),
+    ("models/fx/mess_ink.glb", "Cursed ink puddle — 3D mess model",
+     "Animated 3D GLB cursed ink puddle: ink-outlined indigo dome with deep-violet inner pool, lavender and cyan sheen streaks, bubbles and droplets; 1.0 s bubble loop. Live 3D Room 5 mess visual.",
+     "Used automatically when present; the 2D textures/mess_ink.png decal remains the fallback.", "mess puddle ink library 3d model glb animated"),
+    ("models/fx/mess_slime.glb", "Slime puddle — 3D mess model",
+     "Animated 3D GLB slime puddle: ink-outlined green dome with dark green inner pool, pale-green gloss streaks, bubbles and droplets; 1.0 s bubble loop. Live 3D Room 6 mess visual.",
+     "Used automatically when present; the 2D textures/mess_slime.png decal remains the fallback.", "mess puddle slime dungeon cellar 3d model glb animated"),
+    ("models/fx/mess_gold.glb", "Molten gold pile — 3D mess model",
+     "Animated 3D GLB molten gold puddle: ink-outlined gold dome with dark bronze inner pool, bright yellow-white gloss streaks, three coin-like nuggets, bubbles and droplets; 1.0 s bubble loop. Live 3D Room 7 mess visual.",
+     "Used automatically when present; the 2D textures/mess_gold.png decal remains the fallback.", "mess puddle gold molten throne room 3d model glb animated"),
+]
+for rel, title, desc, tip, tags in MODEL_INFO:
+    add(rel, title, desc, tip, tags)
 
 # --- Textures: floors & walls ---
 THEME_DESC = {
@@ -161,13 +298,13 @@ PROPS = [
     ("prop_cauldron", "Skull cauldron prop", "Sculpted 3D cauldron prop: deep round pot on three chunky legs with gold hooves, double rim with gold studs, glowing green brew with swirl rings, two floating bubbles, curling pale alchemical gas wisps and detached puffs, skull emblem on the front and a gold belt ring with a purple gem. Approved 3D isometric render (512×512); prop for Alchemy Lab, Cellar and Mode 8.", "cauldron alchemy skull green gas bubbles prop 3d sculpted"),
     ("prop_crate", "Wooden crate prop", "Sculpted 3D wooden shipping crate prop: round-cornered oak body with dark plank seams on all sides, corner posts and top/bottom rails, diagonal X braces on front, back, left and right faces, silver nails, raised lighter lid with inset panel and purple corner caps, gold shipping label plate with inner face and ink star, purple front stripe. Approved 3D isometric render (512x512); common side prop across rooms.", "crate box wood prop 3d sculpted"),
     ("prop_gargoyle", "Gargoyle statue prop", "Sculpted 3D stone gargoyle statue prop: stepped stone pedestal with purple rune plaque, gold star and gold studs; crouching torso with lighter chest, planted front limbs with paws and dark claws; folded layered wings with dark outer extrude, stone main wing, light inner panel and rib; curled segmented tail; big round head with glowing amber eyes, stone snout, open ink mouth with four fangs, long pointed horns and a green moss patch. Approved 3D isometric render (512x512); decorative prop in Courtyard, Cellar, Throne Room and Mode 8.", "gargoyle statue stone prop 3d sculpted"),
-    ("prop_gold_pile", "Treasure pile prop", "Open wooden chest with gems and a spilling pile of gold coins and sparkles. Throne Room prop and a bonus prop in Mode 8.", "gold treasure chest coins prop"),
-    ("prop_pillar", "Stone pillar prop", "Classical grey stone column with capital, fluting, base, cracks, moss and gold studs. Two tall pillars frame the left and right corners of every arena (in addition to the 3D pilasters along the back wall).", "pillar column stone prop"),
-    ("prop_table", "Banquet table prop", "Wooden feast table with red-and-gold runner, roast turkey, candles with flames, goblets, pie and bread. Theme prop for the Great Hall.", "table feast food hall prop"),
+    ("prop_gold_pile", "Treasure pile prop", "Crisp repainted treasure pile: rounded wooden chest with dark recess, gold corner brackets, three faceted gems and a spilling pile of gold coins with sparkles. Throne Room prop and a bonus prop in Mode 8.", "gold treasure chest coins prop"),
+    ("prop_pillar", "Stone pillar prop", "Crisp repainted fluted stone column with two-tier base plinth, capital and top slab, cel-shaded grooves, moss base and gold studs. Two tall pillars frame the left and right corners of every arena (in addition to the 3D pilasters along the back wall).", "pillar column stone prop"),
+    ("prop_table", "Banquet table prop", "Crisp repainted wooden feast table with red-and-gold runner, roast turkey, candles with flames, goblets, pie and bread. Theme prop for the Great Hall.", "table feast food hall prop"),
     ("prop_throne", "Throne prop", "Sculpted 3D gothic throne prop: tall layered backrest with outer dark-red arch and raised crimson inner arch, sculpted shoulder bulges, gold crown star finial and shoulder stars, purple/gold rosette emblem, recessed tufted cushion, thick armrests with gold pads and purple inlays, and a stepped wooden base with purple/gold inlays. Approved 3D isometric render (512×512); hero prop for the Throne Room.", "throne chair gold red prop 3d sculpted"),
-    ("prop_torch", "Standing torch prop", "Wooden post with iron collar and a cartoon orange/yellow flame plus soft glow. Placed at every other back-wall pilaster and three per side wall in the expanded arena; each has a glow sprite and the nearest four torches to the camera keep an active OmniLight3D.", "torch flame light prop"),
+    ("prop_torch", "Standing torch prop", "Crisp repainted standing torch: wooden shaft, flared pedestal with gold trim, iron brazier with layered cartoon flame, rune band and embers. Placed at every other back-wall pilaster and three per side wall in the expanded arena; each has a glow sprite and the nearest four torches to the camera keep an active OmniLight3D.", "torch flame light prop"),
     ("prop_treasure_chest", "Treasure chest prop", "Sculpted 3D treasure chest prop: wooden body with purple painted panels front, sides and back, gold feet and corner studs, thick gold lip band, barrel-vault lid with four wrap-around gold hoops, gold star badge with purple gem, gold lock plate with purple inlay and ink keyhole, and side carrying handles. Approved 3D isometric render (512×512) replacing the placeholder baseline.", "treasure chest prop stack review 3d sculpted"),
-    ("prop_weapons_rack", "Weapons rack prop", "Wooden rack holding a spear, sword, axe and round purple/gold shield. Hero prop for the Armory.", "weapons rack armory prop"),
+    ("prop_weapons_rack", "Weapons rack prop", "Crisp repainted wooden rack holding a poleaxe/halberd, sword, axe, shield and gold star crest. Hero prop for the Armory.", "weapons rack armory prop"),
 ]
 for name, title, desc, tags in PROPS:
     add(f"textures/{name}.png", title, desc, "Billboard prop (trimmed transparent PNG). Keep roughly the same proportions so placement in _build_decor still reads well.", tags)
@@ -224,11 +361,11 @@ UI_ICONS = [
     ("icon_xp_gain", "XP boost icon", "Three stacked upward chevrons in lavender, violet and cyan. Lucky Bucket upgrade icon.", "xp gain upgrade icon"),
     ("icon_lock", "Lock icon", "Slate-violet padlock with a pale shackle and keyhole. Locked room rows on the main menu room board.", "lock locked room icon"),
     ("icon_check", "Checkmark icon", "Bold green check mark with dark outline. Finished status icon in the asset style; currently unused in the live UI (spare for confirmations/status screens).", "check confirm icon spare"),
-    ("icon_arrow", "Arrow icon", "Chunky orange right-pointing arrow with dark outline. Shown on unlocked room rows in the room board; spare for navigation.", "arrow next room icon"),
+    ("icon_arrow", "Arrow icon", "Chunky gold right-pointing arrow with dark ink outline and cel-shaded facets. Shown on unlocked room rows in the room board; spare for navigation.", "arrow next room icon"),
     ("icon_fire", "Fire hazard icon", "Orange/yellow cartoon flame with dark outline. Icon on every prank chat card (Floor is Lava!, Falling Anvils, Greased Floor, Dust Storm, Tax Audit, Double Trouble).", "fire prank hazard icon"),
 ]
 for name, title, desc, tags in UI_ICONS:
-    add(f"ui/{name}.png", title, desc, "Trimmed transparent PNG, 128 px source (96 px for lock/check/arrow, 160 px for ability icons). Icons are loaded by path in UI scripts/data catalogs.", tags)
+    add(f"ui/{name}.png", title, desc, "Trimmed transparent PNG loaded by path in UI scripts/data catalogs. Source sizes vary: 64 px (arrow), 96 px (check, lock, viewers), 112 px (skull), 128 px, or 160 px (bucket, soap, spin).", tags)
 
 add("ui/icon.png", "Application icon (PNG)", "256 px app icon: the janitor portrait on a rounded purple tile with dark outline. Used as the project icon, window icon and web export favicon.", "Square 256 px RGBA PNG; referenced by project.godot and export_presets.cfg.", "app icon favicon logo")
 add("ui/icon.ico", "Windows application icon (ICO)", "Multi-resolution Windows icon (16, 24, 32, 48, 64, 128, 256 px) generated from icon.png. Embedded into DungeonCorp.exe by the Windows export preset.", "If icon.png changes, regenerate icon.ico from it before exporting Windows.", "windows ico icon exe")
@@ -237,10 +374,10 @@ add("ui/menu_bg.png", "Main menu backdrop", "A clean 1886×1061 capture of the R
 
 # --- Audio ---
 AUDIO_INFO = {
-    "menu_theme": ("Menu theme music", "84 BPM, D minor, 8 bars (~22.9 s) looping ambient groove: Dm–Bb–F–C pad chords, sparse bell melody, sub-bass drone and delay shimmer. Plays on the main menu.", "music loop menu ambient"),
-    "shift_loop": ("Shift music loop", "104 BPM, D minor, 16 bars (~36.9 s) dungeon-shift groove: saw bass eighth notes, square arpeggio, pad chords, kick/snare/clap/hat and a simple lead motif. Plays throughout campaign shifts and Short Shift previews.", "music loop shift campaign"),
-    "boss_loop": ("Boss Overtime music loop", "136 BPM, 16 bars (~28.2 s) urgent arcade loop: four-on-the-floor kick, driving saw bass, dense 16th arpeggios, snare/clap, hats and motif over Dm–Bb–Gm–A. Plays during Boss Overtime.", "music loop boss urgent"),
-    "infinite_loop": ("Mode 08 Infinite music loop", "118 BPM, 16-bar (~32.5 s) synthwave loop over Am–F–C–G with pulsing square arps, kick/clap/hats, pads and echo. Plays in 0xTREAM Infinite.", "music loop infinite synthwave"),
+    "menu_theme": ("Velvet Dread — menu theme music", "Chill psychedelic dark soul, 82 BPM, 16 bars (46.8 s), D minor: FM Rhodes chords with tape wow/flutter (Dm9–Gm9–Bbmaj7–A7#9), phaser-wobbled Mellotron strings, a wordless synth choir entering bar 5 and a sparse Mello melody. Plays on the main menu.", "music loop menu ambient dark soul"),
+    "shift_loop": ("Smoke Break Shuffle — shift music loop", "Chill, swung trip-hop dark-soul dungeon-shift groove, 96 BPM, 16 bars (40.0 s), D minor: dusty soft kick, rim and brushed snare, swung hats and shaker, congas/tambourine, round sliding sub bass and Rhodes comping. Plays throughout campaign shifts and Short Shift previews.", "music loop shift campaign trip-hop"),
+    "boss_loop": ("Overtime Ritual — Boss Overtime music loop", "Progressive psytrance with a dark-soul core, 132 BPM, 24 bars (43.6 s), D minor: punchy four-on-the-floor psy kick, rolling 16th psy bassline (3-3-2 offbeat pattern, octave pops, filter opening through the build), dense arpeggios, snare/clap and hats. Plays during Boss Overtime.", "music loop boss urgent psytrance"),
+    "infinite_loop": ("Endless Hallucination — Mode 08 Infinite music loop", "Hypnotic modal psych-soul groove, 104 BPM, 16 bars (36.9 s), A minor drone: tanpura-like saw pad, Am9–Fmaj7#11–Dm9–G13sus pads under a slow resonant low-pass opening and 4-stage phaser, plus echoing sitar-like plucks. Plays in 0xTREAM Infinite.", "music loop infinite synthwave hypnotic"),
     "sfx_swing": ("Mop swing SFX", "Short filtered-noise whoosh with a rising whistle; played with slight random pitch on every Mop Combo swing.", "sfx whoosh mop"),
     "sfx_hit": ("Hit SFX", "Punchy low thump plus click noise; plays when mop/spin/slam/dash damage connects.", "sfx hit impact"),
     "sfx_hurt": ("Player hurt SFX", "Descending buzzy saw growl with a noise transient; plays when the janitor takes non-DoT damage.", "sfx hurt damage"),
@@ -286,32 +423,213 @@ add("fonts/OFL-Nunito.txt", "Nunito license", "SIL Open Font License 1.1 text fo
 # Inventory and grouping
 # ---------------------------------------------------------------------------
 
-CATEGORIES = ["Sprites", "Textures", "UI", "Audio", "Fonts"]
-CAT_DIR = {"Sprites": "sprites", "Textures": "textures", "UI": "ui", "Audio": "audio", "Fonts": "fonts"}
+CATEGORIES = ["Sprites", "Models", "Textures", "UI", "Audio", "Fonts"]
+CAT_DIR = {"Sprites": "sprites", "Models": "models", "Textures": "textures", "UI": "ui", "Audio": "audio", "Fonts": "fonts"}
+
+# ---------------------------------------------------------------------------
+# Curated display order (category -> group -> hand-tuned rank -> natural name)
+# ---------------------------------------------------------------------------
+
+ROOM_ORDER = ["courtyard", "great_hall", "armory", "alchemy_lab", "royal_library", "dungeon_cellar", "throne_room", "infinite"]
+BOSS_ROOM_ORDER = ["boss_mud", "boss_feast", "boss_clank", "boss_boils", "boss_lich", "boss_bones", "boss_ceo"]
+ENEMY_ORDER = [
+    "mudling", "moss_slime", "rat",
+    "food_scrap", "feast_guard",
+    "armor_scrap", "spike_imp", "rust_knight",
+    "boil_goblin", "acid_slime", "oil_blob", "dust_wraith",
+    "cursed_book", "skeleton", "crypt_skeleton", "bone_brute",
+    "gold_slime", "imp_guard", "demon_caster",
+]
+FX_ORDER = ["fx_slash", "fx_spark", "fx_ring", "fx_telegraph", "fx_bubble", "fx_flame", "fx_dust"]
+MESS_ROOM_ORDER = ["mess_mud", "mess_grease", "mess_oil", "mess_acid", "mess_ink", "mess_slime", "mess_gold"]
+
+ORDER = [
+    # Sprites: player fallbacks, bosses R1->R7, enemies by room/roster
+    ["sprites/janitor.png", "sprites/janitor_anim.png"]
+    + [f"sprites/{n}.png" for n in BOSS_ROOM_ORDER]
+    + [f"sprites/{n}.png" for n in ENEMY_ORDER],
+    # Models: player, bosses R1->R7, enemies, FX, hazards, messes
+    ["models/characters/janitor.glb"]
+    + [f"models/characters/{n}.glb" for n in BOSS_ROOM_ORDER]
+    + [f"models/characters/{n}.glb" for n in ENEMY_ORDER]
+    + [f"models/fx/{n}.glb" for n in FX_ORDER]
+    + ["models/fx/hazard_lava.glb", "models/fx/hazard_dust.glb"]
+    + [f"models/fx/{n}.glb" for n in MESS_ROOM_ORDER],
+    # Textures: floors by room, overlay/borders, medallions; walls (atlases then legacy); rugs; props; messes; hazards; FX
+    [f"textures/floor_{k}.png" for k in ROOM_ORDER]
+    + ["textures/floor_variation.png", "textures/floor_border_strip.png", "textures/floor_border_corner.png"]
+    + [f"textures/floor_medallion_{k}.png" for k in ROOM_ORDER if k != "infinite" and k != "great_hall" and k != "throne_room"]
+    + [f"textures/wall_atlas_{k}.png" for k in ROOM_ORDER]
+    + [f"textures/wall_{k}.png" for k in ROOM_ORDER]
+    + ["textures/rug_great_hall.png", "textures/rug_throne_room.png", "textures/rug_infinite.png"]
+    + ["textures/prop_banner.png", "textures/prop_torch.png", "textures/prop_pillar.png", "textures/prop_crate.png",
+       "textures/prop_barrel.png", "textures/prop_table.png", "textures/prop_weapons_rack.png", "textures/prop_anvil.png",
+       "textures/prop_alembic.png", "textures/prop_cauldron.png", "textures/prop_bookshelf.png", "textures/prop_bones.png",
+       "textures/prop_gargoyle.png", "textures/prop_throne.png", "textures/prop_gold_pile.png", "textures/prop_treasure_chest.png"]
+    + [f"textures/{n}.png" for n in MESS_ROOM_ORDER]
+    + ["textures/hazard_lava.png", "textures/hazard_dust.png"]
+    + ["textures/fx_shadow.png", "textures/fx_glow.png", "textures/fx_slash.png", "textures/fx_spark.png",
+       "textures/fx_ring.png", "textures/fx_telegraph.png", "textures/fx_bubble.png", "textures/fx_flame.png", "textures/fx_dust.png"],
+    # UI: app/menu, abilities, HUD/pickups, upgrades/perks, room board/spares
+    ["ui/icon.png", "ui/icon.ico", "ui/portrait_janitor.png", "ui/menu_bg.png"]
+    + ["ui/icon_spin.png", "ui/icon_bucket.png", "ui/icon_soap.png", "ui/icon_mop.png"]
+    + ["ui/icon_coin.png", "ui/icon_heart.png", "ui/icon_xp.png", "ui/icon_xp_gain.png", "ui/icon_dirt.png",
+       "ui/icon_viewers.png", "ui/icon_chat.png", "ui/icon_clock.png", "ui/icon_skull.png", "ui/icon_fire.png"]
+    + ["ui/icon_boot.png", "ui/icon_shield.png", "ui/icon_magnet.png", "ui/icon_star.png"]
+    + ["ui/icon_lock.png", "ui/icon_arrow.png", "ui/icon_check.png"],
+    # Audio: music loops then SFX (combat -> abilities -> pickups -> chat/UI -> boss -> hazards/feedback)
+    ["audio/menu_theme.wav", "audio/shift_loop.wav", "audio/boss_loop.wav", "audio/infinite_loop.wav"]
+    + [f"audio/{n}.wav" for n in [
+        "sfx_swing", "sfx_hit", "sfx_hurt", "sfx_death", "sfx_dash", "sfx_spin", "sfx_slam", "sfx_shield",
+        "sfx_clean", "sfx_coin", "sfx_xp", "sfx_levelup", "sfx_upgrade", "sfx_heal",
+        "sfx_vote_open", "sfx_vote_close", "sfx_click", "sfx_ui_open",
+        "sfx_boss_roar", "sfx_boss_hit", "sfx_boss_die", "sfx_victory", "sfx_defeat",
+        "sfx_warn", "sfx_hazard", "sfx_spawn", "sfx_explosion", "sfx_sizzle",
+    ]],
+    # Fonts: typefaces then licenses
+    ["fonts/LilitaOne-Regular.ttf", "fonts/Nunito-Variable.ttf", "fonts/OFL-LilitaOne.txt", "fonts/OFL-Nunito.txt"],
+]
+RANK = {rel: i for lst in ORDER for i, rel in enumerate(lst)}
 
 GROUPS = OrderedDict([
-    ("Sprites", [("Player", lambda n: n == "janitor.png"),
-                 ("Bosses", lambda n: n.startswith("boss_")),
-                 ("Enemies", lambda n: n != "janitor.png" and not n.startswith("boss_"))]),
-    ("Textures", [("Floors", lambda n: n.startswith("floor_")),
-                  ("Walls", lambda n: n.startswith("wall_")),
-                  ("Rugs", lambda n: n.startswith("rug_")),
-                  ("Props", lambda n: n.startswith("prop_")),
-                  ("Messes", lambda n: n.startswith("mess_")),
-                  ("Hazards", lambda n: n.startswith("hazard_")),
-                  ("FX Sprites", lambda n: n.startswith("fx_"))]),
-    ("UI", [("Portrait, Icons & Backgrounds", lambda n: True)]),
-    ("Audio", [("Music Loops", lambda n: n in ("menu_theme.wav", "shift_loop.wav", "boss_loop.wav", "infinite_loop.wav")),
-               ("Sound Effects", lambda n: n.startswith("sfx_"))]),
-    ("Fonts", [("Typefaces & Licenses", lambda n: True)]),
+    ("Sprites", [("Player", lambda rel, n: rel in ("sprites/janitor.png", "sprites/janitor_anim.png")),
+                 ("Bosses", lambda rel, n: n.startswith("boss_")),
+                 ("Enemies", lambda rel, n: True)]),
+    ("Models", [("Player", lambda rel, n: rel == "models/characters/janitor.glb"),
+                ("Bosses", lambda rel, n: rel.startswith("models/characters/boss_")),
+                ("Enemies", lambda rel, n: rel.startswith("models/characters/")),
+                ("FX Models", lambda rel, n: rel.startswith("models/fx/fx_")),
+                ("Hazards", lambda rel, n: rel.startswith("models/fx/hazard_")),
+                ("Messes", lambda rel, n: rel.startswith("models/fx/mess_"))]),
+    ("Textures", [("Floors", lambda rel, n: n.startswith("floor_")),
+                  ("Walls", lambda rel, n: n.startswith("wall_")),
+                  ("Rugs", lambda rel, n: n.startswith("rug_")),
+                  ("Props", lambda rel, n: n.startswith("prop_")),
+                  ("Messes", lambda rel, n: n.startswith("mess_")),
+                  ("Hazards", lambda rel, n: n.startswith("hazard_")),
+                  ("FX Sprites", lambda rel, n: n.startswith("fx_"))]),
+    ("UI", [("App, Portrait & Menu", lambda rel, n: n in ("icon.png", "icon.ico", "portrait_janitor.png", "menu_bg.png")),
+            ("Ability Icons", lambda rel, n: n.startswith("icon_") and n in ("icon_spin.png", "icon_bucket.png", "icon_soap.png", "icon_mop.png")),
+            ("HUD & Pickup Icons", lambda rel, n: n in ("icon_coin.png", "icon_heart.png", "icon_xp.png", "icon_xp_gain.png", "icon_dirt.png",
+                                                         "icon_viewers.png", "icon_chat.png", "icon_clock.png", "icon_skull.png", "icon_fire.png")),
+            ("Upgrade & Perk Icons", lambda rel, n: n in ("icon_boot.png", "icon_shield.png", "icon_magnet.png", "icon_star.png")),
+            ("Room Board & Spares", lambda rel, n: True)]),
+    ("Audio", [("Music Loops", lambda rel, n: n in ("menu_theme.wav", "shift_loop.wav", "boss_loop.wav", "infinite_loop.wav")),
+               ("Sound Effects", lambda rel, n: n.startswith("sfx_"))]),
+    ("Fonts", [("Typefaces & Licenses", lambda rel, n: True)]),
 ])
+GROUP_INDEX = {cat: {g: i for i, (g, _) in enumerate(groups)} for cat, groups in GROUPS.items()}
 
 
-def classify(cat: str, name: str) -> str:
+def classify(cat: str, rel: str) -> str:
+    name = rel.rsplit("/", 1)[-1]
     for gname, test in GROUPS[cat]:
-        if test(name):
+        if test(rel, name):
             return gname
     return GROUPS[cat][-1][0]
+
+
+def natural_key(text: str):
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", text)]
+
+
+PREVIEW_ROOT = ROOT / "art_src" / "previews"
+
+
+def glb_stats(path: Path) -> dict:
+    """Parse a GLB JSON chunk and return triangle / material / clip counts."""
+    try:
+        data = path.read_bytes()
+        magic, _version, length = struct.unpack_from("<4sII", data, 0)
+        if magic != b"glTF":
+            return {}
+        off = 12
+        doc = None
+        while off + 8 <= length:
+            clen, ctype = struct.unpack_from("<II", data, off)
+            off += 8
+            if ctype == 0x4E4F534A:
+                doc = json.loads(data[off:off + clen].decode("utf-8"))
+                break
+            off += clen
+        if not isinstance(doc, dict):
+            return {}
+        accessors = doc.get("accessors") or []
+        tris = 0
+        for mesh in doc.get("meshes") or []:
+            for prim in mesh.get("primitives") or []:
+                if prim.get("mode", 4) != 4:
+                    continue
+                idx = prim.get("indices")
+                if idx is not None:
+                    tris += int(accessors[idx].get("count") or 0) // 3
+                else:
+                    pos = (prim.get("attributes") or {}).get("POSITION")
+                    if pos is not None:
+                        tris += int(accessors[pos].get("count") or 0) // 3
+        anims = [str(a.get("name") or f"clip{i + 1}") for i, a in enumerate(doc.get("animations") or [])]
+        return {
+            "tris": tris,
+            "materials": len(doc.get("materials") or []),
+            "clips": anims,
+            "joints": max((len(s.get("joints") or []) for s in doc.get("skins") or []), default=0),
+        }
+    except Exception:
+        return {}
+
+
+def model_review_map(reviews_payload: dict) -> dict:
+    """Applied review per model game_path (latest applied_at wins)."""
+    out: dict[str, dict] = {}
+    for r in reviews_payload.get("reviews", []):
+        gp = str(r.get("game_path") or "")
+        if r.get("status") == "applied" and gp.startswith("models/") and (gp not in out or str(r.get("applied_at") or "") >= str(out[gp].get("applied_at") or "")):
+            out[gp] = r
+    return out
+
+
+def superseded_map(reviews_payload: dict) -> dict:
+    """game_path of a superseded 2D asset -> replacement model path."""
+    out: dict[str, str] = {}
+    for r in reviews_payload.get("reviews", []):
+        if r.get("status") == "superseded":
+            gp = str(r.get("game_path") or "")
+            by = str(r.get("superseded_by") or "")
+            if gp and by:
+                out[gp] = by
+    return out
+
+
+def ensure_model_preview(rel: str, review: dict | None) -> str:
+    """Create/refresh art_src/previews/models/<...>.png from the applied review preview
+    (or the janitor hero render) and return its path relative to art_src."""
+    target = PREVIEW_ROOT / (rel[:-4] + ".png") if rel.lower().endswith(".glb") else PREVIEW_ROOT / (rel + ".png")
+    src = None
+    if review and review.get("preview_url"):
+        cand = ROOT / "art_src" / str(review["preview_url"])
+        if cand.is_file():
+            src = cand
+    if src is None and rel == "models/characters/janitor.glb":
+        cand = ROOT / "art_src" / "work" / "janitor_3d" / "renders" / "hero.png"
+        if cand.is_file():
+            src = cand
+    if src is None:
+        return ""
+    try:
+        if target.is_file() and target.stat().st_mtime >= src.stat().st_mtime:
+            return target.relative_to(ROOT / "art_src").as_posix()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(src) as im:
+            frame = im.convert("RGBA") if im.mode in ("P", "LA") else im.copy()
+            if frame.mode not in ("RGB", "RGBA"):
+                frame = frame.convert("RGB")
+            resample = getattr(getattr(Image, "Resampling", Image), "LANCZOS", Image.LANCZOS)
+            frame.thumbnail((512, 512), resample)
+            frame.save(target, "PNG")
+        return target.relative_to(ROOT / "art_src").as_posix()
+    except Exception as exc:
+        print(f"Note: could not build preview for {rel}: {exc}")
+        return ""
 
 
 def media_meta(path: Path, cat: str, name: str) -> dict:
@@ -329,6 +647,20 @@ def media_meta(path: Path, cat: str, name: str) -> dict:
             out["dims"] = "multi-size ICO (16–256 px)"
         if name.startswith(("floor_", "wall_", "rug_")):
             out["preview"] = "tile"
+    elif ext == ".glb":
+        out["kind"] = "model"
+        st = glb_stats(path)
+        parts = ["3D GLB"]
+        if st.get("tris"):
+            parts.append(f"{st['tris']:,} tris")
+        clips = st.get("clips") or []
+        if clips:
+            parts.append(f"{len(clips)} clip" + ("" if len(clips) == 1 else "s"))
+        if st.get("materials"):
+            parts.append(f"{st['materials']} materials")
+        out["dims"] = " · ".join(parts)
+        out["clips"] = clips
+        out["tris"] = st.get("tris", 0)
     elif ext == ".wav":
         out["kind"] = "audio"
         with wave.open(str(path), "rb") as w:
@@ -350,33 +682,67 @@ def media_meta(path: Path, cat: str, name: str) -> dict:
     return out
 
 
-def build_entries():
+def check_inspection_copy() -> None:
+    """Warn when art_src/game_assets and the live assets/ folder drift apart."""
+    live_root = ROOT / "assets"
+    if not live_root.is_dir():
+        return
+    def listing(base: Path) -> set[str]:
+        return {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file() and p.suffix != ".import"}
+    have = listing(ASSETS)
+    live = listing(live_root)
+    stray = sorted(have - live)
+    missing = sorted(live - have)
+    if stray:
+        print("WARNING: files in art_src/game_assets not present in live assets/ (not real assets):", ", ".join(stray))
+    if missing:
+        print("WARNING: live assets missing from art_src/game_assets (sync the inspection copy):", ", ".join(missing))
+
+
+def build_entries(reviews_payload: dict):
     entries = []
     missing_info = []
+    applied_models = model_review_map(reviews_payload)
+    superseded = superseded_map(reviews_payload)
     for cat in CATEGORIES:
         d = ASSETS / CAT_DIR[cat]
-        files = sorted(p for p in d.iterdir() if p.is_file() and p.suffix != ".import")
-        # hand-tuned order within groups
+        if cat == "Models":
+            files = [p for p in d.rglob("*.glb") if p.is_file()]
+        else:
+            files = [p for p in d.iterdir() if p.is_file() and p.suffix != ".import"]
         def sort_key(p: Path):
-            n = p.name
-            if cat == "Sprites":
-                if n == "janitor.png": return (0, n)
-                if n.startswith("boss_"): return (1, n)
-                return (2, n)
-            if cat == "Audio":
-                return (0 if n in ("menu_theme.wav", "shift_loop.wav", "boss_loop.wav", "infinite_loop.wav") else 1, n)
-            return (0, n)
+            rel = p.relative_to(ASSETS).as_posix()
+            group = classify(cat, rel)
+            return (GROUP_INDEX[cat][group], RANK.get(rel, 10_000), natural_key(rel))
         for p in sorted(files, key=sort_key):
-            rel = f"{CAT_DIR[cat]}/{p.name}"
+            rel = p.relative_to(ASSETS).as_posix()
             meta = INFO.get(rel)
             if meta is None:
                 missing_info.append(rel)
                 meta = {"title": p.stem, "desc": "(description missing)", "tip": "", "tags": ""}
+            meta = dict(meta)
             mm = media_meta(p, cat, p.name)
+            preview_url = ""
+            action_sheet_url = ""
+            fallback = False
+            superseded_by = ""
+            if rel in superseded and not rel.startswith("models/"):
+                superseded_by = superseded[rel]
+                fallback = True
+                meta["desc"] = (f"2D fallback — superseded by the live 3D model {superseded_by}. " + meta["desc"])
+                meta["tip"] = (f"2D fallback only: the arena prefers {superseded_by} when present. " + meta.get("tip", ""))
+                meta["tags"] = (meta.get("tags", "") + " 2d fallback superseded").strip()
+            if cat == "Models":
+                review = applied_models.get(rel)
+                preview_url = ensure_model_preview(rel, review)
+                if review:
+                    action_sheet_url = str(review.get("action_sheet_url") or "")
             entries.append({
-                "rel": rel, "cat": cat, "group": classify(cat, p.name), "name": p.name,
+                "rel": rel, "cat": cat, "group": classify(cat, rel), "name": p.name,
                 "title": meta["title"], "desc": meta["desc"], "tip": meta.get("tip", ""), "tags": meta.get("tags", ""),
                 "size": p.stat().st_size, **mm,
+                "preview_url": preview_url, "action_sheet_url": action_sheet_url,
+                "fallback": fallback, "superseded_by": superseded_by,
             })
     if missing_info:
         raise SystemExit("Missing descriptions for: " + ", ".join(missing_info))
@@ -440,6 +806,13 @@ def build_cards(entries: list[dict]) -> str:
         search = html.escape(build_haystack(e), quote=True)
         if e["kind"] == "image":
             thumb = f'<span class="thumb thumb-image"><img loading="lazy" src="game_assets/{rel}" alt="" draggable="false"></span>'
+        elif e["kind"] == "model":
+            if e.get("preview_url"):
+                prev = html.escape(e["preview_url"], quote=True)
+                thumb = f'<span class="thumb thumb-model"><img loading="lazy" src="{prev}" alt="" draggable="false"></span>'
+            else:
+                thumb = ('<span class="thumb thumb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true">'
+                         '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></span>')
         elif e["kind"] == "audio":
             thumb = '<span class="thumb thumb-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>'
         elif e["kind"] == "font":
@@ -451,11 +824,12 @@ def build_cards(entries: list[dict]) -> str:
         if e["log_count"]:
             noun = "log" if e["log_count"] == 1 else "logs"
             log_badge = f'<span class="badge badge-log">{e["log_count"]} {noun}</span>'
+        fallback_badge = '<span class="badge badge-fallback">2D fallback</span>' if e.get("fallback") else ""
         cards.append(
             f'<button class="asset-card" type="button" data-path="{rel}" data-cat="{cat}" data-search="{search}" aria-label="Open details for {title}">'
             f'{thumb}'
             f'<span class="card-body"><span class="card-title">{title}</span><span class="card-path">{rel}</span>'
-            f'<span class="card-meta"><span class="badge badge-group">{cat} · {group}</span>{log_badge}<span class="badge badge-note" hidden>Note</span></span></span>'
+            f'<span class="card-meta"><span class="badge badge-group">{cat} · {group}</span>{fallback_badge}{log_badge}<span class="badge badge-note" hidden>Note</span></span></span>'
             f'</button>'
         )
     return "\n".join(cards)
@@ -467,6 +841,9 @@ def public_asset(e: dict) -> dict:
         "title": e["title"], "desc": e["desc"], "tip": e["tip"], "tags": e["tags"],
         "size": e["size"], "size_fmt": e["size_fmt"], "dims": e["dims"],
         "kind": e["kind"], "preview": e["preview"], "license_text": (e.get("license_text") or "")[:4000],
+        "preview_url": e.get("preview_url", ""), "action_sheet_url": e.get("action_sheet_url", ""),
+        "fallback": bool(e.get("fallback")), "superseded_by": e.get("superseded_by", ""),
+        "clips": e.get("clips", []),
         "logs": e["logs"], "log_count": e["log_count"], "hay": build_haystack(e),
     }
 
@@ -576,7 +953,7 @@ def build_remaining_props_html(reviews_payload: dict) -> str:
         if f"textures/{name}.png" not in upgraded:
             remaining.append(title.replace(" prop", ""))
     if not remaining:
-        return '<span class="prop-chip done">Every prop has an approved 3D pass.</span>'
+        return '<span class="prop-chip done">Every prop has an approved pass.</span>'
     return "".join(f'<span class="prop-chip">{html.escape(t)}</span>' for t in remaining)
 
 
@@ -618,14 +995,15 @@ def build_project_overview(entries: list[dict], total_logs: int, total_size: int
 def main():
     if not ASSETS.exists():
         raise SystemExit(f"Asset copy not found at {ASSETS}. Copy assets/ to art_src/game_assets first.")
-    entries = attach_logs(build_entries())
+    check_inspection_copy()
+    reviews_payload = review_status.collect_reviews(ROOT / "art_src")
+    review_analysis.enrich_payload(ROOT / "art_src", reviews_payload)
+    entries = attach_logs(build_entries(reviews_payload))
     counts = {c: sum(1 for e in entries if e["cat"] == c) for c in CATEGORIES}
     counts["All"] = len(entries)
     total_size = sum(e["size"] for e in entries)
     total_logs = sum(e["log_count"] for e in entries)
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    reviews_payload = review_status.collect_reviews(ROOT / "art_src")
-    review_analysis.enrich_payload(ROOT / "art_src", reviews_payload)
     pending_count = int(reviews_payload["counts"].get("pending", 0))
     superseded_count = int(reviews_payload["counts"].get("superseded", 0))
     payload = {
